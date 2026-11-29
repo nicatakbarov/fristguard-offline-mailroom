@@ -66,4 +66,5 @@ Running heavy local AI inference (`llama.cpp`, `NLLB-200`, `MiniLM-L12`) concurr
 | `POST` | `/api/admin/users` | Form: `username`, `full_name`, `password`, `role`, `department` | Creates a new local `scrypt`-hashed user |
 | `POST` | `/api/admin/users/{user_id}/toggle` | — | Enables/disables user (prevents self-disable; immediately revokes sessions) |
 | `DELETE` | `/api/admin/users/{user_id}` | — | Deletes user and revokes sessions (prevents self-delete) |
+| `GET` | `/api/admin/analytics` | — | Runs offline **ClickHouse (`chDB`)** OLAP SQL (`sqlite()` + `JSONEachRow` audit log) for P95 latency, EUR exposure, SLA stats & audit trail |
 | `POST` | `/api/admin/clear-vault` | — | Clears archived documents, tasks, and uploaded files (preserves team accounts) |

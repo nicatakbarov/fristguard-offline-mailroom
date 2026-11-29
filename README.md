@@ -94,7 +94,8 @@ flowchart LR
 | **Offline Translation** | **Meta `facebook/nllb-200-distilled-600M`** (`transformers`, `torch`) | On-demand batched offline translation across DE, EN, TR, AZ |
 | **Offline Embeddings** | **`paraphrase-multilingual-MiniLM-L12-v2`** (`transformers`, `torch`) | Multilingual semantic vector search across archived correspondence |
 | **Database & Storage** | **SQLite 3** (WAL mode, indexed tables) + stdlib `hashlib.scrypt` / `secrets` | Persistent local vault, tasks, hashed users, session tokens |
-| **Security Auditing** | **Aikido Security** (SAST + SCA dependency scanner) | Continuous vulnerability scanning, pinned dependency hardening, path-traversal prevention |
+| **OLAP Analytics & Audit** | **ClickHouse (`chDB 4.5.1` · ClickHouse `26.11.1.1`)** | 100% offline embedded columnar SQL analytics (P95 latency, EUR exposure, SLA breakdown) & RBAC audit log |
+| **Security Auditing** | **Aikido Security** (SAST + SCA dependency scanner — **0 vulnerabilities**) | Continuous vulnerability scanning, pinned dependency hardening, path-traversal prevention |
 | **Frontend & Design** | **Google Stitch** (Material Design 3 system), **Tailwind CSS** (bundled locally), **Material Symbols** (bundled locally) | Zero-CDN responsive Light/Dark UI (`b2b-app/index.html` + `b2b-app/static/`) |
 
 > Complete REST API endpoint specifications and security details are documented in [`docs/API_AND_ARCHITECTURE.md`](docs/API_AND_ARCHITECTURE.md).

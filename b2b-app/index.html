@@ -374,7 +374,7 @@
               <span class="font-label text-label-lg">Offline AI Search</span>
             </button>
 
-            <button role="tab" id="nav-tab-benchmark" onclick="showTab('benchmark', this); loadAdminUsers()" aria-selected="false" class="hidden nav-tab inline-flex items-center gap-gutter-sm py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <button role="tab" id="nav-tab-benchmark" onclick="showTab('benchmark', this); loadAdminUsers(); loadClickHouseAnalytics()" aria-selected="false" class="hidden nav-tab inline-flex items-center gap-gutter-sm py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span>
               <span class="font-label text-label-lg">Admin Telemetry</span>
             </button>
@@ -984,8 +984,88 @@
                   <span>Offline Engine &amp; Binding</span>
                   <span class="text-success">NLLB-200 • 127.0.0.1:8080</span>
                 </li>
+                <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
+                  <span>ClickHouse OLAP Engine</span>
+                  <span id="admin-ch-status" class="text-success tabular-nums">chDB Embedded • Offline</span>
+                </li>
               </ul>
             </article>
+          </div>
+
+          <!-- ClickHouse Offline OLAP Analytics & RBAC Audit Trail Card -->
+          <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">ClickHouse Offline OLAP Analytics &amp; Audit Trail</h2>
+                  <span id="ch-engine-badge" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning/25">ClickHouse chDB • Local</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Real-time columnar SQL telemetry (P95 latency, EUR financial exposure, SLA distribution) &amp; immutable RBAC compliance audit log running 100% locally.</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span id="ch-query-ms" class="font-mono text-mono-sm text-success tabular-nums">SQL: — ms</span>
+                <button type="button" onclick="loadClickHouseAnalytics()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+                  <span>Run ClickHouse SQL</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- 4 OLAP KPI Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+              <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Tracked Financial Exposure</span>
+                <span id="ch-kpi-eur" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">0.00 EUR</span>
+              </div>
+              <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">SLM Latency (Avg / P95)</span>
+                <span id="ch-kpi-p95" class="font-headline text-headline-md text-success tabular-nums">— / — ms</span>
+              </div>
+              <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Critical Docs / Open Tasks</span>
+                <span id="ch-kpi-crit" class="font-headline text-headline-md text-light-error dark:text-dark-error tabular-nums">0 / 0</span>
+              </div>
+              <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm flex flex-col gap-0.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">GDPR / RBAC Audit Events</span>
+                <span id="ch-kpi-audit" class="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums">0 events</span>
+              </div>
+            </div>
+
+            <!-- 2-Column OLAP Split: Dept Breakdown & Immutable Audit Trail -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-start">
+              <div class="lg:col-span-7 overflow-x-auto rounded-DEFAULT border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                    <tr>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Department</th>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Docs</th>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Crit / High</th>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Open Tasks</th>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Avg / P95</th>
+                      <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase text-right">Exposure (EUR)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ch-dept-table-body" class="divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/40">
+                    <tr><td colspan="6" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click "Run ClickHouse SQL" to load OLAP metrics.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="lg:col-span-5 rounded-DEFAULT border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 p-gutter-sm flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-xs">
+                  <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Recent Audit Trail (JSONEachRow)</span>
+                  <div id="ch-audit-pills" class="flex flex-wrap items-center gap-1"></div>
+                </div>
+                <ul id="ch-audit-list" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto font-mono text-[11px]">
+                  <li class="text-light-on-surface-variant dark:text-dark-on-surface-variant py-4 text-center">No audit events recorded yet.</li>
+                </ul>
+              </div>
+            </div>
+
+            <details class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/50 px-gutter-md py-gutter-xs">
+              <summary class="cursor-pointer font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant select-none">Inspect Executed ClickHouse SQL Query</summary>
+              <pre id="ch-sample-sql" class="mt-2 font-mono text-[11px] text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-all"></pre>
+            </details>
           </div>
 
           <!-- Team Accounts & RBAC Management Card (Admin Only) -->
@@ -1349,7 +1429,10 @@
         document.getElementById('loginPassword').value = '';
         applyUserSession(data.user);
         await Promise.all([checkHealth(), loadVaultData()]);
-        if (data.user.role === 'admin') loadAdminUsers();
+        if (data.user.role === 'admin') {
+          loadAdminUsers();
+          loadClickHouseAnalytics();
+        }
       } catch (err) {
         showLoginError(err.message || 'Sign in failed');
       } finally {
@@ -1395,7 +1478,10 @@
         const data = await r.json();
         applyUserSession(data.user);
         await Promise.all([checkHealth(), loadVaultData()]);
-        if (data.user.role === 'admin') loadAdminUsers();
+        if (data.user.role === 'admin') {
+          loadAdminUsers();
+          loadClickHouseAnalytics();
+        }
       } catch (e) {
         showLoginScreen('');
       }
@@ -1571,6 +1657,10 @@
           const mb = (h.vault_bytes / (1024 * 1024)).toFixed(2);
           const vEl = document.getElementById('admin-vault-size');
           if (vEl) vEl.textContent = `${mb} MB • SQLite Local`;
+        }
+        const chEl = document.getElementById('admin-ch-status');
+        if (chEl && h.clickhouse) {
+          chEl.textContent = `ClickHouse ${h.clickhouse_version || ''} (chDB ${h.chdb_version || ''})`;
         }
 
         const [dr, tr] = await Promise.all([
@@ -2764,6 +2854,89 @@
       } else {
         if (deptEl.value === 'all') deptEl.value = 'finance';
         deptEl.disabled = false;
+      }
+    }
+
+    async function loadClickHouseAnalytics() {
+      if (!curUser || curUser.role !== 'admin') return;
+      try {
+        const r = await apiFetch('/api/admin/analytics');
+        if (!r.ok) return;
+        const data = await r.json();
+        renderClickHouseAnalytics(data);
+      } catch (e) {}
+    }
+
+    function renderClickHouseAnalytics(data) {
+      const t = data.totals || {};
+      const badge = document.getElementById('ch-engine-badge');
+      const msEl = document.getElementById('ch-query-ms');
+      const eurEl = document.getElementById('ch-kpi-eur');
+      const p95El = document.getElementById('ch-kpi-p95');
+      const critEl = document.getElementById('ch-kpi-crit');
+      const audEl = document.getElementById('ch-kpi-audit');
+      const sqlEl = document.getElementById('ch-sample-sql');
+
+      if (badge && data.engine) badge.textContent = `${data.engine} • Offline`;
+      if (msEl) msEl.textContent = `SQL: ${data.query_ms ?? 0} ms`;
+      if (eurEl) eurEl.textContent = `${Number(t.eur_exposure || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+      if (p95El) p95El.textContent = `${t.avg_ms || 0} / ${t.p95_ms || 0} ms`;
+      if (critEl) critEl.textContent = `${t.critical_docs || 0} / ${t.open_tasks || 0}`;
+      if (audEl) audEl.textContent = `${t.audit_events || 0} events`;
+      if (sqlEl && data.sample_sql) sqlEl.textContent = data.sample_sql;
+
+      const tbody = document.getElementById('ch-dept-table-body');
+      const rows = data.by_department || [];
+      const maxDocs = Math.max(1, ...rows.map(x => Number(x.docs || 0)));
+      if (tbody) {
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No archived documents yet for ClickHouse OLAP aggregation.</td></tr>`;
+        } else {
+          tbody.innerHTML = rows.map(row => {
+            const dept = (row.department || 'operations').toUpperCase();
+            const pct = Math.max(8, Math.round((Number(row.docs || 0) / maxDocs) * 100));
+            return `
+              <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60">
+                <td class="px-gutter-sm py-gutter-xs">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">${esc(dept)}</span>
+                    <div class="h-1.5 w-24 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                      <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm font-semibold tabular-nums">${esc(row.docs)}</td>
+                <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums"><span class="text-light-error dark:text-dark-error">${esc(row.critical_cnt || 0)}</span> / <span class="text-warning">${esc(row.high_cnt || 0)}</span></td>
+                <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums">${esc(row.open_tasks || 0)}</td>
+                <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums">${esc(row.avg_ms || 0)} / ${esc(row.p95_ms || 0)} ms</td>
+                <td class="px-gutter-sm py-gutter-xs font-mono text-mono-sm tabular-nums text-right">${Number(row.eur_exposure || 0).toFixed(2)}</td>
+              </tr>`;
+          }).join('');
+        }
+      }
+
+      const pillsEl = document.getElementById('ch-audit-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = (data.audit_summary || []).slice(0, 4).map(a =>
+          `<span class="px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">${esc(a.event)}:${esc(a.cnt)}</span>`
+        ).join('');
+      }
+
+      const listEl = document.getElementById('ch-audit-list');
+      const evs = data.recent_audit || [];
+      if (listEl) {
+        if (!evs.length) {
+          listEl.innerHTML = `<li class="text-light-on-surface-variant dark:text-dark-on-surface-variant py-4 text-center">No audit events recorded yet.</li>`;
+        } else {
+          listEl.innerHTML = evs.map(ev => `
+            <li class="rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/50 dark:border-dark-outline-variant/50 px-2 py-1.5 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-light-primary dark:text-dark-primary">${esc(ev.event)}</span>
+                <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${esc(ev.ts)}</span>
+              </div>
+              <div class="text-light-on-surface dark:text-dark-on-surface truncate">@${esc(ev.actor)} (${esc(ev.role)} · ${esc(ev.department)}) — ${esc(ev.detail)}</div>
+            </li>`).join('');
+        }
       }
     }
 

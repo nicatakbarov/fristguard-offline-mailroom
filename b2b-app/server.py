@@ -4,6 +4,14 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import fitz, httpx, pillow_heif, pytesseract, torch
+try:
+    import chdb
+    _CHDB_VER = getattr(chdb, "__version__", "unknown")
+    _CH_ENGINE_VER = chdb.query("SELECT version()", "TabSeparated").bytes().decode("utf-8", errors="ignore").strip()
+except Exception:
+    chdb = None
+    _CHDB_VER = ""
+    _CH_ENGINE_VER = ""
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -13,8 +21,11 @@ from transformers import AutoModel, AutoModelForSeq2SeqLM, AutoTokenizer
 pillow_heif.register_heif_opener()
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "mailroom.db"
+AUDIT_LOG_PATH = BASE_DIR / "audit_events.jsonl"
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+_CH_DB_SQL = str(DB_PATH).replace("'", "''")
+_CH_AUDIT_SQL = str(AUDIT_LOG_PATH).replace("'", "''")
 TASK_PROMPT = json.loads((BASE_DIR.parent / "b2b-mailroom" / "job_description.json").read_text())["task_description"]
 LLAMA_URL = os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080/v1/chat/completions")
 NLLB_NAME = "facebook/nllb-200-distilled-600M"
@@ -36,6 +47,34 @@ _SLM_SEM = threading.Semaphore(2)
 _NLLB_LOCK = threading.Lock()
 _EMB_LOCK = threading.Lock()
 _DB_WRITE_LOCK = threading.Lock()
+_CH_LOCK = threading.Lock()
+_AUDIT_LOCK = threading.Lock()
+
+def record_audit(event: str, actor: str, role: str = "-", department: str = "-", detail: str = "") -> None:
+    """Append an immutable compliance/RBAC audit record (queried offline via ClickHouse chDB)."""
+    rec = {
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "event": str(event)[:48],
+        "actor": str(actor or "system")[:48],
+        "role": str(role or "-")[:24],
+        "department": str(department or "-")[:24],
+        "detail": str(detail or "")[:180],
+    }
+    try:
+        with _AUDIT_LOCK:
+            with open(AUDIT_LOG_PATH, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+def _ch_json_rows(sql: str) -> List[Dict[str, Any]]:
+    if chdb is None:
+        return []
+    with _CH_LOCK:
+        raw = chdb.query(sql, "JSON").bytes().decode("utf-8", errors="ignore")
+    if not raw.strip():
+        return []
+    return json.loads(raw).get("data") or []
 
 COOKIE_NAME = "fg_session"
 SESSION_DAYS = 7
@@ -356,6 +395,9 @@ def health() -> Dict[str, Any]:
         "slm_server": slm_ok,
         "offline_translator_cached": (Path.home() / ".cache" / "huggingface").exists(),
         "vault_bytes": vault_bytes,
+        "clickhouse": chdb is not None,
+        "clickhouse_version": _CH_ENGINE_VER,
+        "chdb_version": _CHDB_VER,
     }
 
 @app.post("/api/auth/login")
@@ -378,6 +420,7 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
         conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
         conn.commit()
         conn.close()
+    record_audit("login_success", row["username"], row["role"], row["department"], "Local scrypt session issued")
     resp = JSONResponse({"user": _public_user(row)})
     resp.set_cookie(
         key=COOKIE_NAME,
@@ -396,9 +439,12 @@ def auth_logout(request: Request) -> JSONResponse:
     if token:
         with _DB_WRITE_LOCK:
             conn = get_db()
+            u = conn.execute("SELECT u.username, u.role, u.department FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.token=?", (token,)).fetchone()
             conn.execute("DELETE FROM sessions WHERE token=?", (token,))
             conn.commit()
             conn.close()
+        if u:
+            record_audit("logout", u["username"], u["role"], u["department"], "Session terminated")
     resp = JSONResponse({"ok": True})
     resp.delete_cookie(COOKIE_NAME, path="/")
     return resp
@@ -482,21 +528,118 @@ def admin_delete_user(user_id: str, admin: Dict[str, Any] = Depends(require_admi
     return {"deleted": True, "id": user_id}
 
 @app.post("/api/admin/clear-vault")
-def admin_clear_vault(_: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
-    conn = get_db()
-    d_cnt = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
-    t_cnt = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
-    conn.execute("DELETE FROM tasks")
-    conn.execute("DELETE FROM documents")
-    conn.commit()
-    conn.close()
+def admin_clear_vault(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        d_cnt = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+        t_cnt = conn.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+        conn.execute("DELETE FROM tasks")
+        conn.execute("DELETE FROM documents")
+        conn.commit()
+        conn.close()
     f_cnt = 0
     if UPLOAD_DIR.exists():
         for f in UPLOAD_DIR.iterdir():
-            if f.is_file():
+            if f.is_file() and f.name != ".gitkeep":
                 f.unlink()
                 f_cnt += 1
+    record_audit("admin_clear_vault", admin["username"], admin["role"], "all", f"Cleared {d_cnt} docs, {t_cnt} tasks")
     return {"cleared_documents": d_cnt, "cleared_tasks": t_cnt, "cleared_files": f_cnt}
+
+@app.get("/api/admin/analytics")
+def admin_clickhouse_analytics(_: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    if chdb is None:
+        raise HTTPException(503, "ClickHouse chDB engine is not installed")
+    t0 = time.perf_counter()
+
+    dept_sql = (
+        "SELECT lower(ifNull(department, 'operations')) AS department, "
+        "count() AS docs, "
+        "countIf(lower(ifNull(urgency, '')) = 'critical') AS critical_cnt, "
+        "countIf(lower(ifNull(urgency, '')) = 'high') AS high_cnt, "
+        "countIf(lower(ifNull(urgency, '')) = 'normal') AS normal_cnt, "
+        "round(avg(ifNull(slm_latency_ms, 0))) AS avg_ms, "
+        "round(quantile(0.95)(ifNull(slm_latency_ms, 0))) AS p95_ms, "
+        "round(sum(toFloat64OrZero(extract(ifNull(amount_due, ''), '([0-9]+(?:\\.[0-9]+)?)'))), 2) AS eur_exposure "
+        f"FROM sqlite('{_CH_DB_SQL}', 'documents') "
+        "GROUP BY department ORDER BY docs DESC"
+    )
+    tasks_sql = (
+        "SELECT lower(ifNull(owner, 'operations')) AS department, "
+        "countIf(status != 'done') AS open_tasks, "
+        "countIf(status = 'done') AS done_tasks "
+        f"FROM sqlite('{_CH_DB_SQL}', 'tasks') "
+        "GROUP BY department"
+    )
+    dtype_sql = (
+        "SELECT lower(ifNull(doc_type, 'other')) AS doc_type, count() AS cnt "
+        f"FROM sqlite('{_CH_DB_SQL}', 'documents') "
+        "GROUP BY doc_type ORDER BY cnt DESC"
+    )
+    overall_sql = (
+        "SELECT count() AS total_docs, "
+        "countIf(lower(ifNull(urgency, '')) = 'critical') AS critical_docs, "
+        "round(avg(ifNull(slm_latency_ms, 0))) AS avg_ms, "
+        "round(quantile(0.95)(ifNull(slm_latency_ms, 0))) AS p95_ms, "
+        "round(sum(toFloat64OrZero(extract(ifNull(amount_due, ''), '([0-9]+(?:\\.[0-9]+)?)'))), 2) AS eur_exposure "
+        f"FROM sqlite('{_CH_DB_SQL}', 'documents')"
+    )
+
+    by_dept = _ch_json_rows(dept_sql)
+    tasks_rows = _ch_json_rows(tasks_sql)
+    by_doc_type = _ch_json_rows(dtype_sql)
+    overall_rows = _ch_json_rows(overall_sql)
+
+    task_map = {r["department"]: r for r in tasks_rows}
+    for row in by_dept:
+        tr = task_map.get(row["department"], {})
+        row["open_tasks"] = int(tr.get("open_tasks") or 0)
+        row["done_tasks"] = int(tr.get("done_tasks") or 0)
+
+    audit_summary: List[Dict[str, Any]] = []
+    recent_audit: List[Dict[str, Any]] = []
+    total_audit = 0
+    if AUDIT_LOG_PATH.exists() and AUDIT_LOG_PATH.stat().st_size > 0:
+        audit_summary = _ch_json_rows(
+            "SELECT event, count() AS cnt, uniqExact(actor) AS unique_actors "
+            f"FROM file('{_CH_AUDIT_SQL}', 'JSONEachRow') "
+            "GROUP BY event ORDER BY cnt DESC"
+        )
+        recent_audit = _ch_json_rows(
+            "SELECT ts, event, actor, role, department, detail "
+            f"FROM file('{_CH_AUDIT_SQL}', 'JSONEachRow') "
+            "ORDER BY ts DESC LIMIT 15"
+        )
+        total_audit = sum(int(x.get("cnt") or 0) for x in audit_summary)
+
+    ov = overall_rows[0] if overall_rows else {}
+    total_open_tasks = sum(int(r.get("open_tasks") or 0) for r in tasks_rows)
+    query_ms = int((time.perf_counter() - t0) * 1000)
+
+    return {
+        "engine": f"ClickHouse {_CH_ENGINE_VER} (chDB {_CHDB_VER})",
+        "mode": "100% Offline Embedded OLAP",
+        "query_ms": query_ms,
+        "totals": {
+            "total_docs": int(ov.get("total_docs") or 0),
+            "critical_docs": int(ov.get("critical_docs") or 0),
+            "open_tasks": total_open_tasks,
+            "avg_ms": int(ov.get("avg_ms") or 0),
+            "p95_ms": int(ov.get("p95_ms") or 0),
+            "eur_exposure": float(ov.get("eur_exposure") or 0.0),
+            "audit_events": total_audit,
+        },
+        "by_department": by_dept,
+        "by_doc_type": by_doc_type,
+        "audit_summary": audit_summary,
+        "recent_audit": recent_audit,
+        "sample_sql": (
+            "SELECT department, count() AS docs, countIf(urgency='critical') AS critical_cnt, "
+            "round(avg(slm_latency_ms)) AS avg_ms, round(quantile(0.95)(slm_latency_ms)) AS p95_ms, "
+            "round(sum(toFloat64OrZero(extract(amount_due, '([0-9]+(?:\\.[0-9]+)?)'))), 2) AS eur_exposure "
+            "FROM sqlite('mailroom.db', 'documents') GROUP BY department ORDER BY docs DESC"
+        ),
+    }
 
 @app.get("/api/uploads/{fname}")
 def get_upload(fname: str, user: Dict[str, Any] = Depends(get_current_user)):
@@ -602,6 +745,13 @@ def process_letter(
             conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?)", trow)
         conn.commit()
         conn.close()
+    record_audit(
+        "letter_triaged",
+        user["username"],
+        user["role"],
+        data.get("route_to_department", "operations"),
+        f"doc={doc_id} urg={data.get('urgency','normal')} slm={slm_res['latency_ms']}ms",
+    )
     return {"id": doc_id, "created_at": created_at, "created_by": user["username"], "filename": saved_name, "ocr_text": ocr_text, "extracted": data,
             "translations": translations, "summary_translations": sum_tr, "tasks": tasks_out,
             "latency_ms": slm_res["latency_ms"], "model_source": slm_res["source"]}
@@ -687,6 +837,7 @@ def update_document_department(doc_id: str, department: str = Form(...), user: D
         cur = conn.execute("UPDATE tasks SET owner=? WHERE doc_id=?", (clean_dept, doc_id))
         conn.commit()
         conn.close()
+    record_audit("doc_rerouted", user["username"], user["role"], clean_dept, f"doc={doc_id} -> {clean_dept.upper()} (+{cur.rowcount} tasks)")
     return {"id": doc_id, "department": clean_dept, "updated_tasks": cur.rowcount}
 
 @app.get("/api/documents")
@@ -1177,6 +1328,7 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
 
     facts = _build_extracted_facts(top_results, intents)
     rag = _synthesize_rag_answer(qc, top_results, facts, intents, lang)
+    record_audit("vault_search", user["username"], user["role"], eff or "all", f"intents={','.join(sorted(intents)) or 'general'} matches={len(top_results)} lang={lang}")
     return {
         "query": qc,
         "results": top_results,

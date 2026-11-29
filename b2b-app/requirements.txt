@@ -11,3 +11,5 @@ torch==2.15.0
 transformers==5.24.1
 sentencepiece==0.2.3
 protobuf==7.36.2
+chdb==4.5.1
+chdb-core==26.11.1

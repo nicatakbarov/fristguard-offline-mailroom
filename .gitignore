@@ -19,6 +19,8 @@ llama.cpp-src/
 b2b-app/mailroom.db
 b2b-app/mailroom.db-wal
 b2b-app/mailroom.db-shm
+b2b-app/audit_events.jsonl
+b2b-app/clickhouse_data/
 b2b-app/uploads/*
 !b2b-app/uploads/.gitkeep
 b2b-app/*.log
