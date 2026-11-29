@@ -349,7 +349,8 @@ def init_db() -> None:
     conn.execute("""CREATE TABLE IF NOT EXISTS tasks (
         id TEXT PRIMARY KEY, doc_id TEXT, due_date TEXT, task_text TEXT,
         task_translations_json TEXT, owner TEXT, sender TEXT,
-        reference_id TEXT, amount_due TEXT, iban TEXT, status TEXT DEFAULT 'open')""")
+        reference_id TEXT, amount_due TEXT, iban TEXT, status TEXT DEFAULT 'open',
+        created_at TEXT DEFAULT '')""")
     conn.execute("""CREATE TABLE IF NOT EXISTS users (
         id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL,
         password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
@@ -358,11 +359,20 @@ def init_db() -> None:
     for col_sql in (
         "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''",
         "ALTER TABLE users ADD COLUMN twofa_enabled INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE tasks ADD COLUMN created_at TEXT DEFAULT ''",
     ):
         try:
             conn.execute(col_sql)
         except sqlite3.OperationalError:
             pass
+    # Backfill created_at on any pre-existing tasks from their parent document (or today)
+    conn.execute(
+        """UPDATE tasks SET created_at = COALESCE(
+            NULLIF((SELECT d.created_at FROM documents d WHERE d.id = tasks.doc_id), ''),
+            ?
+        ) WHERE created_at IS NULL OR created_at = ''""",
+        (datetime.now().strftime("%Y-%m-%d %H:%M"),),
+    )
     conn.execute("""CREATE TABLE IF NOT EXISTS sessions (
         token TEXT PRIMARY KEY, user_id TEXT NOT NULL,
         created_at TEXT NOT NULL, expires_at TEXT NOT NULL)""")
@@ -1691,9 +1701,9 @@ def process_letter(
         due = dl.get("date", "")
         task_rows.append((
             tid, doc_id, due, _enc_str(t_en), _enc_str(json.dumps(t_tr, ensure_ascii=False)), owner,
-            _enc_str(data.get("sender", "")), _enc_str(data.get("reference_id")), data.get("amount_due"), _enc_str(data.get("iban")), "open"
+            _enc_str(data.get("sender", "")), _enc_str(data.get("reference_id")), data.get("amount_due"), _enc_str(data.get("iban")), "open", created_at
         ))
-        tasks_out.append({"id": tid, "due_date": due, "task": t_en, "translations": t_tr, "owner": owner, "status": "open"})
+        tasks_out.append({"id": tid, "due_date": due, "task": t_en, "translations": t_tr, "owner": owner, "status": "open", "created_at": created_at})
 
     with _DB_WRITE_LOCK:
         conn = get_db()
@@ -1713,7 +1723,13 @@ def process_letter(
             ),
         )
         for trow in task_rows:
-            conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?)", trow)
+            conn.execute(
+                """INSERT INTO tasks (
+                    id, doc_id, due_date, task_text, task_translations_json, owner,
+                    sender, reference_id, amount_due, iban, status, created_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                trow,
+            )
         conn.commit()
         conn.close()
     record_audit(
@@ -1785,7 +1801,7 @@ def translate_doc_on_demand(doc_id: str, lang: str, include_letter: int = 0, use
             task_updates.append((_enc_str(json.dumps(tt, ensure_ascii=False)), t["id"]))
 
     tasks_out = [
-        {"id": t["id"], "due_date": t["due_date"], "task": t_plain, "translations": tt, "owner": t["owner"], "status": t["status"]}
+        {"id": t["id"], "due_date": t["due_date"], "task": t_plain, "translations": tt, "owner": t["owner"], "status": t["status"], "created_at": t["created_at"] or r["created_at"]}
         for t, t_plain, tt in parsed_tasks
     ]
 
@@ -1834,7 +1850,7 @@ def list_documents(department: Optional[str] = None, user: Dict[str, Any] = Depe
         tasks_by_doc.setdefault(t["doc_id"] or "", []).append({
             "id": t["id"], "due_date": t["due_date"], "task": _dec_str(t["task_text"]) or "",
             "translations": json.loads(_dec_str(t["task_translations_json"]) or "{}"),
-            "owner": t["owner"], "status": t["status"]
+            "owner": t["owner"], "status": t["status"], "created_at": t["created_at"] or ""
         })
     out = []
     for r in rows:
@@ -1865,7 +1881,7 @@ def list_tasks(department: Optional[str] = None, user: Dict[str, Any] = Depends(
         "translations": json.loads(_dec_str(r["task_translations_json"]) or "{}"),
         "owner": r["owner"], "sender": _dec_str(r["sender"]) or "", "reference_id": _dec_str(r["reference_id"]),
         "amount_due": r["amount_due"], "iban": _dec_str(r["iban"]), "status": r["status"],
-        "created_at": r["doc_created_at"] or datetime.now().strftime("%Y-%m-%d")
+        "created_at": r["created_at"] or r["doc_created_at"] or datetime.now().strftime("%Y-%m-%d %H:%M")
     } for r in rows]
 
 @app.post("/api/tasks")
@@ -1909,18 +1925,25 @@ def create_task(
 
     tid = uuid.uuid4().hex[:10]
     tr_map = {"en": clean_txt, "tr": clean_txt, "de": clean_txt, "az": clean_txt}
+    task_created_at = datetime.now().strftime("%Y-%m-%d %H:%M")
     with _DB_WRITE_LOCK:
         conn = get_db()
-        conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
-            tid, clean_doc_id, clean_due, _enc_str(clean_txt), _enc_str(json.dumps(tr_map, ensure_ascii=False)),
-            norm_owner, _enc_str(clean_sender), _enc_str(clean_ref), clean_amt, _enc_str(clean_iban), "open"
-        ))
+        conn.execute(
+            """INSERT INTO tasks (
+                id, doc_id, due_date, task_text, task_translations_json, owner,
+                sender, reference_id, amount_due, iban, status, created_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                tid, clean_doc_id, clean_due, _enc_str(clean_txt), _enc_str(json.dumps(tr_map, ensure_ascii=False)),
+                norm_owner, _enc_str(clean_sender), _enc_str(clean_ref), clean_amt, _enc_str(clean_iban), "open", task_created_at
+            ),
+        )
         conn.commit()
         conn.close()
     return {
         "id": tid, "doc_id": clean_doc_id, "due_date": clean_due, "task": clean_txt,
         "translations": tr_map, "owner": norm_owner, "sender": clean_sender,
-        "reference_id": clean_ref, "status": "open"
+        "reference_id": clean_ref, "status": "open", "created_at": task_created_at
     }
 
 @app.post("/api/tasks/{task_id}/toggle")

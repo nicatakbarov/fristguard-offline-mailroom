@@ -2749,17 +2749,18 @@
             const tOwner = (t.owner || dept).toUpperCase();
             const tTitle = (t.translations && t.translations[curLang]) || t.task;
             const dotCls = isDone ? 'bg-success' : (sla.urgent ? 'bg-light-error dark:bg-dark-error' : 'bg-warning');
+            const tCreated = t.created_at || item.created_at || '';
             return `
-              <li class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+              <li class="rounded-DEFAULT ${isDone ? 'bg-light-surface-container-low/50 dark:bg-dark-surface-container/50 opacity-75' : 'bg-light-surface-container-low dark:bg-dark-surface-container'} border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm transition-colors">
                 <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
                   <span class="w-2 h-2 rounded-full ${dotCls} shrink-0" aria-hidden="true"></span>
-                  <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-scan-task" data-task-id="${esc(t.id)}" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
-                  <div class="flex flex-col min-w-0">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-scan-task" data-task-id="${esc(t.id)}" aria-label="Mark task done" class="w-4 h-4 rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary accent-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
+                  <div role="button" tabindex="0" data-action="toggle-scan-task" data-task-id="${esc(t.id)}" class="flex flex-col min-w-0 flex-1 cursor-pointer select-none">
                     <div class="flex flex-wrap items-center gap-gutter-xs">
-                      <span class="font-label text-label-lg ${isDone ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(tTitle)}</span>
+                      <span class="font-label text-label-lg ${isDone ? 'line-through decoration-2 text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(tTitle)}</span>
                       <span class="px-gutter-xs py-0.5 rounded-full font-mono text-mono-sm ${sla.cls} tabular-nums">${esc(sla.label)}</span>
                     </div>
-                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Due ${esc(t.due_date || 'TBD')} • Assignee: ${esc(tOwner)}</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${tCreated ? `Created ${esc(tCreated)} • ` : ''}Due ${esc(t.due_date || 'TBD')} • Assignee: ${esc(tOwner)}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-gutter-xs shrink-0">
@@ -3284,17 +3285,17 @@
           ? `<button type="button" data-action="open-doc" data-doc-id="${esc(t.doc_id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span><span>Letter</span></button>`
           : '';
         return `
-          <li class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <li class="rounded-DEFAULT ${isDone ? 'bg-light-surface-container-low/50 dark:bg-dark-surface-container/50 opacity-75' : 'bg-light-surface-container-low dark:bg-dark-surface-container hover:border-light-primary/50 dark:hover:border-dark-primary/50'} border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md transition-colors">
             <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
-              <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-wb-task" data-task-id="${esc(t.id)}" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
-              <div class="flex flex-col min-w-0 gap-0.5">
+              <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-wb-task" data-task-id="${esc(t.id)}" aria-label="Mark task done" class="w-4 h-4 rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary accent-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
+              <div role="button" tabindex="0" data-action="toggle-wb-task" data-task-id="${esc(t.id)}" class="flex flex-col min-w-0 flex-1 gap-0.5 cursor-pointer select-none">
                 <div class="flex flex-wrap items-center gap-gutter-xs">
-                  <span class="font-label text-label-lg ${isDone ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(title)}</span>
+                  <span class="font-label text-label-lg ${isDone ? 'line-through decoration-2 text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(title)}</span>
                   <span class="px-gutter-xs py-0.5 rounded-full font-mono text-mono-sm ${sla.cls} tabular-nums">${esc(sla.label)}</span>
                   <span class="px-gutter-xs py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">${esc(dept)}</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                  <span>Sender: ${esc(t.sender || '-')} • Ref: ${esc(t.reference_id || '-')} • Due ${esc(t.due_date || 'TBD')}</span>
+                  <span>${t.created_at ? `Created: ${esc(t.created_at)} • ` : ''}Due: ${esc(t.due_date || 'TBD')} • Sender: ${esc(t.sender || '-')} • Ref: ${esc(t.reference_id || '-')}</span>
                   ${letterInlineLink}
                 </div>
               </div>
@@ -4264,6 +4265,8 @@
       else if (act === 'save-to-vault') saveCurrentToVault(el);
       else if (act === 'delete-doc') deleteAdminDocument(el.dataset.docId, el.dataset.docLabel);
       else if (act === 'delete-task') deleteAdminTask(el.dataset.taskId, el.dataset.taskLabel);
+      else if (act === 'toggle-wb-task') toggleWorkbenchTask(el.dataset.taskId);
+      else if (act === 'toggle-scan-task') toggleScanTask(el.dataset.taskId);
     });
 
     document.addEventListener('keydown', (e) => {
