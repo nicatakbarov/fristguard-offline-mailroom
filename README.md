@@ -151,17 +151,13 @@ python3 -m venv .venv312
 .venv312/bin/python b2b-app/download_models.py
 ```
 
-### 5. Build or Place the Fine-Tuned `my-model.gguf`
-Train or download the fine-tuned Distil Labs adapter (`Qwen3.5-2B` Iter 2), merge, convert, and quantize to `Q8_0`:
+### 5. Download the Fine-Tuned `my-model.gguf` (1-Command Pre-Built Release)
+Download our merged & quantized **FristGuard `Qwen3.5-2B` Iter 2 (`92.30%`, Q8_0 GGUF, 1.9 GB)** directly from [GitHub Releases (`v1.0.0`)](https://github.com/nicatakbarov/fristguard-offline-mailroom/releases/tag/v1.0.0):
 ```bash
-# Download fine-tuned LoRA adapter from Distil Labs, merge with Qwen/Qwen3.5-2B, and quantize to Q8_0 GGUF
-distil slm download --destination my-model-iter2 <slm-id>
-tar -xf my-model-iter2/model.tar -C my-model-iter2
-git clone --depth 1 https://github.com/ggml-org/llama.cpp llama.cpp-src
-# Merge adapter into base Qwen/Qwen3.5-2B weights, convert to F16 GGUF, then quantize to Q8_0
-llama-quantize my-model-f16.gguf my-model.gguf Q8_0
+curl -fL -o my-model.gguf \
+  https://github.com/nicatakbarov/fristguard-offline-mailroom/releases/download/v1.0.0/my-model.gguf
 ```
-*(Note: If `my-model.gguf` is absent during quick UI inspection, FristGuard gracefully activates its deterministic `Offline Fallback` extractor.)*
+*(Or simply run `./start.sh --download-model` in Step 7! If `my-model.gguf` is omitted, FristGuard starts immediately in deterministic `Offline Fallback` mode so all UI, RBAC, ClickHouse OLAP, and search features remain testable.)*
 
 ### 6. Optional: Configure Partner API Keys (`.env`)
 Copy `.env.example` to `.env` (gitignored) to enable live **Vonage SMS 2FA / Alerts** and **Gradium EU Neural Voice**:
