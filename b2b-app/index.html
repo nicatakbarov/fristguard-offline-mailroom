@@ -209,10 +209,7 @@
           </svg>
         </div>
         <div class="flex flex-col items-center gap-1">
-          <div class="flex items-center gap-gutter-xs">
-            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Nordstern GmbH</h1>
-            <span class="font-label text-label-sm px-gutter-xs py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/60 dark:border-dark-outline-variant/60">HRB 204819</span>
-          </div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">AI Brief Management</h1>
           <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Private Air-Gapped Mailroom • Sign in with your local account</p>
         </div>
       </div>
@@ -225,7 +222,7 @@
           <label for="loginUsername" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Username</label>
           <div class="relative">
             <span class="material-symbols-outlined text-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">person</span>
-            <input id="loginUsername" name="username" type="text" autocomplete="username" required placeholder="e.g. admin, mailroom, finance" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
+            <input id="loginUsername" name="username" type="text" autocomplete="username" required placeholder="Enter username" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
           </div>
         </div>
 
@@ -273,36 +270,6 @@
           <button id="twoFaResendBtn" type="button" onclick="resendTwoFa()" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">Resend SMS Code</button>
         </div>
       </form>
-
-      <!-- Local Role Quick-Select Bar (pre-fills username; no embedded passwords) -->
-      <div id="demoQuickLoginBox" class="pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
-        <div class="flex items-center justify-between gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Local Role Accounts</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RBAC Scopes</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-xs">
-          <button type="button" onclick="fillLoginUser('admin')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-secondary-container/70 dark:bg-dark-secondary-container/60 text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/25 dark:border-dark-primary/25 hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
-            <span class="font-label text-label-md">Admin</span>
-            <span class="font-mono text-[11px] opacity-80">All + Telemetry</span>
-          </button>
-          <button type="button" onclick="fillLoginUser('mailroom')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
-            <span class="font-label text-label-md">Mailroom</span>
-            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">All Depts</span>
-          </button>
-          <button type="button" onclick="fillLoginUser('finance')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
-            <span class="font-label text-label-md">Finance</span>
-            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Finance Only</span>
-          </button>
-          <button type="button" onclick="fillLoginUser('legal')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
-            <span class="font-label text-label-md">Legal</span>
-            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Legal Only</span>
-          </button>
-          <button type="button" onclick="fillLoginUser('hr')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
-            <span class="font-label text-label-md">HR</span>
-            <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">HR Only</span>
-          </button>
-        </div>
-      </div>
 
       <p class="text-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
         AES-256-GCM vault • scrypt auth • HttpOnly Strict cookie • 0 Bytes to Cloud
@@ -1679,14 +1646,13 @@
     function showTwoFaStep(challengeId, phoneMasked) {
       pending2faChallengeId = challengeId;
       document.getElementById('loginForm')?.classList.add('hidden');
-      document.getElementById('demoQuickLoginBox')?.classList.add('hidden');
       const f2 = document.getElementById('twoFaForm');
       if (f2) {
         f2.classList.remove('hidden');
         f2.classList.add('flex');
       }
       const txt = document.getElementById('twoFaMaskedTxt');
-      if (txt) txt.textContent = `Enter the 6-digit SMS code sent via Vonage Verify v2 to ${phoneMasked || 'your phone'}.`;
+      if (txt) txt.textContent = `Enter the 6-digit SMS code sent via Vonage Verify to ${phoneMasked || 'your phone'}.`;
       const err = document.getElementById('twoFaError');
       if (err) { err.textContent = ''; err.classList.add('hidden'); }
       const inp = document.getElementById('twoFaCode');
@@ -1701,7 +1667,6 @@
         f2.classList.remove('flex');
       }
       document.getElementById('loginForm')?.classList.remove('hidden');
-      document.getElementById('demoQuickLoginBox')?.classList.remove('hidden');
       showLoginError('');
     }
 
@@ -1801,17 +1766,6 @@
         return;
       }
       doLogin(u, p);
-    }
-
-    function fillLoginUser(username) {
-      const uEl = document.getElementById('loginUsername');
-      const pEl = document.getElementById('loginPassword');
-      if (uEl) uEl.value = username;
-      if (pEl) {
-        pEl.value = '';
-        pEl.focus();
-      }
-      showLoginError('');
     }
 
     async function logout() {
