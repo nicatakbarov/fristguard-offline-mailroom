@@ -861,105 +861,164 @@
       </section>
 
       <!-- =====================================================================
-           TAB 4: AI SEARCH (Stitch 6 Option B: Executive Spotlight & Exposure)
+           TAB 4: AI SEARCH (Stitch 6 Redesign: Mailroom AI Thread + Live Scan Evidence)
            ===================================================================== -->
       <section id="panel-search" class="tab-panel flex-col gap-gutter-lg">
-        <!-- Centered Spotlight Command Bar -->
-        <div class="max-w-3xl w-full mx-auto flex flex-col gap-gutter-sm">
-          <div class="flex items-center gap-gutter-sm p-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm focus-within:border-light-primary dark:focus-within:border-dark-primary">
-            <span class="material-symbols-outlined text-[20px] ml-3 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">auto_awesome</span>
-            <input id="searchInput" type="text" placeholder="Ask about deadlines, Tax IDs, IBANs, Mahnung notices..." onkeydown="if(event.key==='Enter')runSearch()" class="flex-1 min-w-0 bg-transparent border-none focus:ring-0 focus:outline-none font-body text-body-md text-light-on-surface dark:text-dark-on-surface" />
-            <span class="hidden sm:inline-flex px-gutter-xs py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">⌘K</span>
-            <button id="searchRunBtn" onclick="runSearch()" type="button" class="shrink-0 px-gutter-lg py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors disabled:opacity-50">Search</button>
-          </div>
-          <div id="searchLangPills" class="flex flex-wrap items-center justify-center gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">Answer language:</span>
-            <button onclick="setSearchLang('tr')" data-lang="tr" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 font-label text-label-sm">TR</button>
-            <button onclick="setSearchLang('en')" data-lang="en" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">EN</button>
-            <button onclick="setSearchLang('de')" data-lang="de" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">DE</button>
-            <button onclick="setSearchLang('az')" data-lang="az" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">AZ</button>
-          </div>
-        </div>
-
-        <!-- 3-Column Executive Matrix (3 + 5 + 4 = 12 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
 
-          <!-- Left Sidebar: Department Scope & Saved Queries (3 cols) -->
-          <aside aria-label="Search filters and saved queries" class="lg:col-span-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
-            <div id="spot-dept-scope-box" class="flex flex-col gap-gutter-xs">
-              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Department Scope</h2>
-              <div id="spotDeptBtns" class="flex flex-wrap gap-gutter-xs">
-                <button data-spot-dept="ALL" onclick="setSpotDept('ALL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">All</button>
-                <button data-spot-dept="LEGAL" onclick="setSpotDept('LEGAL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Legal</button>
-                <button data-spot-dept="FINANCE" onclick="setSpotDept('FINANCE', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Finance</button>
-                <button data-spot-dept="HR" onclick="setSpotDept('HR', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">HR</button>
-                <button data-spot-dept="OPERATIONS" onclick="setSpotDept('OPERATIONS', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Operations</button>
-              </div>
-              <span id="spot-scope-locked" class="hidden font-mono text-mono-sm text-info"></span>
-            </div>
+          <!-- Left: Conversational AI Thread (7 cols) -->
+          <section aria-label="AI conversation thread" class="lg:col-span-7 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
 
-            <div class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
-              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Saved Queries</h2>
-              <button onclick="quickSearch('steur id', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Steuer-ID / Tax Number</button>
-              <button onclick="quickSearch('IBAN payment deadline', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">IBAN &amp; payment deadlines</button>
-              <button onclick="quickSearch('Mahnung legal escalation', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Legal Mahnung &amp; court notices</button>
-              <button onclick="quickSearch('vergi borcu ve son tarix', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Tax debt &amp; due dates (AZ)</button>
-              <button onclick="quickSearch('customs EORI Zollamt UPS', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Customs &amp; EORI clearances</button>
-            </div>
-          </aside>
-
-          <!-- Center: Live Risk KPIs + Executive Synthesis (5 cols) -->
-          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
-            <!-- Exposure & Earliest Deadline KPI Strip -->
-            <div class="grid grid-cols-2 gap-gutter-md">
-              <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Matched Exposure</span>
-                <span id="spot-kpi-exposure" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface font-mono tabular-nums mt-1 block">EUR 0.00</span>
-              </div>
-              <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Earliest Deadline</span>
-                <span id="spot-kpi-deadline" class="font-headline text-headline-md text-light-error dark:text-dark-error font-mono tabular-nums mt-1 block">—</span>
-              </div>
-            </div>
-
-            <!-- Executive Synthesis Card -->
-            <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-              <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-                <div class="flex items-center gap-gutter-xs">
-                  <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">psychology</span>
-                  <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Executive Synthesis</h2>
+            <!-- Thread Header + Dept Scope + Answer Language -->
+            <header class="p-gutter-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">forum</span>
+                  <div class="min-w-0">
+                    <h1 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Mailroom AI Thread</h1>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click any citation pill to inspect the scanned letter on the right.</p>
+                  </div>
                 </div>
-                <button id="spot-copy-btn" type="button" onclick="copySynthesisAnswer(this)" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
-                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
-                  <span id="spot-copy-lbl">Copy</span>
-                </button>
-              </header>
 
-              <div id="rag-answer-body" class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                  Run a query or select a saved search on the left to compute matched EUR exposure, earliest deadlines, and verified citations offline.
+                <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Department scope">
+                  <div id="spotDeptBtns" class="flex flex-wrap items-center gap-gutter-xs">
+                    <button data-spot-dept="ALL" onclick="setSpotDept('ALL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">All</button>
+                    <button data-spot-dept="LEGAL" onclick="setSpotDept('LEGAL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Legal</button>
+                    <button data-spot-dept="FINANCE" onclick="setSpotDept('FINANCE', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Finance</button>
+                    <button data-spot-dept="HR" onclick="setSpotDept('HR', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">HR</button>
+                    <button data-spot-dept="OPERATIONS" onclick="setSpotDept('OPERATIONS', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Ops</button>
+                  </div>
+                  <span id="spot-scope-locked" class="hidden px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-mono text-mono-sm"></span>
+                </div>
+              </div>
+
+              <!-- Compact Language & Thread Controls Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+                <div id="searchLangPills" class="flex flex-wrap items-center gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">Language:</span>
+                  <button onclick="setSearchLang('tr')" data-lang="tr" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 font-label text-label-sm">TR</button>
+                  <button onclick="setSearchLang('en')" data-lang="en" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">EN</button>
+                  <button onclick="setSearchLang('de')" data-lang="de" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">DE</button>
+                  <button onclick="setSearchLang('az')" data-lang="az" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">AZ</button>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="thread-status-meta" class="font-mono text-mono-sm text-success">100% offline vault RAG</span>
+                  <button id="thread-clear-btn" onclick="clearSearchThread()" type="button" class="hidden inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:text-light-error dark:hover:text-dark-error font-label text-label-sm transition-colors">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">refresh</span>
+                    <span>New thread</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <!-- Conversation Messages -->
+            <div id="thread-messages" class="p-gutter-md flex flex-col gap-gutter-md min-h-[380px] max-h-[600px] overflow-y-auto">
+              <!-- Initial Welcome Assistant Bubble -->
+              <div class="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">psychology</span>
+                  <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">FristGuard AI · Local Vault Ready</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+                  Ask any question about payment deadlines, Steuer-IDs, IBANs, Mahnung demands, customs clearances, or contracts in <strong>DE, EN, TR, or AZ</strong>. Every answer cites your encrypted local letters — click any <strong>[1]</strong> pill to inspect the scanned document on the right.
                 </p>
               </div>
+            </div>
 
-              <footer class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-gutter-sm">
-                <span id="rag-source-count" class="font-label text-label-sm text-success">Private vault search ready</span>
+            <!-- Bottom Composer + Quick Ask Chips -->
+            <footer class="p-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Quick ask:</span>
+                <button type="button" onclick="quickSearch('steur id')" class="quick-ask-chip px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors">Steuer-ID</button>
+                <button type="button" onclick="quickSearch('IBAN payment deadline')" class="quick-ask-chip px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors">Payment deadlines</button>
+                <button type="button" onclick="quickSearch('Mahnung legal escalation')" class="quick-ask-chip px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors">Legal Mahnung</button>
+                <button type="button" onclick="quickSearch('customs EORI Zollamt')" class="quick-ask-chip px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors">Customs EORI</button>
+                <button type="button" onclick="quickSearch('SaaS contract auto-renewal')" class="quick-ask-chip px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors">SaaS auto-renewal</button>
+              </div>
+
+              <div class="flex items-center gap-gutter-sm">
+                <div class="flex-1 flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant focus-within:border-light-primary dark:focus-within:border-dark-primary">
+                  <input id="searchInput" type="text" placeholder="Ask a follow-up question about your letters..." onkeydown="if(event.key==='Enter')runSearch()" class="flex-1 min-w-0 py-1.5 bg-transparent border-none focus:ring-0 focus:outline-none font-body text-body-md text-light-on-surface dark:text-dark-on-surface" />
+                  <span class="hidden sm:inline-flex px-gutter-xs py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container-high font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">⌘K</span>
+                </div>
+                <button id="searchRunBtn" onclick="runSearch()" type="button" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors disabled:opacity-50">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                  <span>Ask AI</span>
+                </button>
+              </div>
+            </footer>
+          </section>
+
+          <!-- Right: Live Scan & Evidence Drawer (5 cols, sticky) -->
+          <aside aria-label="Live scan evidence drawer" class="lg:col-span-5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md lg:sticky lg:top-28">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">document_scanner</span>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Live Scan Evidence</h2>
+              </div>
+              <span id="drawer-match-badge" class="font-mono text-mono-sm text-success tabular-nums">Vault ready</span>
+            </header>
+
+            <!-- Empty Drawer State (when vault has 0 documents) -->
+            <div id="drawer-empty-state" class="py-12 px-gutter-md flex flex-col items-center justify-center text-center gap-gutter-sm">
+              <div class="w-12 h-12 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">find_in_page</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">No scanned evidence selected</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs">Ask a question on the left or scan a letter in Tab 1 to inspect its verified original scan and extracted fields here.</p>
+            </div>
+
+            <!-- Active Document Evidence Body -->
+            <div id="drawer-doc-body" class="hidden flex-col gap-gutter-md">
+              <!-- Document Dept + Title -->
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <span id="drawer-dept-badge" class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container">Finance</span>
+                <h3 id="drawer-doc-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">—</h3>
+              </div>
+
+              <!-- Scanned Letter Image / PDF Preview -->
+              <div id="drawer-scan-wrap" class="rounded-DEFAULT overflow-hidden border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-low dark:bg-dark-surface-container aspect-[4/3]"></div>
+
+              <!-- Extracted Key Metadata (2x2 Grid) -->
+              <div class="grid grid-cols-2 gap-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <div class="min-w-0">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Reference</span>
+                  <span id="drawer-ref" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums truncate block">—</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Deadline</span>
+                  <span id="drawer-due" class="font-mono text-mono-sm text-light-error dark:text-dark-error font-bold tabular-nums block">—</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Amount</span>
+                  <span id="drawer-amount" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface font-bold tabular-nums block">—</span>
+                </div>
+                <div class="min-w-0">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Sender</span>
+                  <span id="drawer-sender" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate block">—</span>
+                </div>
+              </div>
+
+              <!-- Highlighted Excerpt -->
+              <p id="drawer-excerpt" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed text-pretty"></p>
+
+              <!-- Direct Actions -->
+              <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <button id="drawer-add-task-btn" type="button" data-action="drawer-create-task" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white font-label text-label-md transition-colors disabled:opacity-60">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_task</span>
+                  <span id="drawer-task-label">Create Task</span>
+                </button>
+                <button id="drawer-full-scan-btn" type="button" data-action="drawer-full-scan" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high font-label text-label-md transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                  <span>Full Scan</span>
+                </button>
+                <button id="drawer-brief-btn" type="button" data-action="drawer-open-brief" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:text-light-on-surface font-label text-label-md transition-colors" title="Open in Split Verification">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">splitscreen</span>
+                  <span>Brief</span>
+                </button>
               </footer>
             </div>
-          </div>
-
-          <!-- Right: Compact Matched Letters (4 cols) -->
-          <div class="lg:col-span-4 flex flex-col gap-gutter-sm">
-            <div class="flex items-center justify-between">
-              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Matched Letters</h2>
-              <span id="search-match-count" class="font-label text-label-sm text-success">Ready to search</span>
-            </div>
-
-            <div id="searchResults" class="flex flex-col gap-gutter-sm">
-              <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Ask a question or click a saved query to search your encrypted vault across DE, EN, TR &amp; AZ.
-              </article>
-            </div>
-          </div>
+          </aside>
 
         </div>
       </section>
@@ -1411,7 +1470,11 @@
     let taskDeptFilter = 'ALL';
     let spotDeptFilter = 'ALL';
     let splitForceUpload = false;
-    let lastSynthesisPlain = '';
+    let searchThreadTurns = [];
+    let activeEvidenceDoc = null;
+    let activeEvidenceDocId = null;
+    let activeEvidenceMatchLabel = 'Vault ready';
+    let activeEvidenceQueryHint = '';
     let queuedFiles = [];
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1470,7 +1533,11 @@
       lastResult = null;
       lastSearchItems = null;
       lastSearchQuery = '';
-      lastSynthesisPlain = '';
+      searchThreadTurns = [];
+      activeEvidenceDoc = null;
+      activeEvidenceDocId = null;
+      activeEvidenceMatchLabel = 'Vault ready';
+      activeEvidenceQueryHint = '';
       spotDeptFilter = 'ALL';
       vaultDeptFilter = 'ALL';
       taskStatusFilter = 'ALL';
@@ -1479,20 +1546,10 @@
       closeAudioBriefing();
       clearSessionResults();
       resetIntakePanel();
-      const sRes = document.getElementById('searchResults');
-      if (sRes) sRes.innerHTML = `<article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ask a question or select a suggested query above to search your private vault across DE, EN, TR &amp; AZ.</article>`;
-      const rBody = document.getElementById('rag-answer-body');
-      if (rBody) rBody.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Ask any question to summarize matching senders, references, payment obligations, and deadlines directly from your private vault.</p>`;
       const sInp = document.getElementById('searchInput');
       if (sInp) sInp.value = '';
-      const sCnt = document.getElementById('search-match-count');
-      if (sCnt) sCnt.textContent = 'Ready to search';
-      const rCnt = document.getElementById('rag-source-count');
-      if (rCnt) rCnt.textContent = 'Private vault search ready';
-      const expEl = document.getElementById('spot-kpi-exposure');
-      if (expEl) expEl.textContent = 'EUR 0.00';
-      const dueEl = document.getElementById('spot-kpi-deadline');
-      if (dueEl) dueEl.textContent = '—';
+      renderSearchThread();
+      renderEvidenceDrawer(null);
     }
 
     function showLoginScreen(errMsg = '') {
@@ -1878,8 +1935,27 @@
     async function setSearchLang(lang) {
       curLang = lang;
       syncLangPills();
-      if (lastSearchQuery) {
-        await runSearch();
+      if (activeEvidenceDoc) renderEvidenceDrawer(activeEvidenceDoc);
+      const lastTurn = [...searchThreadTurns].reverse().find(t => !t.loading && !t.error);
+      if (lastTurn && lastTurn.query) {
+        lastTurn.loading = true;
+        renderSearchThread();
+        const t0 = performance.now();
+        try {
+          const r = await apiFetch('/api/search?q=' + encodeURIComponent(lastTurn.query) + '&lang=' + encodeURIComponent(curLang) + '&include_answer=1');
+          const payload = await r.json();
+          lastSearchMs = Math.round(performance.now() - t0);
+          lastTurn.loading = false;
+          lastTurn.results = Array.isArray(payload) ? payload : (payload?.results || []);
+          lastTurn.answer = Array.isArray(payload) ? '' : (payload?.answer || '');
+          lastTurn.answer_source = Array.isArray(payload) ? '' : (payload?.answer_source || '');
+          lastTurn.extracted_facts = Array.isArray(payload) ? [] : (payload?.extracted_facts || []);
+          lastTurn.latency_ms = lastSearchMs;
+        } catch (e) {
+          lastTurn.loading = false;
+          lastTurn.error = e.message || 'Search failed';
+        }
+        renderSearchThread();
       }
     }
 
@@ -2725,6 +2801,7 @@
 
       renderVaultTable();
       renderTasksWorkbench();
+      ensureDefaultEvidenceDoc();
     }
 
     function setVaultDept(dept, btn) {
@@ -3086,7 +3163,7 @@
     }
 
     /* =========================================================================
-       EXECUTIVE SPOTLIGHT AI SEARCH (Stitch 6 Option B: Spotlight + Exposure)
+       MAILROOM AI THREAD + LIVE SCAN EVIDENCE (Stitch 6 Redesign)
        ========================================================================= */
     function setSpotDept(dept, btn) {
       spotDeptFilter = dept;
@@ -3096,59 +3173,31 @@
           ? 'spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
           : 'spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70';
       });
-      if (lastSearchItems) {
-        renderSearchResults(lastSearchItems, lastSearchQuery);
+      renderSearchThread();
+      // Sync drawer if active doc is filtered out
+      const lastCompleted = [...searchThreadTurns].reverse().find(t => !t.loading && !t.error);
+      if (lastCompleted) {
+        const filtered = _filterTurnItems(lastCompleted.results || []);
+        if (filtered.length && !filtered.some(x => x.id === activeEvidenceDocId)) {
+          selectEvidenceDoc(filtered[0], _formatMatchBadge(filtered[0], 0), lastCompleted.query);
+        }
+      } else {
+        ensureDefaultEvidenceDoc(true);
       }
     }
 
-    function quickSearch(q, btn) {
-      document.getElementById('searchInput').value = q;
-      if (btn) {
-        document.querySelectorAll('.rag-chip').forEach(b => {
-          const sel = b === btn;
-          b.className = sel
-            ? 'rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm transition-colors'
-            : 'rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors';
-        });
-      }
+    function quickSearch(q) {
+      const inp = document.getElementById('searchInput');
+      if (inp) inp.value = q;
       runSearch();
     }
 
-    function copySynthesisAnswer(btn) {
-      const txt = lastSynthesisPlain || (document.getElementById('rag-answer-body')?.innerText || '').trim();
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(() => {});
-      }
-      const lbl = document.getElementById('spot-copy-lbl');
-      if (lbl) {
-        lbl.textContent = 'Copied';
-        setTimeout(() => { lbl.textContent = 'Copy'; }, 1400);
-      }
-    }
-
-    async function quickTaskFromSearch(docId, btn) {
-      const items = Array.isArray(lastSearchItems) ? lastSearchItems : (lastSearchItems?.results || []);
-      const doc = items.find(x => x.id === docId) || allDocs.find(x => x.id === docId);
-      if (!doc) return;
-      if (btn) btn.disabled = true;
-      const fd = new FormData();
-      fd.append('task_text', `Follow up: ${doc.sender || 'Letter'} (${doc.reference_id || doc.doc_type || 'Review'})`);
-      fd.append('due_date', doc.due_date || '');
-      fd.append('owner', (doc.department || 'operations').toLowerCase());
-      fd.append('doc_id', doc.id || '');
-      fd.append('sender', doc.sender || 'Vault Letter');
-      fd.append('reference_id', doc.reference_id || '');
-      fd.append('amount_due', doc.amount_due || '');
-      fd.append('iban', doc.iban || '');
-      try {
-        const r = await apiFetch('/api/tasks', { method: 'POST', body: fd });
-        if (!r.ok) throw new Error('Failed');
-        if (btn) btn.textContent = 'Added ✓';
-        await loadVaultData();
-      } catch (e) {
-        if (btn) btn.disabled = false;
-      }
+    function clearSearchThread() {
+      searchThreadTurns = [];
+      lastSearchItems = null;
+      lastSearchQuery = '';
+      renderSearchThread();
+      ensureDefaultEvidenceDoc(true);
     }
 
     function _parseEurAmount(amtStr) {
@@ -3172,30 +3221,225 @@
       return parseFloat(s) || 0;
     }
 
-    async function runSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      if (!q) return;
-      const btn = document.getElementById('searchRunBtn');
-      const countEl = document.getElementById('search-match-count');
-      const synthEl = document.getElementById('rag-answer-body');
-      if (btn) btn.disabled = true;
-      if (countEl) countEl.textContent = 'Searching vault...';
-      if (synthEl) synthEl.innerHTML = `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Analyzing matched letters locally...</p>`;
-      const t0 = performance.now();
-      try {
-        const r = await apiFetch('/api/search?q=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(curLang) + '&include_answer=1');
-        const payload = await r.json();
-        lastSearchMs = Math.round(performance.now() - t0);
-        lastSearchItems = payload;
-        lastSearchQuery = q;
-        updateGlobalStats();
-        renderSearchResults(payload, q);
-      } catch (e) {
-        if (countEl) countEl.textContent = 'Search error';
-        if (synthEl) synthEl.innerHTML = `<p class="font-body text-body-sm text-light-error dark:text-dark-error">Search failed: ${esc(e.message)}</p>`;
-      } finally {
-        if (btn) btn.disabled = false;
+    function _filterTurnItems(rawItems) {
+      if (spotDeptFilter === 'ALL') return rawItems;
+      return rawItems.filter(x => (x.department || 'operations').toUpperCase() === spotDeptFilter);
+    }
+
+    function _formatMatchBadge(doc, idx) {
+      if (!doc || typeof doc.score !== 'number') return 'Latest in vault';
+      const pctScore = Math.min(99, Math.max(60, Math.round(doc.score * 60 + 35)));
+      return `${pctScore}% match`;
+    }
+
+    function _mergeWithVaultDoc(docLike) {
+      if (!docLike) return null;
+      const full = allDocs.find(d => d.id === docLike.id);
+      return full ? { ...full, ...docLike, filename: docLike.filename || full.filename, ocr_text: docLike.ocr_text || full.ocr_text, due_date: docLike.due_date || full.due_date } : docLike;
+    }
+
+    function _buildHighlightedExcerptHtml(doc, queryHint) {
+      const sum = (doc.summary_translations && doc.summary_translations[curLang]) || doc.summary_en || '';
+      const raw = (doc.ocr_text || sum || '').replace(/\s+/g, ' ').trim();
+      if (!raw) return '';
+      const snippet = raw.length > 260 ? raw.slice(0, 257) + '...' : raw;
+      // Escape ALL raw text FIRST (XSS-proof), then highlight safe tokens inside escaped string
+      let safe = esc(snippet);
+      const highlightTokens = [];
+      if (doc.amount_due) highlightTokens.push({ val: doc.amount_due, cls: 'px-1 rounded-sm bg-warning-container text-on-warning-container font-medium' });
+      if (doc.due_date) highlightTokens.push({ val: doc.due_date, cls: 'px-1 rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-medium' });
+      if (doc.reference_id) highlightTokens.push({ val: doc.reference_id, cls: 'px-1 rounded-sm bg-info-container text-on-info-container font-medium' });
+      if (doc.tax_id) highlightTokens.push({ val: doc.tax_id, cls: 'px-1 rounded-sm bg-warning-container text-on-warning-container font-medium' });
+      const qWords = String(queryHint || '').split(/\s+/).filter(w => w.length >= 4).slice(0, 3);
+      for (const w of qWords) {
+        highlightTokens.push({ val: w, cls: 'px-1 rounded-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-medium' });
       }
+      const seen = new Set();
+      for (const tok of highlightTokens) {
+        const escapedVal = esc(String(tok.val || '').trim());
+        if (!escapedVal || escapedVal.length < 3 || seen.has(escapedVal.toLowerCase())) continue;
+        seen.add(escapedVal.toLowerCase());
+        const rx = new RegExp(escapedVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        if (rx.test(safe)) {
+          safe = safe.replace(rx, m => `<mark class="${tok.cls}">${m}</mark>`);
+        }
+      }
+      return `&ldquo;${safe}&rdquo;`;
+    }
+
+    function ensureDefaultEvidenceDoc(forceRefresh = false) {
+      if (!forceRefresh && activeEvidenceDocId && allDocs.some(d => d.id === activeEvidenceDocId)) {
+        return;
+      }
+      const candidates = spotDeptFilter === 'ALL'
+        ? allDocs
+        : allDocs.filter(d => (d.department || 'operations').toUpperCase() === spotDeptFilter);
+      if (candidates.length > 0) {
+        const top = candidates[0];
+        selectEvidenceDoc(top, 'Latest in vault', '');
+      } else {
+        renderEvidenceDrawer(null);
+      }
+    }
+
+    function selectEvidenceById(docId, matchLabel, queryHint) {
+      let found = null;
+      for (let i = searchThreadTurns.length - 1; i >= 0; i--) {
+        const hit = (searchThreadTurns[i].results || []).find(x => x.id === docId);
+        if (hit) { found = hit; break; }
+      }
+      if (!found) found = allDocs.find(x => x.id === docId) || null;
+      if (!found) return;
+      selectEvidenceDoc(found, matchLabel || _formatMatchBadge(found, 0), queryHint || '');
+    }
+
+    function selectEvidenceDoc(docLike, matchLabel, queryHint) {
+      const merged = _mergeWithVaultDoc(docLike);
+      if (!merged) {
+        renderEvidenceDrawer(null);
+        return;
+      }
+      activeEvidenceDoc = merged;
+      activeEvidenceDocId = merged.id;
+      activeEvidenceMatchLabel = matchLabel || 'Matched scan';
+      activeEvidenceQueryHint = queryHint || '';
+      renderEvidenceDrawer(merged);
+      syncCitationHighlights();
+    }
+
+    function syncCitationHighlights() {
+      document.querySelectorAll('.thread-cite-btn').forEach(b => {
+        const isSel = b.dataset.docId === activeEvidenceDocId;
+        b.className = isSel
+          ? 'thread-cite-btn shrink-0 px-1.5 py-0.5 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-mono-sm transition-colors'
+          : 'thread-cite-btn shrink-0 px-1.5 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary border border-light-primary/30 dark:border-dark-primary/30 hover:bg-light-secondary-container font-mono text-mono-sm transition-colors';
+      });
+    }
+
+    function renderEvidenceDrawer(doc) {
+      const emptyEl = document.getElementById('drawer-empty-state');
+      const bodyEl = document.getElementById('drawer-doc-body');
+      const badgeEl = document.getElementById('drawer-match-badge');
+      if (!doc) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (bodyEl) { bodyEl.classList.add('hidden'); bodyEl.classList.remove('flex'); }
+        if (badgeEl) badgeEl.textContent = 'Vault ready';
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (bodyEl) { bodyEl.classList.remove('hidden'); bodyEl.classList.add('flex'); }
+      if (badgeEl) badgeEl.textContent = activeEvidenceMatchLabel || 'Matched scan';
+
+      const dept = (doc.department || 'operations').toUpperCase();
+      const deptPretty = { FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[dept] || dept;
+      const deptCls = dept === 'LEGAL'
+        ? 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
+        : (dept === 'FINANCE'
+          ? 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container'
+          : (dept === 'HR'
+            ? 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-warning-container text-on-warning-container'
+            : 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'));
+
+      const deptEl = document.getElementById('drawer-dept-badge');
+      if (deptEl) { deptEl.className = deptCls; deptEl.textContent = deptPretty; }
+
+      const titleEl = document.getElementById('drawer-doc-title');
+      if (titleEl) titleEl.textContent = DOC_TYPE_LABELS[doc.doc_type] || doc.sender || 'Archived Letter';
+
+      const scanWrap = document.getElementById('drawer-scan-wrap');
+      if (scanWrap) {
+        const fname = doc.filename || '';
+        const isPdf = fname.toLowerCase().endsWith('.pdf');
+        const hasImg = Boolean(fname) && !isPdf;
+        if (hasImg) {
+          scanWrap.innerHTML = `
+            <button type="button" data-action="drawer-full-scan" class="group relative block w-full h-full bg-white dark:bg-dark-surface-container">
+              <img src="/api/uploads/${esc(encodeURIComponent(fname))}" alt="Scanned letter preview" class="w-full h-full object-contain object-top bg-white" />
+              <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-label text-label-sm opacity-90 group-hover:opacity-100">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">zoom_in</span>
+                <span>Inspect</span>
+              </span>
+            </button>`;
+        } else {
+          scanWrap.innerHTML = `
+            <div class="w-full h-full p-gutter-sm flex flex-col gap-gutter-xs bg-light-surface-container-lowest dark:bg-dark-surface-container">
+              <div class="flex items-center justify-between gap-gutter-xs pb-1 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                <span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="material-symbols-outlined text-[15px] text-light-primary dark:text-dark-primary" aria-hidden="true">${isPdf ? 'picture_as_pdf' : 'description'}</span>
+                  <span>${isPdf ? 'DIN 5008 PDF Scan' : 'Archived Letter Text'}</span>
+                </span>
+                ${isPdf ? `<a href="/api/uploads/${esc(encodeURIComponent(fname))}" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary hover:underline">Open PDF</a>` : ''}
+              </div>
+              <pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap overflow-y-auto flex-1 leading-relaxed">${esc(doc.ocr_text || doc.summary_en || '')}</pre>
+            </div>`;
+        }
+      }
+
+      const refEl = document.getElementById('drawer-ref');
+      const dueEl = document.getElementById('drawer-due');
+      const amtEl = document.getElementById('drawer-amount');
+      const sndEl = document.getElementById('drawer-sender');
+      const excEl = document.getElementById('drawer-excerpt');
+      const taskBtn = document.getElementById('drawer-add-task-btn');
+      const taskLbl = document.getElementById('drawer-task-label');
+
+      if (refEl) refEl.textContent = doc.reference_id || doc.tax_id || '—';
+      if (dueEl) {
+        dueEl.textContent = doc.due_date || 'None';
+        const sla = computeSlaInfo(doc.due_date, false);
+        dueEl.className = sla.urgent
+          ? 'font-mono text-mono-sm text-light-error dark:text-dark-error font-bold tabular-nums block'
+          : 'font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface font-semibold tabular-nums block';
+      }
+      if (amtEl) amtEl.textContent = doc.amount_due || 'No payment';
+      if (sndEl) sndEl.textContent = doc.sender || '—';
+      if (excEl) excEl.innerHTML = _buildHighlightedExcerptHtml(doc, activeEvidenceQueryHint);
+      if (taskBtn) taskBtn.disabled = false;
+      if (taskLbl) taskLbl.textContent = 'Create Task';
+    }
+
+    async function createTaskFromDrawer(btn) {
+      if (!activeEvidenceDoc) return;
+      const doc = activeEvidenceDoc;
+      const lbl = document.getElementById('drawer-task-label');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Creating...';
+      const fd = new FormData();
+      fd.append('task_text', `Follow up: ${doc.sender || 'Letter'} (${doc.reference_id || doc.doc_type || 'Review'})`);
+      fd.append('due_date', doc.due_date || '');
+      fd.append('owner', (doc.department || 'operations').toLowerCase());
+      fd.append('doc_id', doc.id || '');
+      fd.append('sender', doc.sender || 'Vault Letter');
+      fd.append('reference_id', doc.reference_id || '');
+      fd.append('amount_due', doc.amount_due || '');
+      fd.append('iban', doc.iban || '');
+      try {
+        const r = await apiFetch('/api/tasks', { method: 'POST', body: fd });
+        if (!r.ok) throw new Error('Failed');
+        if (lbl) lbl.textContent = 'Task Created ✓';
+        await loadVaultData();
+      } catch (e) {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = 'Create Task';
+      }
+    }
+
+    function copyThreadTurn(turnId, btn) {
+      const turn = searchThreadTurns.find(t => t.id === turnId);
+      if (!turn) return;
+      const items = _filterTurnItems(turn.results || []);
+      const lines = [];
+      if (turn.answer) lines.push(turn.answer);
+      items.slice(0, 5).forEach((x, idx) => {
+        lines.push(`[${idx + 1}] ${x.reference_id || x.sender || 'Letter'} — ${x.amount_due || 'No payment'}${x.due_date ? ` (Due ${x.due_date})` : ''}`);
+      });
+      const txt = lines.join('\n').trim();
+      if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      setCopyBtnState(btn, 'check', 'Copied');
+      setTimeout(() => setCopyBtnState(btn, 'content_copy', 'Copy'), 1400);
     }
 
     function copyTextBtn(txt, btn) {
@@ -3206,113 +3450,190 @@
       setTimeout(() => setCopyBtnState(btn, 'content_copy', 'Copy'), 1400);
     }
 
-    function renderSearchResults(payload, q) {
-      const rawItems = Array.isArray(payload) ? payload : (payload?.results || []);
-      const items = spotDeptFilter === 'ALL'
-        ? rawItems
-        : rawItems.filter(x => (x.department || 'operations').toUpperCase() === spotDeptFilter);
-      const ragAnswer = Array.isArray(payload) ? '' : (payload?.answer || '');
-      const answerSource = Array.isArray(payload) ? '' : (payload?.answer_source || '');
-      const facts = (Array.isArray(payload) ? [] : (payload?.extracted_facts || []))
-        .filter(f => spotDeptFilter === 'ALL' || items.some(it => it.id === f.doc_id));
+    async function runSearch() {
+      const inp = document.getElementById('searchInput');
+      const q = (inp?.value || '').trim();
+      if (!q) return;
+      const btn = document.getElementById('searchRunBtn');
+      const metaEl = document.getElementById('thread-status-meta');
+      if (btn) btn.disabled = true;
+      if (metaEl) metaEl.textContent = 'Searching local vault...';
 
-      const countEl = document.getElementById('search-match-count');
-      const listEl = document.getElementById('searchResults');
-      const synthEl = document.getElementById('rag-answer-body');
-      const srcCountEl = document.getElementById('rag-source-count');
-      const expEl = document.getElementById('spot-kpi-exposure');
-      const dueEl = document.getElementById('spot-kpi-deadline');
+      const turnId = 'turn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const turn = { id: turnId, query: q, loading: true, error: null, results: [], answer: '', answer_source: '', extracted_facts: [], latency_ms: 0 };
+      searchThreadTurns.push(turn);
+      if (inp) inp.value = '';
+      renderSearchThread(true);
 
-      // Compute live Matched Exposure (EUR) & Earliest Deadline across matched letters
-      const totalEur = items.reduce((acc, it) => acc + _parseEurAmount(it.amount_due), 0);
-      const dated = items.map(it => it.due_date).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-      if (expEl) expEl.textContent = `EUR ${totalEur.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      if (dueEl) dueEl.textContent = dated.length ? dated[0] : '—';
+      const t0 = performance.now();
+      try {
+        const r = await apiFetch('/api/search?q=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(curLang) + '&include_answer=1');
+        const payload = await r.json();
+        lastSearchMs = Math.round(performance.now() - t0);
+        lastSearchItems = payload;
+        lastSearchQuery = q;
+        turn.loading = false;
+        turn.results = Array.isArray(payload) ? payload : (payload?.results || []);
+        turn.answer = Array.isArray(payload) ? '' : (payload?.answer || '');
+        turn.answer_source = Array.isArray(payload) ? '' : (payload?.answer_source || '');
+        turn.extracted_facts = Array.isArray(payload) ? [] : (payload?.extracted_facts || []);
+        turn.latency_ms = lastSearchMs;
 
-      countEl.textContent = `${items.length} ${items.length === 1 ? 'match' : 'matches'}`;
-      lastSynthesisPlain = ragAnswer || '';
+        const filtered = _filterTurnItems(turn.results);
+        if (filtered.length > 0) {
+          selectEvidenceDoc(filtered[0], _formatMatchBadge(filtered[0], 0), q);
+        }
+        if (metaEl) {
+          metaEl.textContent = curRole === 'admin'
+            ? `${filtered.length} sources · ${lastSearchMs} ms`
+            : `${filtered.length} ${filtered.length === 1 ? 'source' : 'sources'} matched`;
+        }
+        updateGlobalStats();
+        renderSearchThread(true);
+      } catch (e) {
+        turn.loading = false;
+        turn.error = e.message || 'Search failed';
+        if (metaEl) metaEl.textContent = 'Search error';
+        renderSearchThread(true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
 
-      if (!items.length) {
-        listEl.innerHTML = `<article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching archived letters found for "${esc(q)}"${spotDeptFilter !== 'ALL' ? ` in ${esc(spotDeptFilter)}` : ''}.</article>`;
-        synthEl.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No letters matched "${esc(q)}". Try switching Department Scope to <strong>All</strong> or using broader keywords.</p>`;
-        srcCountEl.textContent = 'Based on 0 letters in your vault';
+    function renderSearchThread(scrollBottom = false) {
+      const box = document.getElementById('thread-messages');
+      const clearBtn = document.getElementById('thread-clear-btn');
+      const metaEl = document.getElementById('thread-status-meta');
+      if (!box) return;
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', searchThreadTurns.length === 0);
+
+      if (!searchThreadTurns.length) {
+        if (metaEl) metaEl.textContent = '100% offline vault RAG';
+        box.innerHTML = `
+          <div class="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">psychology</span>
+              <span class="font-label text-label-sm text-light-primary dark:text-dark-primary">FristGuard AI · Local Vault Ready</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+              Ask any question about payment deadlines, Steuer-IDs, IBANs, Mahnung demands, customs clearances, or contracts in <strong>DE, EN, TR, or AZ</strong>. Every answer cites your encrypted local letters — click any <strong>[1]</strong> pill to inspect the scanned document on the right.
+            </p>
+          </div>`;
         return;
       }
 
-      listEl.innerHTML = items.map((x, idx) => {
-        const dept = (x.department || 'operations').toUpperCase();
-        const deptPretty = { FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[dept] || dept;
-        const deptCls = dept === 'LEGAL'
-          ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
-          : (dept === 'FINANCE' ? 'bg-info-container text-on-info-container' : (dept === 'HR' ? 'bg-warning-container text-on-warning-container' : 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'));
-        const pctScore = Math.min(99, Math.max(60, Math.round((Number(x.score) || 0.5) * 60 + 35)));
-        const badgeText = curRole === 'admin' ? `${pctScore}%` : (idx === 0 ? 'Best Match' : 'Match');
-        const title = DOC_TYPE_LABELS[x.doc_type] || x.sender || 'Archived Letter';
-        const metaParts = [];
-        if (x.amount_due) metaParts.push(x.amount_due);
-        if (x.due_date) metaParts.push(`Due ${x.due_date}`);
-        if (x.tax_id) metaParts.push(`Tax ${x.tax_id}`);
-        if (!metaParts.length && x.reference_id) metaParts.push(`Ref ${x.reference_id}`);
-        return `
-          <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:border-light-primary dark:hover:border-dark-primary p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
-            <div class="flex items-center justify-between gap-gutter-xs">
-              <span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${deptCls}">[${idx + 1}] ${esc(deptPretty)}</span>
-              <span class="font-mono text-mono-sm text-success tabular-nums">${esc(badgeText)}</span>
+      box.innerHTML = searchThreadTurns.map(turn => {
+        const userBubble = `
+          <div class="flex justify-end">
+            <div class="max-w-[85%] rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-gutter-md py-gutter-sm font-body text-body-md text-pretty">${esc(turn.query)}</div>
+          </div>`;
+
+        if (turn.loading) {
+          return userBubble + `
+            <div class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+              <div class="flex items-center gap-gutter-xs text-light-primary dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">psychology</span>
+                <span class="font-label text-label-sm">FristGuard AI · Searching encrypted vault...</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Running local multilingual embedding search and synthesizing grounded answer...</p>
+            </div>`;
+        }
+
+        if (turn.error) {
+          return userBubble + `
+            <div class="flex flex-col gap-gutter-xs rounded-md bg-light-error-container/50 dark:bg-dark-error-container/40 border border-light-error/30 p-gutter-md">
+              <span class="font-label text-label-sm text-light-error dark:text-dark-error">Search Error</span>
+              <p class="font-body text-body-sm text-light-on-error-container dark:text-dark-on-error-container">${esc(turn.error)}</p>
+            </div>`;
+        }
+
+        const items = _filterTurnItems(turn.results || []);
+        const facts = (turn.extracted_facts || []).filter(f => spotDeptFilter === 'ALL' || items.some(it => it.id === f.doc_id));
+        const totalEur = items.reduce((acc, it) => acc + _parseEurAmount(it.amount_due), 0);
+        const dated = items.map(it => it.due_date).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+        const hasUrgent = items.some(it => (it.urgency || '').toLowerCase() === 'critical' || (it.due_date && computeSlaInfo(it.due_date, false).urgent));
+
+        const headerIcon = hasUrgent ? 'priority_high' : 'psychology';
+        const headerCls = hasUrgent ? 'text-light-error dark:text-dark-error' : 'text-light-primary dark:text-dark-primary';
+        const srcText = curRole === 'admin' && turn.answer_source
+          ? `FristGuard AI · ${items.length} ${items.length === 1 ? 'source' : 'sources'} · ${turn.latency_ms || 0} ms`
+          : `FristGuard AI · ${items.length} ${items.length === 1 ? 'source' : 'sources'}`;
+
+        const exposureBanner = (totalEur > 0 || dated.length > 0)
+          ? `<div class="flex flex-wrap items-center gap-gutter-sm font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+               ${totalEur > 0 ? `<span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60">Exposure: <strong class="text-light-on-surface dark:text-dark-on-surface">EUR ${totalEur.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>` : ''}
+               ${dated.length > 0 ? `<span class="px-gutter-sm py-0.5 rounded-full bg-light-error-container/60 dark:bg-dark-error-container/50 text-light-on-error-container dark:text-dark-on-error-container">Earliest deadline: <strong>${esc(dated[0])}</strong></span>` : ''}
+             </div>`
+          : '';
+
+        const factsHtml = facts.length
+          ? `<div class="flex flex-col gap-gutter-xs">
+               ${facts.map(f => `
+                 <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-primary/25 dark:border-dark-primary/25 px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm">
+                   <div class="flex flex-col min-w-0">
+                     <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">${esc(f.label)}</span>
+                     <span class="font-mono text-mono-md font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(f.value)}</span>
+                   </div>
+                   <div class="flex items-center gap-gutter-xs shrink-0">
+                     <button type="button" data-action="copy-text" data-copy-val="${esc(f.value)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-label text-label-sm">
+                       <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span><span>Copy</span>
+                     </button>
+                     ${f.doc_id ? `<button type="button" data-action="select-evidence" data-doc-id="${esc(f.doc_id)}" data-match-label="Cited fact" data-query-hint="${esc(turn.query)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">Inspect</button>` : ''}
+                   </div>
+                 </div>`).join('')}
+             </div>`
+          : '';
+
+        const citationsHtml = items.length
+          ? `<ul class="flex flex-col gap-gutter-xs">
+               ${items.slice(0, 5).map((x, idx) => {
+                 const isSel = x.id === activeEvidenceDocId;
+                 const btnCls = isSel
+                   ? 'thread-cite-btn shrink-0 px-1.5 py-0.5 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-mono-sm transition-colors'
+                   : 'thread-cite-btn shrink-0 px-1.5 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-highest text-light-primary dark:text-dark-primary border border-light-primary/30 dark:border-dark-primary/30 hover:bg-light-secondary-container font-mono text-mono-sm transition-colors';
+                 const title = DOC_TYPE_LABELS[x.doc_type] || x.sender || 'Archived Letter';
+                 const matchLbl = _formatMatchBadge(x, idx);
+                 return `
+                   <li class="flex items-start gap-gutter-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+                     <button type="button" data-action="select-evidence" data-doc-id="${esc(x.id)}" data-match-label="${esc(matchLbl)}" data-query-hint="${esc(turn.query)}" class="${btnCls}">[${idx + 1}]</button>
+                     <span class="min-w-0">
+                       <strong class="font-mono">${esc(x.reference_id || x.sender || 'Record')}:</strong>
+                       ${esc(title)}${x.sender && x.reference_id ? ` (${esc(x.sender)})` : ''}
+                       ${x.amount_due ? ` — <strong class="font-mono tabular-nums">${esc(x.amount_due)}</strong>` : ''}
+                       ${x.due_date ? ` due <strong class="font-mono tabular-nums">${esc(x.due_date)}</strong>` : ''}.
+                     </span>
+                   </li>`;
+               }).join('')}
+             </ul>`
+          : `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching letters found${spotDeptFilter !== 'ALL' ? ` in ${esc(spotDeptFilter)}` : ''}. Try switching Department Scope to <strong>All</strong> or using broader keywords.</p>`;
+
+        const answerHtml = turn.answer
+          ? `<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">${esc(turn.answer)}</p>`
+          : '';
+
+        return userBubble + `
+          <div class="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] ${headerCls}" aria-hidden="true">${headerIcon}</span>
+                <span class="font-label text-label-sm ${headerCls}">${esc(srcText)}</span>
+              </div>
+              <button type="button" data-action="copy-thread-turn" data-turn-id="${esc(turn.id)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                <span>Copy</span>
+              </button>
             </div>
-            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(title)}</h3>
-            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(x.sender || '-')}</p>
-            ${metaParts.length ? `<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${esc(metaParts.join(' · '))}</p>` : ''}
-            <div class="flex items-center gap-gutter-xs pt-gutter-xs">
-              <button type="button" data-action="open-doc" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high">Scan</button>
-              <button type="button" data-action="inspect-triage" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high">Brief</button>
-              <button type="button" data-action="quick-task-from-search" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm hover:opacity-90">+ Task</button>
-            </div>
-          </article>`;
+            ${answerHtml}
+            ${exposureBanner}
+            ${factsHtml}
+            ${citationsHtml}
+          </div>`;
       }).join('');
 
-      const factsHtml = facts.length
-        ? `<div class="flex flex-col gap-gutter-xs">
-             ${facts.map(f => `
-               <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-primary/30 dark:border-dark-primary/30 px-gutter-sm py-gutter-xs flex items-center justify-between gap-gutter-sm">
-                 <div class="flex flex-col min-w-0">
-                   <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">${esc(f.label)}</span>
-                   <span class="font-mono text-mono-md font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(f.value)}</span>
-                   <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(f.sender)}</span>
-                 </div>
-                 <div class="flex items-center gap-gutter-xs shrink-0">
-                   <button type="button" data-action="copy-text" data-copy-val="${esc(f.value)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
-                     <span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copy</span>
-                   </button>
-                   ${f.doc_id ? `<button type="button" data-action="open-doc" data-doc-id="${esc(f.doc_id)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">description</span><span>Letter</span></button>` : ''}
-                 </div>
-               </div>`).join('')}
-           </div>`
-        : '';
-
-      const answerBox = ragAnswer
-        ? `<p class="text-pretty font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${esc(ragAnswer)}</p>`
-        : '';
-
-      srcCountEl.textContent = curRole === 'admin' && answerSource
-        ? `Based on ${items.length} ${items.length === 1 ? 'letter' : 'letters'} • ${answerSource} (${lastSearchMs || 0} ms)`
-        : `Based on ${items.length} ${items.length === 1 ? 'letter' : 'letters'} in your vault`;
-
-      synthEl.innerHTML = `
-        ${answerBox}
-        ${factsHtml}
-        <div class="flex flex-col gap-gutter-xs">
-          ${items.slice(0, 4).map((x, i) => {
-            const sum = (x.summary_translations && x.summary_translations[curLang]) || x.summary_en || '';
-            return `
-              <div data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:border-light-primary dark:hover:border-dark-primary font-body text-body-sm text-light-on-surface dark:text-dark-on-surface transition-colors">
-                <span class="font-mono text-light-primary dark:text-dark-primary font-bold">[${i + 1}]</span>
-                <strong class="font-mono"> ${esc(x.reference_id || x.sender || 'Record')}:</strong>
-                ${x.amount_due ? ` (<strong class="font-mono">${esc(x.amount_due)}</strong>)` : ''}
-                ${x.due_date ? ` due <strong>${esc(x.due_date)}</strong> — ` : ' — '}
-                ${esc(sum)}
-              </div>`;
-          }).join('')}
-        </div>`;
+      if (scrollBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
     }
 
     /* =========================================================================
@@ -3726,7 +4047,11 @@
       else if (act === 'open-2fa') open2faEditor(el.dataset.userId, el.dataset.username, el.dataset.twofa === '1', el.dataset.phoneMasked || '');
       else if (act === 'toggle-user') toggleAdminUser(el.dataset.userId);
       else if (act === 'delete-user') deleteAdminUser(el.dataset.userId, el.dataset.username);
-      else if (act === 'quick-task-from-search') quickTaskFromSearch(el.dataset.docId, el);
+      else if (act === 'select-evidence') selectEvidenceById(el.dataset.docId, el.dataset.matchLabel, el.dataset.queryHint);
+      else if (act === 'copy-thread-turn') copyThreadTurn(el.dataset.turnId, el);
+      else if (act === 'drawer-create-task') createTaskFromDrawer(el);
+      else if (act === 'drawer-full-scan') { if (activeEvidenceDocId) openDocById(activeEvidenceDocId); }
+      else if (act === 'drawer-open-brief') { if (activeEvidenceDocId) inspectInTriage(activeEvidenceDocId); }
     });
 
     document.addEventListener('keydown', (e) => {
