@@ -154,14 +154,12 @@ python3 -m venv .venv312
 ### 5. Build or Place the Fine-Tuned `my-model.gguf`
 Train or download the fine-tuned Distil Labs adapter (`Qwen3.5-2B` Iter 2), merge, convert, and quantize to `Q8_0`:
 ```bash
-# Example workflow using Distil Labs CLI + examples/tools/merge.py
+# Download fine-tuned LoRA adapter from Distil Labs, merge with Qwen/Qwen3.5-2B, and quantize to Q8_0 GGUF
 distil slm download --destination my-model-iter2 <slm-id>
 tar -xf my-model-iter2/model.tar -C my-model-iter2
-.venv312/bin/python examples/tools/merge.py my-model-iter2 my-model-merged
 git clone --depth 1 https://github.com/ggml-org/llama.cpp llama.cpp-src
-.venv312/bin/python llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
+# Merge adapter into base Qwen/Qwen3.5-2B weights, convert to F16 GGUF, then quantize to Q8_0
 llama-quantize my-model-f16.gguf my-model.gguf Q8_0
-rm -rf my-model-merged my-model-f16.gguf
 ```
 *(Note: If `my-model.gguf` is absent during quick UI inspection, FristGuard gracefully activates its deterministic `Offline Fallback` extractor.)*
 
@@ -215,7 +213,6 @@ Open **http://127.0.0.1:8000** in your browser. (`start.sh` sets `HF_HUB_OFFLINE
 ├── docs/
 │   ├── API_AND_ARCHITECTURE.md # Complete REST API reference, concurrency & security model
 │   └── RUN_LOG.md              # Distil Labs Iter 1→2 log + 20-way concurrent stress-test log
-├── examples/tools/             # Model merge & local scoring helpers
 ├── .env.example                # Optional Vonage & Gradium credential template (secrets stay in .env)
 ├── start.sh                    # One-command air-gapped launcher (:8080 SLM + :8000 Web App)
 └── LICENSE                     # MIT License

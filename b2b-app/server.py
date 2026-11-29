@@ -52,6 +52,7 @@ _load_dotenv_file()
 VONAGE_VERIFY_URL = "https://api.vonage.com/v2/verify"
 VONAGE_SMS_URL = "https://rest.nexmo.com/sms/json"
 TWOFA_TTL_MINUTES = 5
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 TASK_PROMPT = json.loads((BASE_DIR.parent / "b2b-mailroom" / "job_description.json").read_text())["task_description"]
 LLAMA_URL = os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080/v1/chat/completions")
 NLLB_NAME = "facebook/nllb-200-distilled-600M"
@@ -236,8 +237,8 @@ def _vonage_start_verify(phone_digits: str) -> str:
         raise HTTPException(502, f"Vonage Verify error: {detail}")
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(502, f"Could not reach Vonage Verify API: {e}")
+    except Exception:
+        raise HTTPException(502, "Could not reach Vonage Verify API")
 
 def _vonage_check_verify(request_id: str, code: str) -> bool:
     api_key, api_secret, _ = _vonage_creds()
@@ -261,11 +262,11 @@ def _vonage_check_verify(request_id: str, code: str) -> bool:
             raise HTTPException(410, "Verification code expired. Please request a new code.")
         if r.status_code == 429:
             raise HTTPException(429, "Too many invalid attempts. Please request a new code.")
-        raise HTTPException(502, f"Vonage check error (HTTP {r.status_code})")
+        raise HTTPException(502, "Vonage verification check failed")
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(502, f"Could not reach Vonage Verify API: {e}")
+    except Exception:
+        raise HTTPException(502, "Could not reach Vonage Verify API")
 
 def _vonage_send_zero_pii_sms(phone_digits: str, text: str) -> Dict[str, Any]:
     api_key, api_secret, brand = _vonage_creds()
@@ -280,13 +281,12 @@ def _vonage_send_zero_pii_sms(phone_digits: str, text: str) -> Dict[str, Any]:
         body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
         msgs = body.get("messages") or []
         if msgs and str(msgs[0].get("status")) == "0":
-            return {"message_id": msgs[0].get("message-id"), "remaining_balance": msgs[0].get("remaining-balance")}
-        err = msgs[0].get("error-text") if msgs else f"HTTP {r.status_code}"
-        raise HTTPException(502, f"Vonage SMS error: {err}")
+            return {"message_id": msgs[0].get("message-id")}
+        raise HTTPException(502, "Vonage SMS dispatch failed")
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(502, f"Could not reach Vonage SMS API: {e}")
+    except Exception:
+        raise HTTPException(502, "Could not reach Vonage SMS API")
 
 def _public_user(row: sqlite3.Row) -> Dict[str, Any]:
     keys = row.keys()
@@ -959,8 +959,8 @@ async def generate_executive_audio_briefing(
             if res and getattr(res, "raw_data", None):
                 audio_b64 = base64.b64encode(res.raw_data).decode("ascii")
                 engine_label = "Gradium Voice AI (EU • Neural TTS)"
-        except Exception as e:
-            gradium_error = str(e)[:180]
+        except Exception:
+            gradium_error = "Gradium Voice API temporarily unreachable"
             engine_label = "Browser Local Speech Fallback (Gradium offline/unreachable)"
 
     latency_ms = int((time.perf_counter() - t0) * 1000)
@@ -1152,7 +1152,9 @@ def process_letter(
 ) -> Dict[str, Any]:
     saved_name, ocr_text = "", (raw_text or "").strip()
     if file is not None and file.filename:
-        raw_bytes = file.file.read()
+        raw_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(raw_bytes) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Uploaded file exceeds 25 MB limit")
         clean_orig = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:80]
         saved_name = f"{uuid.uuid4().hex[:8]}_{clean_orig}"
         upload_root = UPLOAD_DIR.resolve()
@@ -1161,7 +1163,7 @@ def process_letter(
             raise HTTPException(status_code=400, detail="Invalid upload filename")
         dest_path.write_bytes(raw_bytes)
         try: ocr_text = ocr_file(raw_bytes, saved_name)
-        except Exception as e: raise HTTPException(status_code=400, detail=f"OCR error: {e}")
+        except Exception: raise HTTPException(status_code=400, detail="Could not extract readable text from uploaded scan")
     if not ocr_text: raise HTTPException(status_code=400, detail="Empty text or unreadable image.")
 
     slm_res = extract_with_slm(ocr_text)
