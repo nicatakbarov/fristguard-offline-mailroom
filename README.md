@@ -11,7 +11,7 @@
 | Partner | Category / Side Challenge | Live Integration in FristGuard |
 | :--- | :--- | :--- |
 | **Distil Labs** | **Main Track Partner** | Fine-tuned `Qwen3.5-2B` Iter 2 (**92.30% > 90.10%** Cloud Teacher), quantized to `1.9 GB` Q8_0 GGUF served locally on `:8080` (`-np 2`) |
-| **Aikido Security** | **Tech Partner #1 · Most Secure Build (€1,000)** | Continuous SAST + SCA scanning — **116 vulnerabilities resolved** (strictly pinned dependencies, DB-verified upload path containment, security headers) |
+| **Aikido Security** | **Tech Partner #1 · Most Secure Build (€1,000)** | Continuous SAST + SCA + AI Security Review — **AES-256-GCM encryption at rest** (vault PII & scans), zero hard-coded credentials, SHA-256 verified model weights, sliding-window rate limiting & brute-force lockout, CSRF/CSP headers, XSS-free event delegation |
 | **ClickHouse (`chDB`)** | **Tech Partner #2 · Best Build on ClickHouse** | 100% offline embedded **ClickHouse `26.11.1.1` (`chDB 4.5.1`)** OLAP SQL telemetry (`quantile(0.95)` latency, EUR exposure, SLA breakdown) & immutable `JSONEachRow` RBAC Audit Trail |
 | **Vonage** | **Tech Partner #3 · Lock It Down with 2FA** | **Vonage Verify v2** 6-digit SMS OTP 2FA on login (`/api/auth/verify-2fa`) + **Zero-PII Critical Deadline SMS Escalation** (`/api/alerts/critical-sms`) |
 | **Gradium** | **Tech Partner #4 · Best Use of Voice** | **Gradium Voice AI (EU endpoint `eu.api.gradium.ai`)** Zero-PII **Executive Audio Briefing** (`POST /api/briefing/audio`) summarizing uploaded letters, critical count, department split, EUR exposure & earliest deadlines |
@@ -180,15 +180,17 @@ We included **10 realistic DIN 5008 German & English B2B letters** (**5 scanned 
 
 ---
 
-## Default Local Demo Accounts (Seeded Automatically on First Run)
+## Default Local Role Accounts (Auto-Bootstrapped Securely on First Run)
 
-| Username | Password | Role | Department Scope | Capabilities |
-| :--- | :--- | :--- | :--- | :--- |
-| `admin` | `admin123` | `admin` | `ALL` | Full vault, Admin Telemetry, team user CRUD, sample letters, Clear Vault |
-| `mailroom` | `mail123` | `mailroom` | `ALL` | Scan & triage for all departments, 1-click document Re-route (no Admin console) |
-| `finance` | `fin123` | `user` | `FINANCE` | Strictly scoped to Finance documents, tasks, `.ics`, and search (`403` on others) |
-| `legal` | `leg123` | `user` | `LEGAL` | Strictly scoped to Legal documents, tasks, `.ics`, and search |
-| `hr` | `hr123` | `user` | `HR` | Strictly scoped to HR documents, tasks, `.ics`, and search |
+To enforce **zero hard-coded credentials** in source control, FristGuard automatically generates unique random `scrypt`-hashed passwords on first run and writes them to an owner-only file **`b2b-app/.bootstrap_credentials.txt` (`chmod 600`, gitignored)** — or you may pre-set `FG_ADMIN_PASSWORD` / per-role passwords in `.env` before launch.
+
+| Username | Role | Department Scope | Capabilities |
+| :--- | :--- | :--- | :--- |
+| `admin` | `admin` | `ALL` | Full vault, Admin Telemetry, ClickHouse OLAP, team user CRUD, Vonage 2FA config, Clear Vault |
+| `mailroom` | `mailroom` | `ALL` | Scan & triage for all departments, 1-click document Re-route (no Admin console) |
+| `finance` | `user` | `FINANCE` | Strictly scoped to Finance documents, tasks, `.ics`, and search (`403` on others) |
+| `legal` | `user` | `LEGAL` | Strictly scoped to Legal documents, tasks, `.ics`, and search |
+| `hr` | `user` | `HR` | Strictly scoped to HR documents, tasks, `.ics`, and search |
 
 ---
 

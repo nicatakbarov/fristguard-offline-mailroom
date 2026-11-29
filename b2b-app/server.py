@@ -3,7 +3,9 @@ from difflib import SequenceMatcher
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 import fitz, httpx, pillow_heif, pytesseract, torch
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 try:
     import chdb
     _CHDB_VER = getattr(chdb, "__version__", "unknown")
@@ -19,17 +21,24 @@ except Exception:
     gradium = None
     _GRADIUM_AVAILABLE = False
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from transformers import AutoModel, AutoModelForSeq2SeqLM, AutoTokenizer
 
 pillow_heif.register_heif_opener()
+Image.MAX_IMAGE_PIXELS = 25_000_000  # Anti decompression-bomb guard
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "mailroom.db"
+VAULT_KEY_PATH = BASE_DIR / ".vault.key"
+BOOTSTRAP_CREDS_PATH = BASE_DIR / ".bootstrap_credentials.txt"
 AUDIT_LOG_PATH = BASE_DIR / "audit_events.jsonl"
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+try:
+    os.chmod(UPLOAD_DIR, 0o700)
+except OSError:
+    pass
 _CH_DB_SQL = str(DB_PATH).replace("'", "''")
 _CH_AUDIT_SQL = str(AUDIT_LOG_PATH).replace("'", "''")
 
@@ -49,33 +58,222 @@ def _load_dotenv_file() -> None:
                 os.environ.setdefault(k, v)
 
 _load_dotenv_file()
+
+def _chmod_owner_only(path: Path, mode: int = 0o600) -> None:
+    try:
+        if path.exists():
+            os.chmod(path, mode)
+    except OSError:
+        pass
+
+def _load_or_create_vault_key() -> bytes:
+    """Load 256-bit AES-GCM master key from FG_VAULT_KEY or owner-only local keyfile (0600)."""
+    env_b64 = os.environ.get("FG_VAULT_KEY", "").strip()
+    if env_b64:
+        raw = base64.b64decode(env_b64)
+        if len(raw) == 32:
+            return raw
+    if VAULT_KEY_PATH.is_file():
+        _chmod_owner_only(VAULT_KEY_PATH, 0o600)
+        raw = base64.b64decode(VAULT_KEY_PATH.read_text(encoding="ascii").strip())
+        if len(raw) == 32:
+            return raw
+    key = secrets.token_bytes(32)
+    fd = os.open(str(VAULT_KEY_PATH), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, base64.b64encode(key) + b"\n")
+    finally:
+        os.close(fd)
+    return key
+
+_VAULT_AEAD = AESGCM(_load_or_create_vault_key())
+_ENC_PREFIX = "enc:v1:"
+_FILE_ENC_MAGIC = b"FGENC1"
+
+def _enc_str(val: Optional[str]) -> Optional[str]:
+    if val is None or val == "":
+        return val
+    s = str(val)
+    if s.startswith(_ENC_PREFIX):
+        return s
+    nonce = secrets.token_bytes(12)
+    ct = _VAULT_AEAD.encrypt(nonce, s.encode("utf-8"), None)
+    return _ENC_PREFIX + base64.b64encode(nonce + ct).decode("ascii")
+
+def _dec_str(val: Optional[str]) -> Optional[str]:
+    if val is None or val == "":
+        return val
+    s = str(val)
+    if not s.startswith(_ENC_PREFIX):
+        return s
+    try:
+        blob = base64.b64decode(s[len(_ENC_PREFIX):])
+        return _VAULT_AEAD.decrypt(blob[:12], blob[12:], None).decode("utf-8")
+    except Exception:
+        return ""
+
+def _enc_bytes(raw: bytes) -> bytes:
+    if raw.startswith(_FILE_ENC_MAGIC):
+        return raw
+    nonce = secrets.token_bytes(12)
+    return _FILE_ENC_MAGIC + nonce + _VAULT_AEAD.encrypt(nonce, raw, None)
+
+def _dec_bytes(blob: bytes) -> bytes:
+    if not blob.startswith(_FILE_ENC_MAGIC):
+        return blob
+    nonce = blob[len(_FILE_ENC_MAGIC):len(_FILE_ENC_MAGIC) + 12]
+    ct = blob[len(_FILE_ENC_MAGIC) + 12:]
+    return _VAULT_AEAD.decrypt(nonce, ct, None)
+
+def _hash_session_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+def _validate_loopback_url(url: str, default_url: str) -> str:
+    parsed = urlparse((url or "").strip())
+    if parsed.scheme in ("http", "https") and parsed.hostname in ("127.0.0.1", "localhost", "::1"):
+        return url.strip()
+    return default_url
+
+def _validate_gradium_url(url: str) -> str:
+    default_url = "https://eu.api.gradium.ai/api/"
+    parsed = urlparse((url or "").strip())
+    if parsed.scheme == "https" and parsed.hostname and (parsed.hostname == "gradium.ai" or parsed.hostname.endswith(".gradium.ai")):
+        return url.strip()
+    return default_url
+
 VONAGE_VERIFY_URL = "https://api.vonage.com/v2/verify"
 VONAGE_SMS_URL = "https://rest.nexmo.com/sms/json"
 TWOFA_TTL_MINUTES = 5
-MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+MAX_PDF_PAGES = 50
+MAX_RAW_TEXT_CHARS = 20_000
+MAX_SEARCH_QUERY_CHARS = 300
+MAX_AUDIT_LOG_BYTES = 5 * 1024 * 1024
+ALLOWED_UPLOAD_EXTS = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".tif", ".tiff"}
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,64}$")
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
 TASK_PROMPT = json.loads((BASE_DIR.parent / "b2b-mailroom" / "job_description.json").read_text())["task_description"]
-LLAMA_URL = os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080/v1/chat/completions")
+LLAMA_URL = _validate_loopback_url(os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080/v1/chat/completions"), "http://127.0.0.1:8080/v1/chat/completions")
 NLLB_NAME = "facebook/nllb-200-distilled-600M"
+NLLB_REV = "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
 EMB_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+EMB_REV = "e8f8c211226b894fcb81acc59f3b34ba3efd5f42"
 LANG_MAP = {"de": "deu_Latn", "en": "eng_Latn", "tr": "tur_Latn", "az": "azj_Latn"}
 
-app = FastAPI(title="FristGuard B2B Offline Mailroom")
+app = FastAPI(title="FristGuard B2B Offline Mailroom", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 @app.middleware("http")
-async def add_security_headers(request: Request, call_next):
+async def security_and_csrf_middleware(request: Request, call_next):
+    # Enforce same-origin CSRF protection on all state-changing API requests
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api/"):
+        sec_fetch = (request.headers.get("sec-fetch-site") or "").strip().lower()
+        if sec_fetch == "cross-site":
+            return JSONResponse({"detail": "Cross-site state-changing request blocked"}, status_code=403)
+        origin = (request.headers.get("origin") or "").strip()
+        if origin:
+            orig_host = (urlparse(origin).netloc or "").lower()
+            req_host = (request.headers.get("host") or "").lower()
+            loopback_ok = orig_host.split(":")[0] in ("127.0.0.1", "localhost") and req_host.split(":")[0] in ("127.0.0.1", "localhost")
+            if orig_host != req_host and not loopback_ok:
+                return JSONResponse({"detail": "Origin mismatch blocked"}, status_code=403)
+
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    )
     return response
+
 _nllb_tok = _nllb_mod = _emb_tok = _emb_mod = None
 _SLM_SEM = threading.Semaphore(2)
+_OCR_SEM = threading.Semaphore(4)
 _NLLB_LOCK = threading.Lock()
 _EMB_LOCK = threading.Lock()
 _DB_WRITE_LOCK = threading.Lock()
 _CH_LOCK = threading.Lock()
 _AUDIT_LOCK = threading.Lock()
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: Dict[str, List[float]] = {}
+_LOGIN_FAILS: Dict[str, List[float]] = {}
+
+def _client_ip(request: Request) -> str:
+    return (request.client.host if request.client and request.client.host else "local")[:64]
+
+def _enforce_rate_limit(bucket_key: str, max_requests: int, window_seconds: int, detail: str = "Rate limit exceeded. Please slow down.") -> None:
+    now = time.monotonic()
+    cutoff = now - window_seconds
+    with _RATE_LOCK:
+        if len(_RATE_BUCKETS) > 10_000:
+            _RATE_BUCKETS.clear()
+        hits = [t for t in _RATE_BUCKETS.get(bucket_key, []) if t > cutoff]
+        if len(hits) >= max_requests:
+            _RATE_BUCKETS[bucket_key] = hits
+            raise HTTPException(status_code=429, detail=detail, headers={"Retry-After": str(window_seconds)})
+        hits.append(now)
+        _RATE_BUCKETS[bucket_key] = hits
+
+def _check_login_lockout(username: str) -> None:
+    now = time.monotonic()
+    cutoff = now - 300.0
+    with _RATE_LOCK:
+        fails = [t for t in _LOGIN_FAILS.get(username, []) if t > cutoff]
+        _LOGIN_FAILS[username] = fails
+        if len(fails) >= 6:
+            raise HTTPException(status_code=429, detail="Account temporarily locked due to repeated failed sign-in attempts. Try again in 5 minutes.", headers={"Retry-After": "300"})
+
+def _record_login_failure(username: str) -> None:
+    now = time.monotonic()
+    cutoff = now - 300.0
+    with _RATE_LOCK:
+        if len(_LOGIN_FAILS) > 5_000:
+            _LOGIN_FAILS.clear()
+        fails = [t for t in _LOGIN_FAILS.get(username, []) if t > cutoff]
+        fails.append(now)
+        _LOGIN_FAILS[username] = fails
+
+def _clear_login_failures(username: str) -> None:
+    with _RATE_LOCK:
+        _LOGIN_FAILS.pop(username, None)
+
+def _validate_id(val: str, label: str = "identifier") -> str:
+    s = (val or "").strip()
+    if not _SAFE_ID_RE.match(s):
+        raise HTTPException(status_code=400, detail=f"Invalid {label}")
+    return s
+
+def _validate_upload_bytes(raw_bytes: bytes, ext: str) -> None:
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty")
+    if ext == ".pdf":
+        if not raw_bytes[:1024].lstrip().startswith(b"%PDF-"):
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF document")
+    elif ext == ".png":
+        if not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid PNG image")
+    elif ext in (".jpg", ".jpeg"):
+        if not raw_bytes.startswith(b"\xff\xd8\xff"):
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid JPEG image")
+    elif ext == ".webp":
+        if not (raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP"):
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid WEBP image")
+    elif ext in (".heic", ".heif"):
+        if b"ftyp" not in raw_bytes[:32]:
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid HEIC image")
+    elif ext in (".tif", ".tiff"):
+        if not (raw_bytes[:4] in (b"II*\x00", b"MM\x00*")):
+            raise HTTPException(status_code=400, detail="Uploaded file is not a valid TIFF image")
+
+def _ics_escape(val: Optional[str]) -> str:
+    s = str(val or "").replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")[:240]
 
 def record_audit(event: str, actor: str, role: str = "-", department: str = "-", detail: str = "") -> None:
     """Append an immutable compliance/RBAC audit record (queried offline via ClickHouse chDB)."""
@@ -89,8 +287,11 @@ def record_audit(event: str, actor: str, role: str = "-", department: str = "-",
     }
     try:
         with _AUDIT_LOCK:
+            if AUDIT_LOG_PATH.exists() and AUDIT_LOG_PATH.stat().st_size > MAX_AUDIT_LOG_BYTES:
+                AUDIT_LOG_PATH.replace(BASE_DIR / "audit_events.jsonl.1")
             with open(AUDIT_LOG_PATH, "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            _chmod_owner_only(AUDIT_LOG_PATH, 0o600)
     except Exception:
         pass
 
@@ -174,19 +375,66 @@ def init_db() -> None:
     cnt = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if cnt == 0:
         now = datetime.now().strftime("%Y-%m-%d %H:%M")
-        seed_users = [
-            ("usr_admin", "admin", "Lukas Weber", "admin123", "admin", "all"),
-            ("usr_mailroom", "mailroom", "Aysel Mammadova", "mail123", "mailroom", "all"),
-            ("usr_finance", "finance", "Hannah Richter", "fin123", "user", "finance"),
-            ("usr_legal", "legal", "Dr. Jonas Becker", "leg123", "user", "legal"),
-            ("usr_hr", "hr", "Selin Kaya", "hr123", "user", "hr"),
+        starter_roles = [
+            ("usr_admin", "admin", "Lukas Weber", "admin", "all"),
+            ("usr_mailroom", "mailroom", "Aysel Mammadova", "mailroom", "all"),
+            ("usr_finance", "finance", "Hannah Richter", "user", "finance"),
+            ("usr_legal", "legal", "Dr. Jonas Becker", "user", "legal"),
+            ("usr_hr", "hr", "Selin Kaya", "user", "hr"),
         ]
-        for uid, uname, fname, pwd, role, dept in seed_users:
+        cred_lines = ["# FristGuard Auto-Generated Local Credentials (chmod 600 — DO NOT COMMIT)\n"]
+        for uid, uname, fname, role, dept in starter_roles:
+            env_pwd = os.environ.get(f"FG_{uname.upper()}_PASSWORD", "").strip()
+            pwd = env_pwd if len(env_pwd) >= 8 else secrets.token_urlsafe(12)
             conn.execute(
                 "INSERT INTO users (id, username, full_name, password_hash, role, department, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)",
                 (uid, uname, fname, _hash_password(pwd), role, dept, now),
             )
+            if not env_pwd:
+                cred_lines.append(f"{uname}={pwd}\n")
+        if len(cred_lines) > 1:
+            fd = os.open(str(BOOTSTRAP_CREDS_PATH), os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+            try:
+                os.write(fd, "".join(cred_lines).encode("utf-8"))
+            finally:
+                os.close(fd)
+
+    # Transparent one-time AES-256-GCM encryption migration for any legacy plaintext records/files at rest
+    for r in conn.execute("SELECT id, ocr_text, sender, reference_id, iban, summary_en, translations_json, raw_json FROM documents").fetchall():
+        vals = [r["ocr_text"], r["sender"], r["reference_id"], r["iban"], r["summary_en"], r["translations_json"], r["raw_json"]]
+        if any(v and not str(v).startswith(_ENC_PREFIX) for v in vals):
+            conn.execute(
+                """UPDATE documents SET ocr_text=?, sender=?, reference_id=?, iban=?,
+                   summary_en=?, translations_json=?, raw_json=? WHERE id=?""",
+                (_enc_str(r["ocr_text"]), _enc_str(r["sender"]), _enc_str(r["reference_id"]), _enc_str(r["iban"]),
+                 _enc_str(r["summary_en"]), _enc_str(r["translations_json"]), _enc_str(r["raw_json"]), r["id"]),
+            )
+    for r in conn.execute("SELECT id, task_text, task_translations_json, sender, reference_id, iban FROM tasks").fetchall():
+        vals = [r["task_text"], r["task_translations_json"], r["sender"], r["reference_id"], r["iban"]]
+        if any(v and not str(v).startswith(_ENC_PREFIX) for v in vals):
+            conn.execute(
+                """UPDATE tasks SET task_text=?, task_translations_json=?, sender=?,
+                   reference_id=?, iban=? WHERE id=?""",
+                (_enc_str(r["task_text"]), _enc_str(r["task_translations_json"]), _enc_str(r["sender"]),
+                 _enc_str(r["reference_id"]), _enc_str(r["iban"]), r["id"]),
+            )
+    for r in conn.execute("SELECT id, phone FROM users WHERE phone IS NOT NULL AND phone != ''").fetchall():
+        if not str(r["phone"]).startswith(_ENC_PREFIX):
+            conn.execute("UPDATE users SET phone=? WHERE id=?", (_enc_str(r["phone"]), r["id"]))
     conn.commit(); conn.close()
+
+    _chmod_owner_only(DB_PATH, 0o600)
+    _chmod_owner_only(VAULT_KEY_PATH, 0o600)
+    _chmod_owner_only(AUDIT_LOG_PATH, 0o600)
+    for f in UPLOAD_DIR.iterdir():
+        if f.is_file() and f.name != ".gitkeep":
+            try:
+                raw_b = f.read_bytes()
+                if raw_b and not raw_b.startswith(_FILE_ENC_MAGIC):
+                    f.write_bytes(_enc_bytes(raw_b))
+                _chmod_owner_only(f, 0o600)
+            except OSError:
+                pass
 
 init_db()
 
@@ -290,7 +538,7 @@ def _vonage_send_zero_pii_sms(phone_digits: str, text: str) -> Dict[str, Any]:
 
 def _public_user(row: sqlite3.Row) -> Dict[str, Any]:
     keys = row.keys()
-    phone = row["phone"] if "phone" in keys else ""
+    phone = _dec_str(row["phone"]) if "phone" in keys and row["phone"] else ""
     twofa = bool(row["twofa_enabled"]) if "twofa_enabled" in keys else False
     return {
         "id": row["id"],
@@ -306,14 +554,15 @@ def _public_user(row: sqlite3.Row) -> Dict[str, Any]:
 
 def get_current_user(request: Request) -> Dict[str, Any]:
     token = request.cookies.get(COOKIE_NAME) or request.headers.get("X-Session-Token")
-    if not token:
+    if not token or len(token) > 256:
         raise HTTPException(status_code=401, detail="Authentication required")
+    tok_hash = _hash_session_token(token)
     now_iso = datetime.now().isoformat()
     conn = get_db()
     row = conn.execute(
         """SELECT u.* FROM sessions s JOIN users u ON s.user_id = u.id
            WHERE s.token = ? AND s.expires_at > ? AND u.is_active = 1""",
-        (token, now_iso),
+        (tok_hash, now_iso),
     ).fetchone()
     conn.close()
     if not row:
@@ -331,7 +580,10 @@ def _has_all_dept_access(user: Dict[str, Any]) -> bool:
 def _effective_dept(user: Dict[str, Any], requested: Optional[str]) -> Optional[str]:
     if _has_all_dept_access(user):
         if requested and requested.lower() != "all":
-            return requested.lower()
+            clean = requested.strip().lower()
+            if clean not in VALID_DEPTS:
+                raise HTTPException(status_code=400, detail="Invalid department filter")
+            return clean
         return None
     return user["department"].lower()
 
@@ -344,16 +596,16 @@ def _assert_dept_access(user: Dict[str, Any], dept: Optional[str]) -> None:
 def load_nllb():
     global _nllb_tok, _nllb_mod
     if _nllb_mod is None:
-        _nllb_tok = AutoTokenizer.from_pretrained(NLLB_NAME, local_files_only=True)
-        _nllb_mod = AutoModelForSeq2SeqLM.from_pretrained(NLLB_NAME, local_files_only=True).to("cpu")
+        _nllb_tok = AutoTokenizer.from_pretrained(NLLB_NAME, revision=NLLB_REV, local_files_only=True, trust_remote_code=False)
+        _nllb_mod = AutoModelForSeq2SeqLM.from_pretrained(NLLB_NAME, revision=NLLB_REV, local_files_only=True, trust_remote_code=False).to("cpu")
         _nllb_mod.eval()
     return _nllb_tok, _nllb_mod
 
 def load_emb():
     global _emb_tok, _emb_mod
     if _emb_mod is None:
-        _emb_tok = AutoTokenizer.from_pretrained(EMB_NAME, local_files_only=True)
-        _emb_mod = AutoModel.from_pretrained(EMB_NAME, local_files_only=True).to("cpu")
+        _emb_tok = AutoTokenizer.from_pretrained(EMB_NAME, revision=EMB_REV, local_files_only=True, trust_remote_code=False)
+        _emb_mod = AutoModel.from_pretrained(EMB_NAME, revision=EMB_REV, local_files_only=True, trust_remote_code=False, use_safetensors=True).to("cpu")
         _emb_mod.eval()
     return _emb_tok, _emb_mod
 
@@ -429,22 +681,31 @@ def compute_embedding(text: str) -> List[float]:
             return []
 
 def ocr_file(raw_bytes: bytes, filename: str) -> str:
-    if filename.lower().endswith(".pdf"):
-        doc = fitz.open(stream=raw_bytes, filetype="pdf")
-        parts = []
-        for page in doc[:2]:
-            txt = page.get_text().strip()
-            if len(txt) > 30: parts.append(txt)
-            else:
-                pix = page.get_pixmap(dpi=140)
-                img = ImageOps.exif_transpose(Image.open(io.BytesIO(pix.tobytes("png")))).convert("L")
-                parts.append(pytesseract.image_to_string(img, lang="deu+eng+tur"))
-        return clean_ocr("\n".join(parts))
-    img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw_bytes))).convert("L")
-    img.thumbnail((1400, 1400))
-    try: raw = pytesseract.image_to_string(img, lang="deu+eng+tur")
-    except Exception: raw = pytesseract.image_to_string(img, lang="deu+eng")
-    return clean_ocr(raw)
+    with _OCR_SEM:
+        if filename.lower().endswith(".pdf"):
+            doc = fitz.open(stream=raw_bytes, filetype="pdf")
+            try:
+                if len(doc) > MAX_PDF_PAGES:
+                    raise HTTPException(status_code=413, detail=f"PDF exceeds {MAX_PDF_PAGES}-page safety limit")
+                parts = []
+                for page in doc[:2]:
+                    txt = page.get_text().strip()
+                    if len(txt) > 30:
+                        parts.append(txt)
+                    else:
+                        pix = page.get_pixmap(dpi=140)
+                        img = ImageOps.exif_transpose(Image.open(io.BytesIO(pix.tobytes("png")))).convert("L")
+                        parts.append(pytesseract.image_to_string(img, lang="deu+eng+tur"))
+                return clean_ocr("\n".join(parts))
+            finally:
+                doc.close()
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw_bytes))).convert("L")
+        img.thumbnail((1400, 1400))
+        try:
+            raw = pytesseract.image_to_string(img, lang="deu+eng+tur")
+        except Exception:
+            raw = pytesseract.image_to_string(img, lang="deu+eng")
+        return clean_ocr(raw)
 
 def fallback_extract(text: str) -> Dict[str, Any]:
     low = text.lower()
@@ -525,16 +786,24 @@ def extract_with_slm(ocr_text: str) -> Dict[str, Any]:
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
+    """Minimal unauthenticated liveness probe (zero internal telemetry disclosed)."""
+    return {"status": "ok"}
+
+@app.get("/api/status")
+def system_status(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
     slm_ok = False
     try:
-        with httpx.Client(timeout=1.0) as c: slm_ok = c.get("http://127.0.0.1:8080/health").status_code == 200
-    except Exception: pass
+        with httpx.Client(timeout=1.0) as c:
+            slm_ok = c.get("http://127.0.0.1:8080/health").status_code == 200
+    except Exception:
+        pass
+    base = {"ocr": True, "slm_server": slm_ok, "encryption_at_rest": "AES-256-GCM"}
+    if user["role"] != "admin":
+        return base
     vault_bytes = (DB_PATH.stat().st_size if DB_PATH.exists() else 0) + sum(
         f.stat().st_size for f in UPLOAD_DIR.iterdir() if f.is_file()
     )
-    return {
-        "ocr": True,
-        "slm_server": slm_ok,
+    base.update({
         "offline_translator_cached": (Path.home() / ".cache" / "huggingface").exists(),
         "vault_bytes": vault_bytes,
         "clickhouse": chdb is not None,
@@ -542,17 +811,19 @@ def health() -> Dict[str, Any]:
         "chdb_version": _CHDB_VER,
         "vonage_2fa_configured": _vonage_configured(),
         "gradium_configured": _gradium_configured(),
-    }
+    })
+    return base
 
 def _issue_session_response(row: sqlite3.Row, audit_event: str = "login_success", audit_detail: str = "Local scrypt session issued") -> JSONResponse:
     token = secrets.token_urlsafe(32)
+    tok_hash = _hash_session_token(token)
     now = datetime.now()
     expires = now + timedelta(days=SESSION_DAYS)
     with _DB_WRITE_LOCK:
         conn = get_db()
         conn.execute(
             "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)",
-            (token, row["id"], now.isoformat(), expires.isoformat()),
+            (tok_hash, row["id"], now.isoformat(), expires.isoformat()),
         )
         conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
         conn.commit()
@@ -564,24 +835,32 @@ def _issue_session_response(row: sqlite3.Row, audit_event: str = "login_success"
         value=token,
         httponly=True,
         secure=os.environ.get("COOKIE_SECURE", "0") == "1",
-        samesite="lax",
+        samesite="strict",
         max_age=SESSION_DAYS * 86400,
         path="/",
     )
     return resp
 
 @app.post("/api/auth/login")
-def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResponse:
+def auth_login(request: Request, username: str = Form(...), password: str = Form(...)) -> JSONResponse:
+    _enforce_rate_limit(f"login:{_client_ip(request)}", 15, 60, "Too many sign-in attempts. Please wait a minute.")
+    if len(username) > 64 or len(password) > 128:
+        raise HTTPException(status_code=400, detail="Invalid credentials length")
     uname = username.strip().lower()
+    _check_login_lockout(uname)
     conn = get_db()
     row = conn.execute("SELECT * FROM users WHERE LOWER(username)=?", (uname,)).fetchone()
     conn.close()
     if not row or not row["is_active"] or not _verify_password(password, row["password_hash"]):
+        _record_login_failure(uname)
+        record_audit("login_failed", uname or "unknown", "-", "-", "Invalid credentials")
         raise HTTPException(status_code=401, detail="Invalid username or password")
+    _clear_login_failures(uname)
 
     # Vonage Verify v2 ("Lock It Down with 2FA") step when enabled on this account
-    if bool(row["twofa_enabled"]) and row["phone"]:
-        phone_digits = _normalize_phone(row["phone"])
+    decrypted_phone = _dec_str(row["phone"]) if row["phone"] else ""
+    if bool(row["twofa_enabled"]) and decrypted_phone:
+        phone_digits = _normalize_phone(decrypted_phone)
         req_id = _vonage_start_verify(phone_digits)
         challenge_id = "2fa_" + secrets.token_urlsafe(24)
         masked = _mask_phone(phone_digits)
@@ -592,7 +871,7 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
             conn.execute("DELETE FROM pending_2fa WHERE expires_at <= ? OR user_id = ?", (now.isoformat(), row["id"]))
             conn.execute(
                 "INSERT INTO pending_2fa (challenge_id, user_id, vonage_request_id, phone_masked, expires_at) VALUES (?,?,?,?,?)",
-                (challenge_id, row["id"], req_id, masked, exp.isoformat()),
+                (challenge_id, row["id"], _enc_str(req_id), masked, exp.isoformat()),
             )
             conn.commit()
             conn.close()
@@ -607,13 +886,15 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
     return _issue_session_response(row)
 
 @app.post("/api/auth/verify-2fa")
-def auth_verify_2fa(challenge_id: str = Form(...), code: str = Form(...)) -> JSONResponse:
+def auth_verify_2fa(request: Request, challenge_id: str = Form(...), code: str = Form(...)) -> JSONResponse:
+    _enforce_rate_limit(f"2fa_verify:{_client_ip(request)}", 8, 60, "Too many 2FA attempts. Please wait a minute.")
+    cid = _validate_id(challenge_id, "challenge_id")
     clean_code = re.sub(r"[^0-9]", "", code or "")
-    if len(clean_code) < 4:
+    if len(clean_code) < 4 or len(clean_code) > 10:
         raise HTTPException(400, "Enter the numeric verification code from SMS")
     now_iso = datetime.now().isoformat()
     conn = get_db()
-    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (challenge_id.strip(),)).fetchone()
+    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (cid,)).fetchone()
     if not ch or ch["expires_at"] <= now_iso:
         conn.close()
         raise HTTPException(410, "2FA challenge expired. Please sign in again.")
@@ -622,7 +903,7 @@ def auth_verify_2fa(challenge_id: str = Form(...), code: str = Form(...)) -> JSO
     if not user_row:
         raise HTTPException(401, "Account inactive")
 
-    ok = _vonage_check_verify(ch["vonage_request_id"], clean_code)
+    ok = _vonage_check_verify(_dec_str(ch["vonage_request_id"]) or "", clean_code)
     if not ok:
         record_audit("login_2fa_failed", user_row["username"], user_row["role"], user_row["department"], "Invalid Vonage OTP code")
         raise HTTPException(401, "Invalid verification code. Please try again.")
@@ -635,24 +916,27 @@ def auth_verify_2fa(challenge_id: str = Form(...), code: str = Form(...)) -> JSO
     return _issue_session_response(user_row, "login_2fa_verified", f"Vonage Verify v2 SMS verified ({ch['phone_masked']})")
 
 @app.post("/api/auth/resend-2fa")
-def auth_resend_2fa(challenge_id: str = Form(...)) -> Dict[str, Any]:
+def auth_resend_2fa(request: Request, challenge_id: str = Form(...)) -> Dict[str, Any]:
+    _enforce_rate_limit(f"2fa_resend:{_client_ip(request)}", 3, 60, "Please wait before requesting another SMS code.")
+    cid = _validate_id(challenge_id, "challenge_id")
     conn = get_db()
-    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (challenge_id.strip(),)).fetchone()
+    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (cid,)).fetchone()
     if not ch:
         conn.close()
         raise HTTPException(404, "2FA challenge not found. Please sign in again.")
     user_row = conn.execute("SELECT * FROM users WHERE id=? AND is_active=1", (ch["user_id"],)).fetchone()
     conn.close()
-    if not user_row or not user_row["phone"]:
+    dec_phone = _dec_str(user_row["phone"]) if user_row and user_row["phone"] else ""
+    if not user_row or not dec_phone:
         raise HTTPException(400, "No phone registered for 2FA")
-    phone_digits = _normalize_phone(user_row["phone"])
+    phone_digits = _normalize_phone(dec_phone)
     new_req_id = _vonage_start_verify(phone_digits)
     exp = datetime.now() + timedelta(minutes=TWOFA_TTL_MINUTES)
     with _DB_WRITE_LOCK:
         conn = get_db()
         conn.execute(
             "UPDATE pending_2fa SET vonage_request_id=?, expires_at=? WHERE challenge_id=?",
-            (new_req_id, exp.isoformat(), ch["challenge_id"]),
+            (_enc_str(new_req_id), exp.isoformat(), ch["challenge_id"]),
         )
         conn.commit()
         conn.close()
@@ -662,11 +946,12 @@ def auth_resend_2fa(challenge_id: str = Form(...)) -> Dict[str, Any]:
 @app.post("/api/auth/logout")
 def auth_logout(request: Request) -> JSONResponse:
     token = request.cookies.get(COOKIE_NAME) or request.headers.get("X-Session-Token")
-    if token:
+    if token and len(token) <= 256:
+        tok_hash = _hash_session_token(token)
         with _DB_WRITE_LOCK:
             conn = get_db()
-            u = conn.execute("SELECT u.username, u.role, u.department FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.token=?", (token,)).fetchone()
-            conn.execute("DELETE FROM sessions WHERE token=?", (token,))
+            u = conn.execute("SELECT u.username, u.role, u.department FROM sessions s JOIN users u ON s.user_id=u.id WHERE s.token=?", (tok_hash,)).fetchone()
+            conn.execute("DELETE FROM sessions WHERE token=?", (tok_hash,))
             conn.commit()
             conn.close()
         if u:
@@ -682,7 +967,7 @@ def auth_me(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
 @app.get("/api/admin/users")
 def admin_list_users(_: Dict[str, Any] = Depends(require_admin)) -> List[Dict[str, Any]]:
     conn = get_db()
-    rows = conn.execute("SELECT * FROM users ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'mailroom' THEN 1 ELSE 2 END, username ASC").fetchall()
+    rows = conn.execute("SELECT * FROM users ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'mailroom' THEN 1 ELSE 2 END, username ASC LIMIT 200").fetchall()
     conn.close()
     return [_public_user(r) for r in rows]
 
@@ -693,12 +978,13 @@ def admin_create_user(
     password: str = Form(...),
     role: str = Form("user"),
     department: str = Form("finance"),
-    _: Dict[str, Any] = Depends(require_admin),
+    admin: Dict[str, Any] = Depends(require_admin),
 ) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
     uname = re.sub(r"[^a-z0-9._-]", "", username.strip().lower())
-    fname = full_name.strip()
-    if len(uname) < 2 or not fname or len(password) < 4:
-        raise HTTPException(400, "Username (2+ chars), full name, and password (4+ chars) are required")
+    fname = full_name.strip()[:80]
+    if len(uname) < 2 or len(uname) > 32 or not fname or len(password) < 8 or len(password) > 128:
+        raise HTTPException(400, "Username (2-32 chars), full name, and strong password (8-128 chars) are required")
     clean_role = role.strip().lower()
     clean_dept = department.strip().lower()
     if clean_role not in VALID_ROLES:
@@ -709,49 +995,59 @@ def admin_create_user(
         raise HTTPException(400, "Invalid department")
     uid = "usr_" + uuid.uuid4().hex[:8]
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    conn = get_db()
-    try:
-        conn.execute(
-            "INSERT INTO users (id, username, full_name, password_hash, role, department, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)",
-            (uid, uname, fname, _hash_password(password), clean_role, clean_dept, now),
-        )
-        conn.commit()
-        row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-    except sqlite3.IntegrityError:
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        try:
+            conn.execute(
+                "INSERT INTO users (id, username, full_name, password_hash, role, department, is_active, created_at) VALUES (?,?,?,?,?,?,1,?)",
+                (uid, uname, fname, _hash_password(password), clean_role, clean_dept, now),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        except sqlite3.IntegrityError:
+            conn.close()
+            raise HTTPException(409, f"Username '{uname}' already exists")
         conn.close()
-        raise HTTPException(409, f"Username '{uname}' already exists")
-    conn.close()
+    record_audit("admin_user_created", admin["username"], admin["role"], "all", f"Created @{uname} ({clean_role}/{clean_dept})")
     return _public_user(row)
 
 @app.post("/api/admin/users/{user_id}/toggle")
 def admin_toggle_user(user_id: str, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
-    if user_id == admin["id"]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
+    uid = _validate_id(user_id, "user_id")
+    if uid == admin["id"]:
         raise HTTPException(400, "You cannot disable your own admin account")
-    conn = get_db()
-    r = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
-    if not r:
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        r = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        if not r:
+            conn.close()
+            raise HTTPException(404)
+        new_active = 0 if r["is_active"] else 1
+        conn.execute("UPDATE users SET is_active=? WHERE id=?", (new_active, uid))
+        if not new_active:
+            conn.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+        conn.commit()
         conn.close()
-        raise HTTPException(404)
-    new_active = 0 if r["is_active"] else 1
-    conn.execute("UPDATE users SET is_active=? WHERE id=?", (new_active, user_id))
-    if not new_active:
-        conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
-    conn.commit()
-    conn.close()
-    return {"id": user_id, "is_active": bool(new_active)}
+    record_audit("admin_user_toggled", admin["username"], admin["role"], "all", f"@{r['username']} active={bool(new_active)}")
+    return {"id": uid, "is_active": bool(new_active)}
 
 @app.delete("/api/admin/users/{user_id}")
 def admin_delete_user(user_id: str, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
-    if user_id == admin["id"]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
+    uid = _validate_id(user_id, "user_id")
+    if uid == admin["id"]:
         raise HTTPException(400, "You cannot delete your own admin account")
-    conn = get_db()
-    conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
-    cur = conn.execute("DELETE FROM users WHERE id=?", (user_id,))
-    conn.commit()
-    conn.close()
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        conn.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+        cur = conn.execute("DELETE FROM users WHERE id=?", (uid,))
+        conn.commit()
+        conn.close()
     if cur.rowcount == 0:
         raise HTTPException(404)
-    return {"deleted": True, "id": user_id}
+    record_audit("admin_user_deleted", admin["username"], admin["role"], "all", f"Deleted user_id={uid}")
+    return {"deleted": True, "id": uid}
 
 @app.post("/api/admin/users/{user_id}/2fa")
 def admin_configure_user_2fa(
@@ -760,26 +1056,29 @@ def admin_configure_user_2fa(
     phone: str = Form(""),
     admin: Dict[str, Any] = Depends(require_admin),
 ) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
+    uid = _validate_id(user_id, "user_id")
     enable_flag = 1 if int(enabled) else 0
     digits = _normalize_phone(phone)
     if enable_flag:
-        if len(digits) < 8 or len(digits) > 15:
+        if digits and (len(digits) < 8 or len(digits) > 15):
             raise HTTPException(400, "Enter a valid international phone number (8-15 digits, e.g. +491701234567)")
         if not _vonage_configured():
             raise HTTPException(503, "Set VONAGE_API_KEY and VONAGE_API_SECRET in .env first to enable Vonage 2FA")
     with _DB_WRITE_LOCK:
         conn = get_db()
-        r = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        r = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         if not r:
             conn.close()
             raise HTTPException(404)
-        final_phone = digits if digits else (r["phone"] or "")
-        if enable_flag and not final_phone:
+        existing_phone = _dec_str(r["phone"]) if r["phone"] else ""
+        final_phone = digits if digits else existing_phone
+        if enable_flag and (len(final_phone) < 8 or len(final_phone) > 15):
             conn.close()
-            raise HTTPException(400, "Phone number required to enable 2FA")
-        conn.execute("UPDATE users SET phone=?, twofa_enabled=? WHERE id=?", (final_phone, enable_flag, user_id))
+            raise HTTPException(400, "Valid international phone number required to enable 2FA")
+        conn.execute("UPDATE users SET phone=?, twofa_enabled=? WHERE id=?", (_enc_str(final_phone) if final_phone else "", enable_flag, uid))
         conn.commit()
-        updated = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        updated = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         conn.close()
     record_audit(
         "admin_2fa_updated",
@@ -932,10 +1231,17 @@ async def generate_executive_audio_briefing(
     voice_lang: str = Form(""),
     user: Dict[str, Any] = Depends(get_current_user),
 ) -> Dict[str, Any]:
+    _enforce_rate_limit(f"brief:{user['id']}", 10, 60, "Too many briefing requests. Please wait a minute.")
+    clean_scope = scope.strip().lower()
+    if clean_scope not in ("all", "today"):
+        raise HTTPException(400, "Invalid briefing scope")
+    clean_lang = lang.strip().lower()
+    if clean_lang not in LANG_MAP:
+        clean_lang = "en"
     t0 = time.perf_counter()
-    brief = _build_executive_briefing(user, scope=scope.strip().lower(), lang=lang.strip().lower())
+    brief = _build_executive_briefing(user, scope=clean_scope, lang=clean_lang)
     # Gradium flagship voices natively speak EN & DE (plus FR/ES/PT); display transcript in any UI lang (AZ/TR/DE/EN)
-    speak_lang = (voice_lang or ("de" if lang.strip().lower() == "de" else "en")).strip().lower()
+    speak_lang = (voice_lang or ("de" if clean_lang == "de" else "en")).strip().lower()
     if speak_lang not in ("en", "de"):
         speak_lang = "en"
     spoken_text = brief["scripts"][speak_lang]
@@ -946,7 +1252,7 @@ async def generate_executive_audio_briefing(
 
     if _gradium_configured() and gradium is not None:
         api_key = os.environ.get("GRADIUM_API_KEY", "").strip()
-        base_url = os.environ.get("GRADIUM_BASE_URL", "https://eu.api.gradium.ai/api/").strip() or "https://eu.api.gradium.ai/api/"
+        base_url = _validate_gradium_url(os.environ.get("GRADIUM_BASE_URL", "https://eu.api.gradium.ai/api/"))
         voice_id = os.environ.get("GRADIUM_VOICE_ID", "").strip()
         setup: Dict[str, Any] = {"model_name": "default", "output_format": "wav"}
         if voice_id:
@@ -992,12 +1298,14 @@ def send_zero_pii_critical_alert(
 ) -> Dict[str, Any]:
     if not _has_all_dept_access(user):
         raise HTTPException(403, "Only Admin or Mailroom accounts can dispatch escalation alerts")
+    _enforce_rate_limit(f"sms_alert:{user['id']}", 5, 300, "SMS alert rate limit reached. Try again later.")
     conn = get_db()
     u_row = conn.execute("SELECT phone FROM users WHERE id=?", (user["id"],)).fetchone()
     crit_docs = conn.execute("SELECT COUNT(*) FROM documents WHERE LOWER(urgency)='critical'").fetchone()[0]
     open_tasks = conn.execute("SELECT COUNT(*) FROM tasks WHERE status!='done'").fetchone()[0]
     conn.close()
-    target = _normalize_phone(phone) or _normalize_phone((u_row["phone"] if u_row else "") or os.environ.get("VONAGE_ALERT_TO", ""))
+    saved_phone = _dec_str(u_row["phone"]) if u_row and u_row["phone"] else ""
+    target = _normalize_phone(phone) or _normalize_phone(saved_phone or os.environ.get("VONAGE_ALERT_TO", ""))
     if len(target) < 8 or len(target) > 15:
         raise HTTPException(400, "Enter a valid international phone number (e.g. +491701234567)")
     # Strictly Zero-PII alert text: zero sender names, zero IBANs, zero tax IDs, zero letter content!
@@ -1008,6 +1316,7 @@ def send_zero_pii_critical_alert(
 
 @app.post("/api/admin/clear-vault")
 def admin_clear_vault(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 10, 60)
     with _DB_WRITE_LOCK:
         conn = get_db()
         d_cnt = conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
@@ -1026,7 +1335,8 @@ def admin_clear_vault(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[st
     return {"cleared_documents": d_cnt, "cleared_tasks": t_cnt, "cleared_files": f_cnt}
 
 @app.get("/api/admin/analytics")
-def admin_clickhouse_analytics(_: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+def admin_clickhouse_analytics(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin_olap:{admin['id']}", 30, 60)
     if chdb is None:
         raise HTTPException(503, "ClickHouse chDB engine is not installed")
     t0 = time.perf_counter()
@@ -1120,9 +1430,22 @@ def admin_clickhouse_analytics(_: Dict[str, Any] = Depends(require_admin)) -> Di
         ),
     }
 
+_MIME_BY_EXT = {
+    ".pdf": "application/pdf",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".heic": "image/heic",
+    ".heif": "image/heif",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+}
+
 @app.get("/api/uploads/{fname}")
 def get_upload(fname: str, user: Dict[str, Any] = Depends(get_current_user)):
-    if not fname or "/" in fname or "\\" in fname or ".." in fname:
+    _enforce_rate_limit(f"upload_read:{user['id']}", 120, 60)
+    if not fname or "/" in fname or "\\" in fname or ".." in fname or len(fname) > 120:
         raise HTTPException(status_code=400, detail="Invalid filename")
     safe_name = Path(fname).name
     conn = get_db()
@@ -1141,7 +1464,21 @@ def get_upload(fname: str, user: Dict[str, Any] = Depends(get_current_user)):
     target_path = (upload_root / db_fname).resolve()
     if not target_path.is_relative_to(upload_root) or not target_path.is_file():
         raise HTTPException(status_code=404)
-    return FileResponse(str(target_path))
+    try:
+        plain_bytes = _dec_bytes(target_path.read_bytes())
+    except Exception:
+        raise HTTPException(status_code=500, detail="Unable to decrypt stored scan")
+    ext = target_path.suffix.lower()
+    mime = _MIME_BY_EXT.get(ext, "application/octet-stream")
+    safe_dl = re.sub(r"[^A-Za-z0-9._-]", "_", db_fname)
+    return Response(
+        content=plain_bytes,
+        media_type=mime,
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'inline; filename="{safe_dl}"',
+        },
+    )
 
 @app.post("/api/process")
 def process_letter(
@@ -1150,21 +1487,47 @@ def process_letter(
     target_lang: str = Form("tr"),
     user: Dict[str, Any] = Depends(get_current_user),
 ) -> Dict[str, Any]:
+    _enforce_rate_limit(f"process:{user['id']}", 30, 60, "Upload rate limit reached. Please wait a moment.")
+    clean_tlang = (target_lang or "tr").strip().lower()
+    if clean_tlang not in LANG_MAP:
+        raise HTTPException(status_code=400, detail="Unsupported target language")
     saved_name, ocr_text = "", (raw_text or "").strip()
+    if len(ocr_text) > MAX_RAW_TEXT_CHARS:
+        raise HTTPException(status_code=413, detail=f"Text input exceeds {MAX_RAW_TEXT_CHARS}-character limit")
     if file is not None and file.filename:
-        raw_bytes = file.file.read(MAX_UPLOAD_BYTES + 1)
-        if len(raw_bytes) > MAX_UPLOAD_BYTES:
-            raise HTTPException(status_code=413, detail="Uploaded file exceeds 25 MB limit")
-        clean_orig = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:80]
+        orig_name = Path(file.filename).name
+        ext = Path(orig_name).suffix.lower()
+        if ext not in ALLOWED_UPLOAD_EXTS:
+            raise HTTPException(status_code=400, detail="Unsupported file format. Allowed: PDF, PNG, JPG, WEBP, HEIC, TIFF")
+        chunks: List[bytes] = []
+        total_read = 0
+        while True:
+            buf = file.file.read(65536)
+            if not buf:
+                break
+            total_read += len(buf)
+            if total_read > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Uploaded file exceeds 15 MB limit")
+            chunks.append(buf)
+        raw_bytes = b"".join(chunks)
+        _validate_upload_bytes(raw_bytes, ext)
+        clean_orig = re.sub(r"[^A-Za-z0-9._-]", "_", orig_name)[:80]
         saved_name = f"{uuid.uuid4().hex[:8]}_{clean_orig}"
         upload_root = UPLOAD_DIR.resolve()
         dest_path = (upload_root / saved_name).resolve()
         if not dest_path.is_relative_to(upload_root):
             raise HTTPException(status_code=400, detail="Invalid upload filename")
-        dest_path.write_bytes(raw_bytes)
-        try: ocr_text = ocr_file(raw_bytes, saved_name)
-        except Exception: raise HTTPException(status_code=400, detail="Could not extract readable text from uploaded scan")
-    if not ocr_text: raise HTTPException(status_code=400, detail="Empty text or unreadable image.")
+        try:
+            ocr_text = ocr_file(raw_bytes, saved_name)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(status_code=400, detail="Could not extract readable text from uploaded scan")
+        # Encrypt uploaded scan with AES-256-GCM before storing at rest (chmod 600)
+        dest_path.write_bytes(_enc_bytes(raw_bytes))
+        _chmod_owner_only(dest_path, 0o600)
+    if not ocr_text:
+        raise HTTPException(status_code=400, detail="Empty text or unreadable image.")
 
     slm_res = extract_with_slm(ocr_text)
     data = slm_res["data"]
@@ -1179,10 +1542,10 @@ def process_letter(
     task_en_list = [dl.get("task", "Follow up") for dl in raw_deadlines]
 
     # Translate ONLY the single active target_lang (summary + deadline tasks) in one fast NLLB batch
-    if target_lang in LANG_MAP and target_lang != "en":
+    if clean_tlang in LANG_MAP and clean_tlang != "en":
         to_tr = [sum_en] + task_en_list
-        tr_out = translate_batch(to_tr, "eng_Latn", LANG_MAP[target_lang])
-        sum_tr[target_lang] = tr_out[0]
+        tr_out = translate_batch(to_tr, "eng_Latn", LANG_MAP[clean_tlang])
+        sum_tr[clean_tlang] = tr_out[0]
         task_tgt_list = tr_out[1:]
     else:
         task_tgt_list = task_en_list
@@ -1195,13 +1558,13 @@ def process_letter(
     for dl, t_en, t_tgt in zip(raw_deadlines, task_en_list, task_tgt_list):
         tid = uuid.uuid4().hex[:10]
         t_tr = {"en": t_en}
-        if target_lang in LANG_MAP and target_lang != "en":
-            t_tr[target_lang] = t_tgt
+        if clean_tlang in LANG_MAP and clean_tlang != "en":
+            t_tr[clean_tlang] = t_tgt
         owner = dl.get("owner") or data.get("route_to_department", "operations")
         due = dl.get("date", "")
         task_rows.append((
-            tid, doc_id, due, t_en, json.dumps(t_tr, ensure_ascii=False), owner,
-            data.get("sender", ""), data.get("reference_id"), data.get("amount_due"), data.get("iban"), "open"
+            tid, doc_id, due, _enc_str(t_en), _enc_str(json.dumps(t_tr, ensure_ascii=False)), owner,
+            _enc_str(data.get("sender", "")), _enc_str(data.get("reference_id")), data.get("amount_due"), _enc_str(data.get("iban")), "open"
         ))
         tasks_out.append({"id": tid, "due_date": due, "task": t_en, "translations": t_tr, "owner": owner, "status": "open"})
 
@@ -1214,11 +1577,11 @@ def process_letter(
                 embedding_json, slm_latency_ms, model_source, created_by
             ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
-                doc_id, created_at, saved_name, ocr_text, data.get("doc_type", "other"),
+                doc_id, created_at, saved_name, _enc_str(ocr_text), data.get("doc_type", "other"),
                 data.get("route_to_department", "operations"), data.get("urgency", "normal"),
-                data.get("sender", "Unknown"), data.get("reference_id"), data.get("amount_due"),
-                data.get("iban"), sum_en, json.dumps({"letter": translations, "summary": sum_tr}, ensure_ascii=False),
-                json.dumps(data, ensure_ascii=False), json.dumps(emb), slm_res["latency_ms"], slm_res["source"],
+                _enc_str(data.get("sender", "Unknown")), _enc_str(data.get("reference_id")), data.get("amount_due"),
+                _enc_str(data.get("iban")), _enc_str(sum_en), _enc_str(json.dumps({"letter": translations, "summary": sum_tr}, ensure_ascii=False)),
+                _enc_str(json.dumps(data, ensure_ascii=False)), json.dumps(emb), slm_res["latency_ms"], slm_res["source"],
                 user["username"],
             ),
         )
@@ -1239,20 +1602,28 @@ def process_letter(
 
 @app.post("/api/translate/{doc_id}/{lang}")
 def translate_doc_on_demand(doc_id: str, lang: str, include_letter: int = 0, user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
-    if lang not in LANG_MAP: raise HTTPException(400)
+    _enforce_rate_limit(f"translate:{user['id']}", 30, 60)
+    did = _validate_id(doc_id, "doc_id")
+    if lang not in LANG_MAP:
+        raise HTTPException(400, "Unsupported language")
     conn = get_db()
-    r = conn.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
-    if not r: conn.close(); raise HTTPException(404)
+    r = conn.execute("SELECT * FROM documents WHERE id=?", (did,)).fetchone()
+    if not r:
+        conn.close()
+        raise HTTPException(404)
     if not _has_all_dept_access(user) and (r["department"] or "").lower() != user["department"].lower() and (r["created_by"] or "") != user["username"]:
-        conn.close(); raise HTTPException(403, "Access restricted to your department")
-    t_rows = conn.execute("SELECT * FROM tasks WHERE doc_id=?", (doc_id,)).fetchall()
+        conn.close()
+        raise HTTPException(403, "Access restricted to your department")
+    t_rows = conn.execute("SELECT * FROM tasks WHERE doc_id=?", (did,)).fetchall()
     conn.close()
 
-    tr = json.loads(r["translations_json"])
+    ocr_plain = _dec_str(r["ocr_text"]) or ""
+    sum_plain = _dec_str(r["summary_en"]) or ""
+    tr = json.loads(_dec_str(r["translations_json"]) or '{"letter":{},"summary":{}}')
     doc_dirty = False
     if include_letter and lang not in tr["letter"]:
-        src = detect_src(r["ocr_text"])
-        tr["letter"][lang] = translate_text(r["ocr_text"], src, LANG_MAP[lang])
+        src = detect_src(ocr_plain)
+        tr["letter"][lang] = translate_text(ocr_plain, src, LANG_MAP[lang])
         doc_dirty = True
 
     # Batch summary + any missing task translations in a single NLLB pass
@@ -1260,16 +1631,17 @@ def translate_doc_on_demand(doc_id: str, lang: str, include_letter: int = 0, use
     missing_task_idx = []
     parsed_tasks = []
     for i, t in enumerate(t_rows):
-        tt = json.loads(t["task_translations_json"] or "{}")
-        parsed_tasks.append((t, tt))
+        tt = json.loads(_dec_str(t["task_translations_json"]) or "{}")
+        t_plain = _dec_str(t["task_text"]) or ""
+        parsed_tasks.append((t, t_plain, tt))
         if lang not in tt:
             missing_task_idx.append(i)
 
     batch_items: List[str] = []
     if need_sum:
-        batch_items.append(r["summary_en"] or "")
+        batch_items.append(sum_plain)
     for i in missing_task_idx:
-        batch_items.append(parsed_tasks[i][0]["task_text"] or "")
+        batch_items.append(parsed_tasks[i][1])
 
     task_updates = []
     if batch_items:
@@ -1280,21 +1652,21 @@ def translate_doc_on_demand(doc_id: str, lang: str, include_letter: int = 0, use
             doc_dirty = True
             pos = 1
         for idx in missing_task_idx:
-            t, tt = parsed_tasks[idx]
+            t, _t_plain, tt = parsed_tasks[idx]
             tt[lang] = tr_out[pos]
             pos += 1
-            task_updates.append((json.dumps(tt, ensure_ascii=False), t["id"]))
+            task_updates.append((_enc_str(json.dumps(tt, ensure_ascii=False)), t["id"]))
 
     tasks_out = [
-        {"id": t["id"], "due_date": t["due_date"], "task": t["task_text"], "translations": tt, "owner": t["owner"], "status": t["status"]}
-        for t, tt in parsed_tasks
+        {"id": t["id"], "due_date": t["due_date"], "task": t_plain, "translations": tt, "owner": t["owner"], "status": t["status"]}
+        for t, t_plain, tt in parsed_tasks
     ]
 
     if doc_dirty or task_updates:
         with _DB_WRITE_LOCK:
             conn = get_db()
             if doc_dirty:
-                conn.execute("UPDATE documents SET translations_json=? WHERE id=?", (json.dumps(tr, ensure_ascii=False), doc_id))
+                conn.execute("UPDATE documents SET translations_json=? WHERE id=?", (_enc_str(json.dumps(tr, ensure_ascii=False)), did))
             for tt_json, tid in task_updates:
                 conn.execute("UPDATE tasks SET task_translations_json=? WHERE id=?", (tt_json, tid))
             conn.commit()
@@ -1305,47 +1677,49 @@ def translate_doc_on_demand(doc_id: str, lang: str, include_letter: int = 0, use
 def update_document_department(doc_id: str, department: str = Form(...), user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
     if not _has_all_dept_access(user):
         raise HTTPException(403, "Only Admin or Mailroom accounts can re-route archived documents")
+    _enforce_rate_limit(f"reroute:{user['id']}", 40, 60)
+    did = _validate_id(doc_id, "doc_id")
     clean_dept = department.strip().lower()
     if clean_dept not in ("finance", "legal", "hr", "operations"):
         raise HTTPException(400, "Invalid department")
     with _DB_WRITE_LOCK:
         conn = get_db()
-        r = conn.execute("SELECT id FROM documents WHERE id=?", (doc_id,)).fetchone()
+        r = conn.execute("SELECT id FROM documents WHERE id=?", (did,)).fetchone()
         if not r:
             conn.close()
             raise HTTPException(404)
-        conn.execute("UPDATE documents SET department=? WHERE id=?", (clean_dept, doc_id))
-        cur = conn.execute("UPDATE tasks SET owner=? WHERE doc_id=?", (clean_dept, doc_id))
+        conn.execute("UPDATE documents SET department=? WHERE id=?", (clean_dept, did))
+        cur = conn.execute("UPDATE tasks SET owner=? WHERE doc_id=?", (clean_dept, did))
         conn.commit()
         conn.close()
-    record_audit("doc_rerouted", user["username"], user["role"], clean_dept, f"doc={doc_id} -> {clean_dept.upper()} (+{cur.rowcount} tasks)")
-    return {"id": doc_id, "department": clean_dept, "updated_tasks": cur.rowcount}
+    record_audit("doc_rerouted", user["username"], user["role"], clean_dept, f"doc={did} -> {clean_dept.upper()} (+{cur.rowcount} tasks)")
+    return {"id": did, "department": clean_dept, "updated_tasks": cur.rowcount}
 
 @app.get("/api/documents")
 def list_documents(department: Optional[str] = None, user: Dict[str, Any] = Depends(get_current_user)) -> List[Dict[str, Any]]:
     eff = _effective_dept(user, department)
     conn = get_db()
-    rows = conn.execute("SELECT * FROM documents WHERE LOWER(department)=LOWER(?) ORDER BY created_at DESC, rowid DESC", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM documents ORDER BY created_at DESC, rowid DESC").fetchall()
-    t_rows = conn.execute("SELECT * FROM tasks ORDER BY due_date ASC, rowid ASC").fetchall()
+    rows = conn.execute("SELECT * FROM documents WHERE LOWER(department)=LOWER(?) ORDER BY created_at DESC, rowid DESC LIMIT 500", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM documents ORDER BY created_at DESC, rowid DESC LIMIT 500").fetchall()
+    t_rows = conn.execute("SELECT * FROM tasks ORDER BY due_date ASC, rowid ASC LIMIT 1000").fetchall()
     conn.close()
     tasks_by_doc: Dict[str, List[Dict[str, Any]]] = {}
     for t in t_rows:
         tasks_by_doc.setdefault(t["doc_id"] or "", []).append({
-            "id": t["id"], "due_date": t["due_date"], "task": t["task_text"],
-            "translations": json.loads(t["task_translations_json"] or "{}"),
+            "id": t["id"], "due_date": t["due_date"], "task": _dec_str(t["task_text"]) or "",
+            "translations": json.loads(_dec_str(t["task_translations_json"]) or "{}"),
             "owner": t["owner"], "status": t["status"]
         })
     out = []
     for r in rows:
-        tr = json.loads(r["translations_json"])
+        tr = json.loads(_dec_str(r["translations_json"]) or '{"letter":{},"summary":{}}')
         d_tasks = tasks_by_doc.get(r["id"], [])
         first_due = next((x["due_date"] for x in d_tasks if x.get("due_date")), None)
         first_tid = d_tasks[0]["id"] if d_tasks else None
         out.append({
-            "id": r["id"], "created_at": r["created_at"], "created_by": r["created_by"], "filename": r["filename"], "ocr_text": r["ocr_text"],
-            "doc_type": r["doc_type"], "sender": r["sender"], "department": r["department"], "urgency": r["urgency"],
-            "reference_id": r["reference_id"], "amount_due": r["amount_due"], "iban": r["iban"],
-            "summary_en": r["summary_en"], "summary_translations": tr["summary"],
+            "id": r["id"], "created_at": r["created_at"], "created_by": r["created_by"], "filename": r["filename"], "ocr_text": _dec_str(r["ocr_text"]) or "",
+            "doc_type": r["doc_type"], "sender": _dec_str(r["sender"]) or "", "department": r["department"], "urgency": r["urgency"],
+            "reference_id": _dec_str(r["reference_id"]), "amount_due": r["amount_due"], "iban": _dec_str(r["iban"]),
+            "summary_en": _dec_str(r["summary_en"]) or "", "summary_translations": tr["summary"],
             "translations": tr["letter"], "latency_ms": r["slm_latency_ms"], "model_source": r["model_source"],
             "due_date": first_due, "first_task_id": first_tid, "tasks": d_tasks
         })
@@ -1357,13 +1731,13 @@ def list_tasks(department: Optional[str] = None, user: Dict[str, Any] = Depends(
     conn = get_db()
     q = """SELECT t.*, d.created_at AS doc_created_at FROM tasks t
            LEFT JOIN documents d ON t.doc_id = d.id"""
-    rows = conn.execute(q + " WHERE LOWER(t.owner)=LOWER(?) ORDER BY CASE WHEN t.due_date IS NULL OR t.due_date='' THEN 1 ELSE 0 END, t.due_date ASC, t.rowid DESC", (eff,)).fetchall() if eff else conn.execute(q + " ORDER BY CASE WHEN t.due_date IS NULL OR t.due_date='' THEN 1 ELSE 0 END, t.due_date ASC, t.rowid DESC").fetchall()
+    rows = conn.execute(q + " WHERE LOWER(t.owner)=LOWER(?) ORDER BY CASE WHEN t.due_date IS NULL OR t.due_date='' THEN 1 ELSE 0 END, t.due_date ASC, t.rowid DESC LIMIT 1000", (eff,)).fetchall() if eff else conn.execute(q + " ORDER BY CASE WHEN t.due_date IS NULL OR t.due_date='' THEN 1 ELSE 0 END, t.due_date ASC, t.rowid DESC LIMIT 1000").fetchall()
     conn.close()
     return [{
-        "id": r["id"], "doc_id": r["doc_id"], "due_date": r["due_date"], "task": r["task_text"],
-        "translations": json.loads(r["task_translations_json"] or "{}"),
-        "owner": r["owner"], "sender": r["sender"], "reference_id": r["reference_id"],
-        "amount_due": r["amount_due"], "iban": r["iban"], "status": r["status"],
+        "id": r["id"], "doc_id": r["doc_id"], "due_date": r["due_date"], "task": _dec_str(r["task_text"]) or "",
+        "translations": json.loads(_dec_str(r["task_translations_json"]) or "{}"),
+        "owner": r["owner"], "sender": _dec_str(r["sender"]) or "", "reference_id": _dec_str(r["reference_id"]),
+        "amount_due": r["amount_due"], "iban": _dec_str(r["iban"]), "status": r["status"],
         "created_at": r["doc_created_at"] or datetime.now().strftime("%Y-%m-%d")
     } for r in rows]
 
@@ -1379,52 +1753,84 @@ def create_task(
     iban: str = Form(""),
     user: Dict[str, Any] = Depends(get_current_user),
 ) -> Dict[str, Any]:
-    clean_txt = task_text.strip()
+    _enforce_rate_limit(f"tasks:{user['id']}", 40, 60)
+    clean_txt = task_text.strip()[:400]
     if not clean_txt:
         raise HTTPException(400, "Empty task description")
-    tid = uuid.uuid4().hex[:10]
+    clean_due = due_date.strip()
+    if clean_due and not _DATE_RE.match(clean_due):
+        raise HTTPException(400, "Due date must follow YYYY-MM-DD format")
+    clean_doc_id = _validate_id(doc_id, "doc_id") if doc_id.strip() else None
+    clean_sender = sender.strip()[:120] or "Manual Entry"
+    clean_ref = reference_id.strip()[:80] or None
+    clean_amt = amount_due.strip()[:40] or None
+    clean_iban = iban.strip()[:40] or None
+
     norm_owner = owner.strip().lower() or "operations"
     if not _has_all_dept_access(user):
         norm_owner = user["department"].lower()
+    elif norm_owner not in ("finance", "legal", "hr", "operations"):
+        raise HTTPException(400, "Invalid department owner")
+
+    if clean_doc_id:
+        conn_chk = get_db()
+        drow = conn_chk.execute("SELECT department FROM documents WHERE id=?", (clean_doc_id,)).fetchone()
+        conn_chk.close()
+        if not drow:
+            raise HTTPException(404, "Referenced document not found")
+        _assert_dept_access(user, drow["department"])
+
+    tid = uuid.uuid4().hex[:10]
     tr_map = {"en": clean_txt, "tr": clean_txt, "de": clean_txt, "az": clean_txt}
     with _DB_WRITE_LOCK:
         conn = get_db()
         conn.execute("INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?,?,?,?)", (
-            tid, doc_id or None, due_date.strip(), clean_txt, json.dumps(tr_map, ensure_ascii=False),
-            norm_owner, sender, reference_id or None, amount_due or None, iban or None, "open"
+            tid, clean_doc_id, clean_due, _enc_str(clean_txt), _enc_str(json.dumps(tr_map, ensure_ascii=False)),
+            norm_owner, _enc_str(clean_sender), _enc_str(clean_ref), clean_amt, _enc_str(clean_iban), "open"
         ))
         conn.commit()
         conn.close()
     return {
-        "id": tid, "doc_id": doc_id or None, "due_date": due_date.strip(), "task": clean_txt,
-        "translations": tr_map, "owner": norm_owner, "sender": sender,
-        "reference_id": reference_id or None, "status": "open"
+        "id": tid, "doc_id": clean_doc_id, "due_date": clean_due, "task": clean_txt,
+        "translations": tr_map, "owner": norm_owner, "sender": clean_sender,
+        "reference_id": clean_ref, "status": "open"
     }
 
 @app.post("/api/tasks/{task_id}/toggle")
 def toggle_task(task_id: str, user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, str]:
+    _enforce_rate_limit(f"tasks:{user['id']}", 60, 60)
+    tid = _validate_id(task_id, "task_id")
     with _DB_WRITE_LOCK:
         conn = get_db()
-        r = conn.execute("SELECT status, owner FROM tasks WHERE id=?", (task_id,)).fetchone()
-        if not r: conn.close(); raise HTTPException(404)
+        r = conn.execute("SELECT status, owner FROM tasks WHERE id=?", (tid,)).fetchone()
+        if not r:
+            conn.close()
+            raise HTTPException(404)
         if not _has_all_dept_access(user) and (r["owner"] or "").lower() != user["department"].lower():
-            conn.close(); raise HTTPException(403, "Access restricted to your department")
+            conn.close()
+            raise HTTPException(403, "Access restricted to your department")
         ns = "done" if r["status"] == "open" else "open"
-        conn.execute("UPDATE tasks SET status=? WHERE id=?", (ns, task_id)); conn.commit(); conn.close()
+        conn.execute("UPDATE tasks SET status=? WHERE id=?", (ns, tid))
+        conn.commit()
+        conn.close()
     return {"status": ns}
 
 @app.post("/api/tasks/{task_id}/owner")
 def update_task_owner(task_id: str, owner: str = Form(...), user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, str]:
+    if not _has_all_dept_access(user):
+        raise HTTPException(403, "Only Admin or Mailroom accounts can reassign tasks across departments")
+    _enforce_rate_limit(f"tasks:{user['id']}", 40, 60)
+    tid = _validate_id(task_id, "task_id")
     clean_owner = owner.strip().lower()
     if clean_owner not in ("finance", "legal", "hr", "operations"):
         raise HTTPException(400, "Invalid department")
     with _DB_WRITE_LOCK:
         conn = get_db()
-        r = conn.execute("SELECT id, owner FROM tasks WHERE id=?", (task_id,)).fetchone()
-        if not r: conn.close(); raise HTTPException(404)
-        if not _has_all_dept_access(user) and (r["owner"] or "").lower() != user["department"].lower():
-            conn.close(); raise HTTPException(403, "Access restricted to your department")
-        conn.execute("UPDATE tasks SET owner=? WHERE id=?", (clean_owner, task_id))
+        r = conn.execute("SELECT id, owner FROM tasks WHERE id=?", (tid,)).fetchone()
+        if not r:
+            conn.close()
+            raise HTTPException(404)
+        conn.execute("UPDATE tasks SET owner=? WHERE id=?", (clean_owner, tid))
         conn.commit()
         conn.close()
     return {"owner": clean_owner}
@@ -1433,7 +1839,7 @@ def update_task_owner(task_id: str, owner: str = Form(...), user: Dict[str, Any]
 def export_all_open_ics(user: Dict[str, Any] = Depends(get_current_user)) -> Response:
     eff = _effective_dept(user, None)
     conn = get_db()
-    rows = conn.execute("SELECT * FROM tasks WHERE status!='done' AND LOWER(owner)=LOWER(?) ORDER BY due_date ASC", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM tasks WHERE status!='done' ORDER BY due_date ASC").fetchall()
+    rows = conn.execute("SELECT * FROM tasks WHERE status!='done' AND LOWER(owner)=LOWER(?) ORDER BY due_date ASC LIMIT 500", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM tasks WHERE status!='done' ORDER BY due_date ASC LIMIT 500").fetchall()
     conn.close()
     events = []
     for r in rows:
@@ -1441,27 +1847,42 @@ def export_all_open_ics(user: Dict[str, Any] = Depends(get_current_user)) -> Res
         if len(dc) != 8 or not dc.isdigit():
             dc = datetime.now().strftime("%Y%m%d")
         de = (datetime.strptime(dc, "%Y%m%d") + timedelta(days=1)).strftime("%Y%m%d")
+        t_txt = _ics_escape(_dec_str(r["task_text"]))
+        t_snd = _ics_escape(_dec_str(r["sender"]) or "-")
+        t_ref = _ics_escape(_dec_str(r["reference_id"]) or "-")
+        t_amt = _ics_escape(r["amount_due"] or "-")
+        t_iban = _ics_escape(_dec_str(r["iban"]) or "-")
+        t_own = _ics_escape((r["owner"] or "OPS").upper())
         events.append(
-            f"BEGIN:VEVENT\r\nUID:{r['id']}@fristguard\r\nDTSTART;VALUE=DATE:{dc}\r\nDTEND;VALUE=DATE:{de}\r\n"
-            f"SUMMARY:[{(r['owner'] or 'OPS').upper()}] {r['task_text']}\r\n"
-            f"DESCRIPTION:Sender: {r['sender'] or '-'} | Ref: {r['reference_id'] or '-'} | Amount: {r['amount_due'] or '-'} | IBAN: {r['iban'] or '-'}\r\n"
+            f"BEGIN:VEVENT\r\nUID:{_ics_escape(r['id'])}@fristguard\r\nDTSTART;VALUE=DATE:{dc}\r\nDTEND;VALUE=DATE:{de}\r\n"
+            f"SUMMARY:[{t_own}] {t_txt}\r\n"
+            f"DESCRIPTION:Sender: {t_snd} | Ref: {t_ref} | Amount: {t_amt} | IBAN: {t_iban}\r\n"
             f"BEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Deadline\r\nEND:VALARM\r\nEND:VEVENT"
         )
     ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FristGuard AI//Air-Gapped Mailroom//EN\r\n" + ("\r\n".join(events) + "\r\n" if events else "") + "END:VCALENDAR\r\n"
-    return Response(content=ics, media_type="text/calendar", headers={"Content-Disposition": 'attachment; filename="fristguard_open_tasks.ics"'})
+    return Response(content=ics, media_type="text/calendar", headers={"Content-Disposition": 'attachment; filename="fristguard_open_tasks.ics"', "Cache-Control": "no-store"})
 
 @app.get("/api/tasks/{task_id}/ics")
 def export_ics(task_id: str, user: Dict[str, Any] = Depends(get_current_user)) -> Response:
+    tid = _validate_id(task_id, "task_id")
     conn = get_db()
-    r = conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
+    r = conn.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
     conn.close()
-    if not r: raise HTTPException(404)
+    if not r:
+        raise HTTPException(404)
     _assert_dept_access(user, r["owner"])
     dc = (r["due_date"] or datetime.now().strftime("%Y-%m-%d")).replace("-", "")
-    if len(dc) != 8 or not dc.isdigit(): dc = datetime.now().strftime("%Y%m%d")
+    if len(dc) != 8 or not dc.isdigit():
+        dc = datetime.now().strftime("%Y%m%d")
     de = (datetime.strptime(dc, "%Y%m%d") + timedelta(days=1)).strftime("%Y%m%d")
-    ics = f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:{r['id']}@fristguard\r\nDTSTART;VALUE=DATE:{dc}\r\nDTEND;VALUE=DATE:{de}\r\nSUMMARY:[{r['owner'].upper()}] {r['task_text']}\r\nDESCRIPTION:Sender: {r['sender']} | Ref: {r['reference_id'] or '-'} | Amount: {r['amount_due'] or '-'} | IBAN: {r['iban'] or '-'}\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Deadline\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
-    return Response(content=ics, media_type="text/calendar", headers={"Content-Disposition": f'attachment; filename="task_{r["id"]}.ics"'})
+    t_txt = _ics_escape(_dec_str(r["task_text"]))
+    t_snd = _ics_escape(_dec_str(r["sender"]) or "-")
+    t_ref = _ics_escape(_dec_str(r["reference_id"]) or "-")
+    t_amt = _ics_escape(r["amount_due"] or "-")
+    t_iban = _ics_escape(_dec_str(r["iban"]) or "-")
+    t_own = _ics_escape((r["owner"] or "OPS").upper())
+    ics = f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:{_ics_escape(r['id'])}@fristguard\r\nDTSTART;VALUE=DATE:{dc}\r\nDTEND;VALUE=DATE:{de}\r\nSUMMARY:[{t_own}] {t_txt}\r\nDESCRIPTION:Sender: {t_snd} | Ref: {t_ref} | Amount: {t_amt} | IBAN: {t_iban}\r\nBEGIN:VALARM\r\nTRIGGER:-P3D\r\nACTION:DISPLAY\r\nDESCRIPTION:Deadline\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    return Response(content=ics, media_type="text/calendar", headers={"Content-Disposition": f'attachment; filename="task_{tid}.ics"', "Cache-Control": "no-store"})
 
 _NORM_TRANS = str.maketrans({
     "ü": "u", "ö": "o", "ä": "a", "ş": "s", "ç": "c", "ğ": "g", "ı": "i", "ə": "e",
@@ -1706,7 +2127,13 @@ def _synthesize_rag_answer(qc: str, top_docs: List[Dict[str, Any]], facts: List[
 
 @app.get("/api/search")
 def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dict[str, Any] = Depends(get_current_user)) -> Any:
+    _enforce_rate_limit(f"search:{user['id']}", 60, 60)
     qc = q.strip()
+    if len(qc) > MAX_SEARCH_QUERY_CHARS:
+        raise HTTPException(status_code=400, detail=f"Search query exceeds {MAX_SEARCH_QUERY_CHARS}-character limit")
+    clean_lang = (lang or "tr").strip().lower()
+    if clean_lang not in LANG_MAP:
+        clean_lang = "en"
     if not qc:
         return {"query": "", "results": [], "answer": "", "answer_source": "none", "extracted_facts": [], "intents": []} if include_answer else []
 
@@ -1724,8 +2151,8 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
 
     eff = _effective_dept(user, None)
     conn = get_db()
-    rows = conn.execute("SELECT * FROM documents WHERE LOWER(department)=LOWER(?)", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM documents").fetchall()
-    t_rows = conn.execute("SELECT doc_id, due_date, task_text, owner FROM tasks ORDER BY CASE WHEN due_date IS NULL OR due_date='' THEN 1 ELSE 0 END, due_date ASC").fetchall()
+    rows = conn.execute("SELECT * FROM documents WHERE LOWER(department)=LOWER(?) ORDER BY created_at DESC LIMIT 500", (eff,)).fetchall() if eff else conn.execute("SELECT * FROM documents ORDER BY created_at DESC LIMIT 500").fetchall()
+    t_rows = conn.execute("SELECT doc_id, due_date, task_text, owner FROM tasks ORDER BY CASE WHEN due_date IS NULL OR due_date='' THEN 1 ELSE 0 END, due_date ASC LIMIT 1000").fetchall()
     conn.close()
 
     due_map: Dict[str, str] = {}
@@ -1736,20 +2163,25 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
             continue
         if tr_row["due_date"] and did not in due_map:
             due_map[did] = tr_row["due_date"]
-        task_blob_map.setdefault(did, []).append(f"{tr_row['task_text'] or ''} {tr_row['due_date'] or ''} {tr_row['owner'] or ''}")
+        task_blob_map.setdefault(did, []).append(f"{_dec_str(tr_row['task_text']) or ''} {tr_row['due_date'] or ''} {tr_row['owner'] or ''}")
 
     out = []
     for r in rows:
         emb = json.loads(r["embedding_json"] or "[]")
         sim = sum(x * y for x, y in zip(qe, emb)) if (qe and emb) else 0.0
-        tr = json.loads(r["translations_json"])
-        tax_id = _extract_tax_id(r["ocr_text"], r["doc_type"], r["reference_id"])
+        ocr_plain = _dec_str(r["ocr_text"]) or ""
+        sender_plain = _dec_str(r["sender"]) or ""
+        ref_plain = _dec_str(r["reference_id"])
+        iban_plain = _dec_str(r["iban"])
+        sum_plain = _dec_str(r["summary_en"]) or ""
+        tr = json.loads(_dec_str(r["translations_json"]) or '{"letter":{},"summary":{}}')
+        tax_id = _extract_tax_id(ocr_plain, r["doc_type"], ref_plain)
         due_date = due_map.get(r["id"])
 
-        sender_words = _norm_words(r["sender"] or "")
-        id_words = _norm_words(f"{r['reference_id'] or ''} {r['iban'] or ''} {r['amount_due'] or ''} {tax_id or ''}")
+        sender_words = _norm_words(sender_plain)
+        id_words = _norm_words(f"{ref_plain or ''} {iban_plain or ''} {r['amount_due'] or ''} {tax_id or ''}")
         meta_words = _norm_words(f"{r['doc_type'] or ''} {r['department'] or ''} {' '.join(task_blob_map.get(r['id'], []))}")
-        body_blob = f"{r['summary_en'] or ''} {r['ocr_text'] or ''} {json.dumps(tr, ensure_ascii=False)}"
+        body_blob = f"{sum_plain} {ocr_plain} {json.dumps(tr, ensure_ascii=False)}"
         body_words = _norm_words(body_blob)
         all_doc_words = list(dict.fromkeys(sender_words + id_words + meta_words + body_words))
 
@@ -1780,7 +2212,7 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
                 intent_boost += 0.22
         if "tax_id" in intents and tax_id:
             intent_boost += 0.42
-        if "iban" in intents and r["iban"]:
+        if "iban" in intents and iban_plain:
             intent_boost += 0.25
         if "amount" in intents and r["amount_due"]:
             intent_boost += 0.20
@@ -1797,9 +2229,9 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
         if tot > 0.22 or lexical >= 0.55 or sender_hit or id_hit or (intents and intent_boost >= 0.40):
             out.append({
                 "score": tot, "id": r["id"], "created_at": r["created_at"], "due_date": due_date,
-                "doc_type": r["doc_type"], "urgency": r["urgency"], "filename": r["filename"], "ocr_text": r["ocr_text"],
-                "sender": r["sender"], "department": r["department"], "reference_id": r["reference_id"],
-                "tax_id": tax_id, "amount_due": r["amount_due"], "iban": r["iban"], "summary_en": r["summary_en"],
+                "doc_type": r["doc_type"], "urgency": r["urgency"], "filename": r["filename"], "ocr_text": ocr_plain,
+                "sender": sender_plain, "department": r["department"], "reference_id": ref_plain,
+                "tax_id": tax_id, "amount_due": r["amount_due"], "iban": iban_plain, "summary_en": sum_plain,
                 "summary_translations": tr["summary"], "translations": tr["letter"]
             })
     out.sort(key=lambda x: x["score"], reverse=True)
@@ -1808,8 +2240,8 @@ def semantic_search(q: str, lang: str = "tr", include_answer: int = 0, user: Dic
         return top_results
 
     facts = _build_extracted_facts(top_results, intents)
-    rag = _synthesize_rag_answer(qc, top_results, facts, intents, lang)
-    record_audit("vault_search", user["username"], user["role"], eff or "all", f"intents={','.join(sorted(intents)) or 'general'} matches={len(top_results)} lang={lang}")
+    rag = _synthesize_rag_answer(qc, top_results, facts, intents, clean_lang)
+    record_audit("vault_search", user["username"], user["role"], eff or "all", f"intents={','.join(sorted(intents)) or 'general'} matches={len(top_results)} lang={clean_lang}")
     return {
         "query": qc,
         "results": top_results,

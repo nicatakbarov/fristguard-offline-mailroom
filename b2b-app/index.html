@@ -274,30 +274,30 @@
         </div>
       </form>
 
-      <!-- Local Demo Quick Sign-In Bar -->
+      <!-- Local Role Quick-Select Bar (pre-fills username; no embedded passwords) -->
       <div id="demoQuickLoginBox" class="pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between gap-gutter-xs">
-          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Local Demo Quick Sign-In</span>
-          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RBAC Roles</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Local Role Accounts</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RBAC Scopes</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-xs">
-          <button type="button" onclick="quickLogin('admin', 'admin123')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-secondary-container/70 dark:bg-dark-secondary-container/60 text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/25 dark:border-dark-primary/25 hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
+          <button type="button" onclick="fillLoginUser('admin')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-secondary-container/70 dark:bg-dark-secondary-container/60 text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/25 dark:border-dark-primary/25 hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
             <span class="font-label text-label-md">Admin</span>
             <span class="font-mono text-[11px] opacity-80">All + Telemetry</span>
           </button>
-          <button type="button" onclick="quickLogin('mailroom', 'mail123')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
+          <button type="button" onclick="fillLoginUser('mailroom')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
             <span class="font-label text-label-md">Mailroom</span>
             <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">All Depts</span>
           </button>
-          <button type="button" onclick="quickLogin('finance', 'fin123')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
+          <button type="button" onclick="fillLoginUser('finance')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
             <span class="font-label text-label-md">Finance</span>
             <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Finance Only</span>
           </button>
-          <button type="button" onclick="quickLogin('legal', 'leg123')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
+          <button type="button" onclick="fillLoginUser('legal')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
             <span class="font-label text-label-md">Legal</span>
             <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Legal Only</span>
           </button>
-          <button type="button" onclick="quickLogin('hr', 'hr123')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
+          <button type="button" onclick="fillLoginUser('hr')" class="px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary text-left flex flex-col transition-colors">
             <span class="font-label text-label-md">HR</span>
             <span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">HR Only</span>
           </button>
@@ -305,7 +305,7 @@
       </div>
 
       <p class="text-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        SQLite scrypt auth • HttpOnly session • 0 Bytes to Cloud
+        AES-256-GCM vault • scrypt auth • HttpOnly Strict cookie • 0 Bytes to Cloud
       </p>
     </div>
   </section>
@@ -1237,7 +1237,7 @@
               </div>
               <div class="flex flex-col gap-1">
                 <label for="new-usr-password" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Password</label>
-                <input id="new-usr-password" type="password" placeholder="4+ chars" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
+                <input id="new-usr-password" type="password" placeholder="8+ chars" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
               </div>
               <div class="flex flex-col gap-1">
                 <label for="new-usr-role" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Role</label>
@@ -1680,12 +1680,15 @@
       doLogin(u, p);
     }
 
-    function quickLogin(username, password) {
+    function fillLoginUser(username) {
       const uEl = document.getElementById('loginUsername');
       const pEl = document.getElementById('loginPassword');
       if (uEl) uEl.value = username;
-      if (pEl) pEl.value = password;
-      doLogin(username, password);
+      if (pEl) {
+        pEl.value = '';
+        pEl.focus();
+      }
+      showLoginError('');
     }
 
     async function logout() {
@@ -1870,7 +1873,9 @@
     async function checkHealth() {
       if (!curUser) return;
       try {
-        const h = await (await fetch('/health')).json();
+        const sr = await apiFetch('/api/status');
+        if (!sr.ok) return;
+        const h = await sr.json();
         const p = document.getElementById('slmPill');
         const t = document.getElementById('slmPillTxt');
         const hiddenClass = curRole === 'admin' ? '' : 'hidden ';
@@ -1884,7 +1889,7 @@
         if (typeof h.vault_bytes === 'number') {
           const mb = (h.vault_bytes / (1024 * 1024)).toFixed(2);
           const vEl = document.getElementById('admin-vault-size');
-          if (vEl) vEl.textContent = `${mb} MB • SQLite Local`;
+          if (vEl) vEl.textContent = `${mb} MB • ${h.encryption_at_rest || 'AES-256-GCM'} Local`;
         }
         const chEl = document.getElementById('admin-ch-status');
         if (chEl && h.clickhouse) {
@@ -2236,14 +2241,24 @@
       renderResult();
     }
 
+    function setCopyBtnState(btn, iconName, labelText) {
+      if (!btn) return;
+      btn.textContent = '';
+      const ic = document.createElement('span');
+      ic.className = 'material-symbols-outlined text-[14px]';
+      ic.textContent = iconName;
+      const lb = document.createElement('span');
+      lb.className = 'font-label text-label-sm';
+      lb.textContent = labelText;
+      btn.append(ic, lb);
+    }
+
     function copyIban(txt, btn) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).catch(() => {});
       }
-      btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span><span class="font-label text-label-sm">Copied</span>';
-      setTimeout(() => {
-        btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">content_copy</span><span class="font-label text-label-sm">Copy</span>';
-      }, 1500);
+      setCopyBtnState(btn, 'check', 'Copied');
+      setTimeout(() => setCopyBtnState(btn, 'content_copy', 'Copy'), 1500);
     }
 
     async function toggleScanTask(taskId) {
@@ -2329,19 +2344,19 @@
       const widthCls = total > 1 ? 'w-[94%] sm:w-[96%]' : 'w-full';
 
       const adminMeta = curRole === 'admin'
-        ? `<span>•</span><span class="font-mono text-mono-sm tabular-nums">${esc(item.model_source || 'Local SLM')} (${item.latency_ms || 0} ms)</span>`
+        ? `<span>•</span><span class="font-mono text-mono-sm tabular-nums">${esc(item.model_source || 'Local SLM')} (${Number(item.latency_ms) || 0} ms)</span>`
         : '';
 
       const scanBanner = item.filename && !item.filename.toLowerCase().endsWith('.pdf')
         ? `<div class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
              <div class="flex items-center gap-gutter-sm min-w-0">
-               <img src="/api/uploads/${esc(item.filename)}" alt="Uploaded scan" class="w-12 h-14 object-cover rounded-sm border border-light-outline-variant dark:border-dark-outline-variant shrink-0" />
+               <img src="/api/uploads/${esc(encodeURIComponent(item.filename))}" alt="Uploaded scan" class="w-12 h-14 object-cover rounded-sm border border-light-outline-variant dark:border-dark-outline-variant shrink-0" />
                <div class="flex flex-col min-w-0">
                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Attached Scan</span>
                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(item.filename)}</span>
                </div>
              </div>
-             <button type="button" onclick="openDocById('${esc(item.id)}')" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+             <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
                <span class="material-symbols-outlined text-[15px]">visibility</span><span>Inspect Scan</span>
              </button>
            </div>`
@@ -2366,7 +2381,7 @@
             return `
               <li class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
-                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleScanTask('${esc(t.id)}')" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
+                  <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-scan-task" data-task-id="${esc(t.id)}" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
                   <div class="flex flex-col min-w-0">
                     <div class="flex flex-wrap items-center gap-gutter-xs">
                       <span class="font-label text-label-lg ${isDone ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(tTitle)}</span>
@@ -2376,10 +2391,10 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-gutter-xs shrink-0">
-                  <select aria-label="Task department" onchange="updateTaskOwner('${esc(t.id)}', this.value)" class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <select aria-label="Task department" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
                     ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${tOwner === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                   </select>
-                  <a href="/api/tasks/${esc(t.id)}/ics" onclick="showToast('${esc(toastId)}', 'Prepared task_${esc(t.id)}.ics')" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                  <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="${esc(toastId)}" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_add_on</span>
                     <span class="font-label text-label-md">.ics Calendar</span>
                   </a>
@@ -2393,7 +2408,7 @@
       const bodyPanelHtml = item._translating
         ? `<div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-primary/30 dark:border-dark-primary/30 p-gutter-md flex items-center gap-gutter-sm text-light-primary dark:text-dark-primary">
              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
-             <span class="font-label text-label-md">Translating to ${curLang.toUpperCase()} locally (on-demand)...</span>
+             <span class="font-label text-label-md">Translating to ${esc(curLang.toUpperCase())} locally (on-demand)...</span>
            </div>`
         : (cardView === 'summary'
           ? `<div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
@@ -2420,7 +2435,7 @@
 
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container border border-info/20">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${deptIcon}</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${esc(deptIcon)}</span>
                 <span class="font-label text-label-sm uppercase">${esc(dept)}</span>
               </span>
 
@@ -2459,7 +2474,7 @@
             <article class="h-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-xs">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">IBAN</span>
-                ${d.iban ? `<button onclick="copyIban('${esc(d.iban)}', this)" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]">content_copy</span><span class="font-label text-label-sm">Copy</span></button>` : ''}
+                ${d.iban ? `<button data-action="copy-text" data-copy-val="${esc(d.iban)}" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]">content_copy</span><span class="font-label text-label-sm">Copy</span></button>` : ''}
               </div>
               <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(d.iban || '-')}</p>
             </article>
@@ -2469,14 +2484,14 @@
           <div class="flex flex-col gap-gutter-md">
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div role="tablist" aria-label="Document view mode" class="inline-flex flex-wrap items-center p-gutter-xs rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 gap-gutter-xs">
-                <button type="button" onclick="setCardViewMode('${esc(item.id)}', 'summary')" class="${cardView === 'summary' ? activeTabCls : idleTabCls}">Translated Summary (${curLang.toUpperCase()})</button>
-                <button type="button" onclick="setCardViewMode('${esc(item.id)}', 'translated')" class="${cardView === 'translated' ? activeTabCls : idleTabCls}">Translated Letter (${curLang.toUpperCase()})</button>
-                <button type="button" onclick="setCardViewMode('${esc(item.id)}', 'ocr')" class="${cardView === 'ocr' ? activeTabCls : idleTabCls}">Full Original Letter</button>
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="summary" class="${cardView === 'summary' ? activeTabCls : idleTabCls}">Translated Summary (${esc(curLang.toUpperCase())})</button>
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="translated" class="${cardView === 'translated' ? activeTabCls : idleTabCls}">Translated Letter (${esc(curLang.toUpperCase())})</button>
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="ocr" class="${cardView === 'ocr' ? activeTabCls : idleTabCls}">Full Original Letter</button>
               </div>
 
               <div class="flex items-center gap-gutter-xs">
-                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">${origLang} → ${curLang.toUpperCase()}</span>
-                ${['tr', 'en', 'de', 'az'].map(l => `<button type="button" onclick="setResultLang('${l}', '${esc(item.id)}')" class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${curLang === l ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30' : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant'}">${l.toUpperCase()}</button>`).join('')}
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">${esc(origLang)} → ${esc(curLang.toUpperCase())}</span>
+                ${['tr', 'en', 'de', 'az'].map(l => `<button type="button" data-action="set-result-lang" data-lang="${l}" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${curLang === l ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30' : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant'}">${l.toUpperCase()}</button>`).join('')}
               </div>
             </div>
 
@@ -2492,7 +2507,7 @@
               </div>
               <div class="flex items-center gap-gutter-sm">
                 <span id="${esc(toastId)}" role="status" class="hidden font-label text-label-sm text-success"></span>
-                <button type="button" onclick="document.getElementById('scan-add-task-form-${esc(item.id)}').classList.toggle('hidden')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
+                <button type="button" data-action="toggle-el" data-target-id="scan-add-task-form-${esc(item.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
                   <span>Add Task</span>
                 </button>
@@ -2501,9 +2516,9 @@
 
             <!-- Inline Quick-Add Task Row -->
             <div id="scan-add-task-form-${esc(item.id)}" class="hidden rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-wrap items-center gap-gutter-sm">
-              <input id="scan-new-task-title-${esc(item.id)}" type="text" placeholder="Task description..." onkeydown="if(event.key==='Enter')addScanTask('${esc(item.id)}')" class="flex-1 min-w-[180px] px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
+              <input id="scan-new-task-title-${esc(item.id)}" type="text" placeholder="Task description..." data-enter-action="add-scan-task" data-doc-id="${esc(item.id)}" class="flex-1 min-w-[180px] px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
               <input id="scan-new-task-due-${esc(item.id)}" type="date" value="${esc(firstDue)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
-              <button type="button" onclick="addScanTask('${esc(item.id)}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Task</button>
+              <button type="button" data-action="add-scan-task" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Task</button>
             </div>
 
             <ul class="flex flex-col gap-gutter-sm">${tasksHtml}</ul>
@@ -2533,7 +2548,7 @@
       if (pillsEl) {
         pillsEl.innerHTML = sessionResults.map((item, idx) => {
           const senderShort = (item.extracted?.sender || 'Letter').slice(0, 22);
-          return `<button type="button" onclick="scrollToResult(${idx})" class="carousel-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm whitespace-nowrap">${idx + 1}. ${esc(senderShort)}</button>`;
+          return `<button type="button" data-action="scroll-result" data-idx="${idx}" class="carousel-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm whitespace-nowrap">${idx + 1}. ${esc(senderShort)}</button>`;
         }).join('');
       }
 
@@ -2655,7 +2670,7 @@
           : (urg === 'HIGH' ? 'bg-warning-container text-on-warning-container' : 'bg-info-container text-on-info-container');
         const hasImg = d.filename && !d.filename.toLowerCase().endsWith('.pdf');
         const thumbHtml = hasImg
-          ? `<img src="/api/uploads/${esc(d.filename)}" alt="${esc(d.sender)}" class="w-full h-full object-cover" />`
+          ? `<img src="/api/uploads/${esc(encodeURIComponent(d.filename))}" alt="${esc(d.sender)}" class="w-full h-full object-cover" />`
           : `<span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">${d.filename ? 'picture_as_pdf' : 'description'}</span>`;
         const titleLabel = DOC_TYPE_LABELS[d.doc_type] || d.sender || 'Correspondence';
 
@@ -2663,11 +2678,11 @@
           <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60 transition-colors duration-state-change">
             <td class="px-gutter-md py-gutter-sm">
               <div class="flex items-center gap-gutter-sm">
-                <button type="button" onclick="openDocById('${esc(d.id)}')" class="w-9 h-12 rounded-sm overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center shrink-0 hover:border-light-primary dark:hover:border-dark-primary transition-colors">
+                <button type="button" data-action="open-doc" data-doc-id="${esc(d.id)}" class="w-9 h-12 rounded-sm overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center shrink-0 hover:border-light-primary dark:hover:border-dark-primary transition-colors">
                   ${thumbHtml}
                 </button>
                 <div class="flex flex-col min-w-0">
-                  <button type="button" onclick="openDocById('${esc(d.id)}')" class="text-left font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors truncate max-w-[260px]">${esc(titleLabel)}</button>
+                  <button type="button" data-action="open-doc" data-doc-id="${esc(d.id)}" class="text-left font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors truncate max-w-[260px]">${esc(titleLabel)}</button>
                   <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate max-w-[260px]">${esc(d.sender)}${d.created_by ? ` · @${esc(d.created_by)}` : ''}</span>
                 </div>
               </div>
@@ -2675,7 +2690,7 @@
             <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.reference_id || '-')}</td>
             <td class="px-gutter-md py-gutter-sm">
               ${hasAllDeptAccess()
-                ? `<select aria-label="Re-route document department" onchange="reassignDocDepartment('${esc(d.id)}', this.value)" class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container/70 dark:bg-dark-secondary-container/70 text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/25 dark:border-dark-primary/25 font-label text-label-sm cursor-pointer">
+                ? `<select aria-label="Re-route document department" data-change-action="reassign-doc-dept" data-doc-id="${esc(d.id)}" class="px-gutter-xs py-0.5 rounded-sm bg-light-secondary-container/70 dark:bg-dark-secondary-container/70 text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/25 dark:border-dark-primary/25 font-label text-label-sm cursor-pointer">
                      ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                    </select>`
                 : `<span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">${esc(dept)}</span>`}
@@ -2688,15 +2703,15 @@
             </td>
             <td class="px-gutter-md py-gutter-sm text-right">
               <div class="inline-flex items-center gap-gutter-xs">
-                <button type="button" onclick="openDocById('${esc(d.id)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                <button type="button" data-action="open-doc" data-doc-id="${esc(d.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[14px]" aria-hidden="true">visibility</span>
                   <span class="font-label text-label-sm">Scan</span>
                 </button>
-                <button type="button" onclick="inspectInTriage('${esc(d.id)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                <button type="button" data-action="inspect-triage" data-doc-id="${esc(d.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
                   <span class="font-label text-label-sm">Triage</span>
                 </button>
-                ${d.first_task_id ? `<a href="/api/tasks/${esc(d.first_task_id)}/ics" onclick="showToast('vault-ics-toast', 'Prepared .ics calendar file')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span><span class="font-label text-label-sm">.ics</span></a>` : ''}
+                ${d.first_task_id ? `<a href="/api/tasks/${esc(encodeURIComponent(d.first_task_id))}/ics" data-action="toast" data-toast-id="vault-ics-toast" data-toast-msg="Prepared .ics calendar file" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span><span class="font-label text-label-sm">.ics</span></a>` : ''}
               </div>
             </td>
           </tr>`;
@@ -2766,11 +2781,11 @@
       const hasImg = d.filename && !d.filename.toLowerCase().endsWith('.pdf');
       const isPdf = d.filename && d.filename.toLowerCase().endsWith('.pdf');
       const leftPreview = hasImg
-        ? `<img src="/api/uploads/${esc(d.filename)}" alt="Scanned letter" class="w-full max-h-[520px] object-contain rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container" />`
+        ? `<img src="/api/uploads/${esc(encodeURIComponent(d.filename))}" alt="Scanned letter" class="w-full max-h-[520px] object-contain rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container" />`
         : `<div class="w-full rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
              <div class="flex items-center justify-between">
                <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Original Letter Text</span>
-               ${isPdf ? `<a href="/api/uploads/${esc(d.filename)}" target="_blank" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary underline">Open PDF</a>` : ''}
+               ${isPdf ? `<a href="/api/uploads/${esc(encodeURIComponent(d.filename))}" target="_blank" rel="noopener noreferrer" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary underline">Open PDF</a>` : ''}
              </div>
              <pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap max-h-[420px] overflow-y-auto">${esc(d.ocr_text)}</pre>
            </div>`;
@@ -2802,8 +2817,8 @@
             <div class="pt-gutter-xs border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">${esc(sumLocal)}</div>
           </div>
           <div class="flex flex-col gap-gutter-xs">
-            ${d.first_task_id ? `<a href="/api/tasks/${esc(d.first_task_id)}/ics" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_add_on</span><span>Export .ics Deadline</span></a>` : ''}
-            <button type="button" onclick="inspectInTriage('${esc(d.id)}')" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+            ${d.first_task_id ? `<a href="/api/tasks/${esc(encodeURIComponent(d.first_task_id))}/ics" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_add_on</span><span>Export .ics Deadline</span></a>` : ''}
+            <button type="button" data-action="inspect-triage" data-doc-id="${esc(d.id)}" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
               <span>Open in Triage Workbench</span>
             </button>
@@ -2900,15 +2915,15 @@
         const title = (t.translations && t.translations[curLang]) || t.task;
         const hasDoc = Boolean(t.doc_id);
         const letterInlineLink = hasDoc
-          ? `<button type="button" onclick="openDocById('${esc(t.doc_id)}')" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span><span>Open Source Letter</span></button>`
+          ? `<button type="button" data-action="open-doc" data-doc-id="${esc(t.doc_id)}" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span><span>Open Source Letter</span></button>`
           : '';
         const letterActionBtn = hasDoc
-          ? `<button type="button" onclick="openDocById('${esc(t.doc_id)}')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span><span>Letter</span></button>`
+          ? `<button type="button" data-action="open-doc" data-doc-id="${esc(t.doc_id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span><span>Letter</span></button>`
           : '';
         return `
           <li class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
-              <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleWorkbenchTask('${esc(t.id)}')" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
+              <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-wb-task" data-task-id="${esc(t.id)}" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
               <div class="flex flex-col min-w-0 gap-0.5">
                 <div class="flex flex-wrap items-center gap-gutter-xs">
                   <span class="font-label text-label-lg ${isDone ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(title)}</span>
@@ -2923,10 +2938,12 @@
             </div>
             <div class="flex items-center gap-gutter-xs shrink-0">
               ${letterActionBtn}
-              <select aria-label="Department assignee" onchange="updateTaskOwner('${esc(t.id)}', this.value)" class="px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-                ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-              </select>
-              <a href="/api/tasks/${esc(t.id)}/ics" onclick="showToast('tasks-toast', 'Prepared task_${esc(t.id)}.ics')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+              ${hasAllDeptAccess()
+                ? `<select aria-label="Department assignee" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                     ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                   </select>`
+                : ''}
+              <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="tasks-toast" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span>
                 <span>.ics Calendar</span>
               </a>
@@ -2981,9 +2998,8 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).catch(() => {});
       }
-      const prev = btn.innerHTML;
-      btn.innerHTML = '<span class="material-symbols-outlined text-[13px]">check</span><span>Copied</span>';
-      setTimeout(() => { btn.innerHTML = prev; }, 1400);
+      setCopyBtnState(btn, 'check', 'Copied');
+      setTimeout(() => setCopyBtnState(btn, 'content_copy', 'Copy'), 1400);
     }
 
     function renderSearchResults(payload, q) {
@@ -3015,7 +3031,7 @@
         const matchLabel = idx === 0 ? 'Best Match' : (x.score >= 0.75 ? 'High Match' : 'Related Match');
         const badgeText = curRole === 'admin' ? `${matchLabel} (${x.score})` : matchLabel;
         return `
-          <article onclick="openDocById('${esc(x.id)}')" class="cursor-pointer rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-state-change">
+          <article data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-state-change">
             <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
               <div class="flex items-center gap-gutter-sm">
                 <span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${deptCls}">${esc(dept)}</span>
@@ -3043,10 +3059,10 @@
                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(f.sender)}</span>
                  </div>
                  <div class="flex items-center gap-gutter-xs shrink-0">
-                   <button type="button" onclick="copyTextBtn('${esc(f.value)}', this)" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+                   <button type="button" data-action="copy-text" data-copy-val="${esc(f.value)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
                      <span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copy</span>
                    </button>
-                   ${f.doc_id ? `<button type="button" onclick="openDocById('${esc(f.doc_id)}')" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">description</span><span>Letter</span></button>` : ''}
+                   ${f.doc_id ? `<button type="button" data-action="open-doc" data-doc-id="${esc(f.doc_id)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">description</span><span>Letter</span></button>` : ''}
                  </div>
                </div>`).join('')}
            </div>`
@@ -3067,7 +3083,7 @@
           ${items.slice(0, 4).map((x, i) => {
             const sum = (x.summary_translations && x.summary_translations[curLang]) || x.summary_en || '';
             return `
-              <li onclick="openDocById('${esc(x.id)}')" class="cursor-pointer rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:border-light-primary dark:hover:border-dark-primary font-body text-body-sm text-light-on-surface dark:text-dark-on-surface transition-colors">
+              <li data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:border-light-primary dark:hover:border-dark-primary font-body text-body-sm text-light-on-surface dark:text-dark-on-surface transition-colors">
                 <strong class="font-mono">${i + 1}. ${esc(x.sender)} (${esc(x.reference_id || 'No Ref')}):</strong>
                 ${x.amount_due ? `<span class="font-mono font-semibold"> ${esc(x.amount_due)}</span> • ` : ''}
                 ${x.due_date ? `Due <strong>${esc(x.due_date)}</strong> — ` : ''}
@@ -3377,13 +3393,13 @@
         const twoFaCell = u.twofa_enabled
           ? `<span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full font-mono text-[11px] bg-success-container text-on-success-container"><span class="material-symbols-outlined text-[13px]">verified_user</span>${esc(u.phone_masked || 'ON')}</span>`
           : `<span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Off</span>`;
-        const twoFaBtn = `<button type="button" onclick="open2faEditor('${esc(u.id)}', '${esc(u.username)}', ${u.twofa_enabled ? 'true' : 'false'}, '${esc(u.phone_masked || '')}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container border border-info/25 font-label text-label-sm">${u.twofa_enabled ? 'Edit 2FA' : 'Lock 2FA'}</button>`;
+        const twoFaBtn = `<button type="button" data-action="open-2fa" data-user-id="${esc(u.id)}" data-username="${esc(u.username)}" data-twofa="${u.twofa_enabled ? '1' : '0'}" data-phone-masked="${esc(u.phone_masked || '')}" class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container border border-info/25 font-label text-label-sm">${u.twofa_enabled ? 'Edit 2FA' : 'Lock 2FA'}</button>`;
         const actions = isSelf
           ? `<div class="inline-flex items-center gap-gutter-xs">${twoFaBtn}<span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">You</span></div>`
           : `<div class="inline-flex items-center gap-gutter-xs">
                ${twoFaBtn}
-               <button type="button" onclick="toggleAdminUser('${esc(u.id)}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest font-label text-label-sm">${u.is_active ? 'Disable' : 'Enable'}</button>
-               <button type="button" onclick="deleteAdminUser('${esc(u.id)}', '${esc(u.username)}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm hover:opacity-90">Delete</button>
+               <button type="button" data-action="toggle-user" data-user-id="${esc(u.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest font-label text-label-sm">${u.is_active ? 'Disable' : 'Enable'}</button>
+               <button type="button" data-action="delete-user" data-user-id="${esc(u.id)}" data-username="${esc(u.username)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm hover:opacity-90">Delete</button>
              </div>`;
         return `
           <tr class="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container/60">
@@ -3459,6 +3475,45 @@
       await Promise.all([checkHealth(), loadVaultData()]);
       showToast('admin-users-toast', `Cleared ${data.cleared_documents || 0} letters & ${data.cleared_tasks || 0} tasks`);
     }
+
+    // Safe delegated event listeners (zero inline dynamic JS interpolation -> XSS-proof)
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const act = el.dataset.action;
+      if (act === 'open-doc') openDocById(el.dataset.docId);
+      else if (act === 'inspect-triage') inspectInTriage(el.dataset.docId);
+      else if (act === 'copy-text') copyTextBtn(el.dataset.copyVal || '', el);
+      else if (act === 'card-view-mode') setCardViewMode(el.dataset.docId, el.dataset.mode);
+      else if (act === 'set-result-lang') setResultLang(el.dataset.lang, el.dataset.docId);
+      else if (act === 'toggle-el') {
+        const tgt = document.getElementById(el.dataset.targetId || '');
+        if (tgt) tgt.classList.toggle('hidden');
+      }
+      else if (act === 'add-scan-task') addScanTask(el.dataset.docId);
+      else if (act === 'scroll-result') scrollToResult(Number(el.dataset.idx) || 0);
+      else if (act === 'toast') showToast(el.dataset.toastId, el.dataset.toastMsg);
+      else if (act === 'open-2fa') open2faEditor(el.dataset.userId, el.dataset.username, el.dataset.twofa === '1', el.dataset.phoneMasked || '');
+      else if (act === 'toggle-user') toggleAdminUser(el.dataset.userId);
+      else if (act === 'delete-user') deleteAdminUser(el.dataset.userId, el.dataset.username);
+    });
+
+    document.addEventListener('change', (e) => {
+      const el = e.target.closest('[data-change-action]');
+      if (!el) return;
+      const act = el.dataset.changeAction;
+      if (act === 'toggle-scan-task') toggleScanTask(el.dataset.taskId);
+      else if (act === 'toggle-wb-task') toggleWorkbenchTask(el.dataset.taskId);
+      else if (act === 'update-task-owner') updateTaskOwner(el.dataset.taskId, el.value);
+      else if (act === 'reassign-doc-dept') reassignDocDepartment(el.dataset.docId, el.value);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const el = e.target.closest('[data-enter-action]');
+      if (!el) return;
+      if (el.dataset.enterAction === 'add-scan-task') addScanTask(el.dataset.docId);
+    });
 
     (function initDefaults() {
       const d = new Date();

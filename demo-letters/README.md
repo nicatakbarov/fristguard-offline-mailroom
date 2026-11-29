@@ -5,7 +5,7 @@ This folder contains **10 realistic official German (`DE`) & English (`EN`) B2B 
 - **5 Realistic Scanned Images (`.png`)** — rendered with subtle paper grain, fold lines, scanner skew, and red stamps so judges immediately exercise **live offline Tesseract OCR** and inspect crisp scan thumbnails in **Document Vault → Inspect Scan**.
 - **5 Official Digital Letters (`.pdf`)** — clean vector DIN 5008 PDFs exercising **PyMuPDF extraction** and batch triage.
 
-Drag and drop **1 or all 10 files at once** into **Scan & Triage** at `http://127.0.0.1:8000` (sign in as `admin` / `admin123` or `mailroom` / `mail123`) to test batch OCR, local `Qwen3.5-2B` SLM extraction, RBAC department routing, ClickHouse OLAP analytics, Offline AI Search (`steur id`, `ServerFarm`, `UPS`, `Kanzlei Hartmann`), and the Gradium Executive Audio Briefing.
+Drag and drop **1 or all 10 files at once** into **Scan & Triage** at `http://127.0.0.1:8000` (sign in with your local `admin` or `mailroom` account from `b2b-app/.bootstrap_credentials.txt`) to test batch OCR, local `Qwen3.5-2B` SLM extraction, RBAC department routing, ClickHouse OLAP analytics, Offline AI Search (`steur id`, `ServerFarm`, `UPS`, `Kanzlei Hartmann`), and the Gradium Executive Audio Briefing.
 
 > Verified **10 / 10 (100%)** live against local Tesseract OCR + `Qwen3.5-2B` Iter 2 Q8_0 SLM (`:8080`) on Deadlines, IBANs, Amounts, Senders, and Department Routing.
 
