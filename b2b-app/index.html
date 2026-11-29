@@ -111,12 +111,12 @@
             'page-margin': '24px',
           },
           fontFamily: {
-            'display': ['"Red Hat Text"', 'sans-serif'],
-            'headline': ['"Red Hat Text"', 'sans-serif'],
-            'title': ['"Red Hat Text"', 'sans-serif'],
+            'display': ['"Space Grotesk"', '"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Space Grotesk"', '"Red Hat Text"', 'sans-serif'],
+            'title': ['"Space Grotesk"', '"Red Hat Text"', 'sans-serif'],
             'body': ['"Instrument Sans"', 'sans-serif'],
             'label': ['"Instrument Sans"', 'sans-serif'],
-            'mono': ['"Red Hat Mono"', 'monospace'],
+            'mono': ['"Space Mono"', '"Red Hat Mono"', 'monospace'],
           },
           fontSize: {
             'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
@@ -334,7 +334,7 @@
             </div>
           </div>
 
-          <!-- Live Status Pill, Authenticated User Session, Sign Out & Theme Toggle -->
+          <!-- Live Status Pill, Authenticated User Session, Audio Briefing, Theme & Log Out (Stitch 6 Pill Chrome) -->
           <div class="flex flex-wrap items-center gap-gutter-sm" id="healthBar">
             <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-success/20">
               <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
@@ -353,27 +353,27 @@
               <span id="userDeptScopeTxt">FINANCE</span>
             </span>
 
-            <button id="audioBriefingBtn" onclick="openAudioBriefing()" type="button" title="Executive Audio Briefing (Gradium Voice AI)" class="inline-flex items-center gap-gutter-xs px-gutter-sm h-9 rounded-DEFAULT bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">graphic_eq</span>
-              <span class="font-label text-label-sm">Audio Brief</span>
-            </button>
-
-            <!-- Authenticated User Chip -->
-            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
-              <span id="userAvatar" class="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[11px] flex items-center justify-center shrink-0">U</span>
-              <div class="flex flex-col leading-tight pr-1">
-                <span id="userFullName" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">User</span>
-                <span id="userRoleBadge" class="font-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">USER</span>
-              </div>
+            <!-- Authenticated User Pill -->
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <span id="userAvatar" class="w-5 h-5 rounded-full bg-light-primary/15 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-label text-label-sm flex items-center justify-center shrink-0">U</span>
+              <span id="userFullName" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">User</span>
+              <span class="text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">·</span>
+              <span id="userRoleBadge" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">User</span>
             </div>
 
-            <button id="signout-btn" onclick="logout()" type="button" title="Sign out" class="inline-flex items-center gap-gutter-xs px-gutter-sm h-9 rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-error dark:hover:text-dark-error hover:border-light-error/50 dark:hover:border-dark-error/50 transition-colors duration-state-change">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
-              <span class="font-label text-label-sm hidden sm:inline">Sign Out</span>
+            <button id="audioBriefingBtn" onclick="openAudioBriefing()" type="button" title="Executive Audio Briefing (Gradium Voice AI)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-secondary-container dark:hover:bg-dark-secondary-container hover:text-light-on-secondary-container dark:hover:text-dark-on-secondary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">graphic_eq</span>
+              <span>Audio Briefing</span>
             </button>
 
-            <button id="theme-toggle-btn" onclick="toggleTheme()" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
-              <span id="theme-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+            <button id="theme-toggle-btn" onclick="toggleTheme()" type="button" aria-label="Toggle dark mode" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <span id="theme-toggle-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+              <span id="theme-toggle-label">Dark</span>
+            </button>
+
+            <button id="signout-btn" onclick="logout()" type="button" aria-label="Log out" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-error-container hover:text-light-on-error-container dark:hover:bg-dark-error-container dark:hover:text-dark-on-error-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+              <span class="hidden sm:inline">Log out</span>
             </button>
           </div>
         </div>
@@ -404,7 +404,7 @@
 
             <button role="tab" id="nav-tab-search" onclick="showTab('search', this)" aria-selected="false" class="nav-tab inline-flex items-center gap-gutter-sm py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_search</span>
-              <span class="font-label text-label-lg">Offline AI Search</span>
+              <span class="font-label text-label-lg">AI Search</span>
             </button>
 
             <button role="tab" id="nav-tab-benchmark" onclick="showTab('benchmark', this); loadAdminUsers(); loadClickHouseAnalytics()" aria-selected="false" class="hidden nav-tab inline-flex items-center gap-gutter-sm py-gutter-sm border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change ease-state-change">
@@ -419,61 +419,63 @@
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md sm:px-page-margin py-gutter-lg">
 
-      <!-- Executive Audio Briefing Drawer (Gradium Voice AI • Zero-PII Aggregate Summary) -->
-      <section id="audioBriefingPanel" aria-label="Executive Audio Briefing" class="hidden mb-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-primary/35 dark:border-dark-primary/35 p-gutter-lg flex-col gap-gutter-md">
-        <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+      <!-- Executive Audio Briefing Panel (Stitch 6 Hairline Ledger • Gradium Voice AI • Zero-PII) -->
+      <section id="audioBriefingPanel" aria-label="Executive Audio Briefing" class="hidden mb-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex-col gap-gutter-md">
+        <header class="flex flex-wrap items-start justify-between gap-gutter-md">
           <div class="flex flex-col gap-gutter-xs">
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">graphic_eq</span>
-              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Executive Audio Briefing</h2>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Executive Audio Briefing</h2>
               <span id="briefEngineBadge" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">Gradium Voice AI • Zero-PII</span>
             </div>
-            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Spoken summary of uploaded letters, critical count, department split, financial exposure &amp; earliest deadlines — 0 bytes of private letter text sent.</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Spoken summary of uploaded letters, critical count, department split, financial exposure, and earliest deadlines — zero private letter text sent.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-gutter-xs">
-            <select id="briefScopeSelect" onchange="runAudioBriefing()" aria-label="Briefing scope" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-              <option value="all">All Vault Letters</option>
-              <option value="today">Today's Letters</option>
-            </select>
-            <select id="briefVoiceLang" onchange="runAudioBriefing()" aria-label="Spoken voice language" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-              <option value="en">Voice: EN</option>
-              <option value="de">Voice: DE</option>
-            </select>
-            <button id="briefPlayBtn" type="button" onclick="runAudioBriefing()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white disabled:opacity-50">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
-              <span id="briefPlayLbl">Play Briefing</span>
-            </button>
-            <button type="button" onclick="stopAudioBriefing()" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
-              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">stop</span>
-              <span>Stop</span>
-            </button>
-            <button type="button" onclick="closeAudioBriefing()" aria-label="Close audio briefing" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
-            </button>
-          </div>
+          <button type="button" onclick="closeAudioBriefing()" aria-label="Close audio briefing" class="w-8 h-8 rounded-full border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
         </header>
 
-        <!-- 5-Metric Executive Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
-          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Total Letters</span>
-            <div id="briefStatDocs" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</div>
+        <!-- Pill Controls Row -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="briefScopeSelect" onchange="runAudioBriefing()" aria-label="Briefing scope" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+            <option value="all">All Vault Letters</option>
+            <option value="today">Today's Letters</option>
+          </select>
+          <select id="briefVoiceLang" onchange="runAudioBriefing()" aria-label="Spoken voice language" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+            <option value="en">Voice: EN (Rachel)</option>
+            <option value="de">Voice: DE (Valerie)</option>
+          </select>
+          <button id="briefPlayBtn" type="button" onclick="runAudioBriefing()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white disabled:opacity-50 transition-colors">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">play_arrow</span>
+            <span id="briefPlayLbl">Play Briefing</span>
+          </button>
+          <button type="button" onclick="stopAudioBriefing()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop</span>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <!-- 5 Summary Hairline Ledger Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md py-gutter-sm border-y border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total letters</span>
+            <span id="briefStatDocs" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</span>
           </div>
-          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Critical / High</span>
-            <div id="briefStatCrit" class="font-headline text-headline-md text-light-error dark:text-dark-error tabular-nums">—</div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Critical / high</span>
+            <span id="briefStatCrit" class="font-title text-title-md text-light-error dark:text-dark-error tabular-nums">—</span>
           </div>
-          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Exposure (EUR)</span>
-            <div id="briefStatEur" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Exposure (EUR)</span>
+            <span id="briefStatEur" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</span>
           </div>
-          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Earliest Deadline</span>
-            <div id="briefStatDue" class="font-mono text-title-md text-light-primary dark:text-dark-primary tabular-nums">—</div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Earliest deadline</span>
+            <span id="briefStatDue" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">—</span>
           </div>
-          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Urgent ≤ 48h</span>
-            <div id="briefStatUrgent" class="font-headline text-headline-md text-warning tabular-nums">—</div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Urgent ≤ 48h</span>
+            <span id="briefStatUrgent" class="font-title text-title-md text-warning tabular-nums">—</span>
           </div>
         </div>
 
@@ -481,99 +483,111 @@
 
         <audio id="briefAudioEl" controls class="hidden w-full h-10"></audio>
 
-        <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col gap-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Briefing Transcript</span>
+        <div class="rounded-DEFAULT bg-light-surface-container-low/70 dark:bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Briefing transcript</span>
             <span id="briefStatusTxt" class="font-mono text-mono-sm text-success tabular-nums">Ready</span>
           </div>
-          <p id="briefTranscriptTxt" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">Click Play Briefing to synthesize a real-time executive summary of your private mailroom.</p>
+          <p id="briefTranscriptTxt" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty">Click Play Briefing to synthesize a real-time executive summary of your private mailroom.</p>
         </div>
       </section>
 
       <!-- =====================================================================
-           TAB 1: SCAN & TRIAGE (Stitch v5 Clean User Intake)
+           TAB 1: SCAN & TRIAGE (Stitch 6 Option 2: Split Verification + Batch Filmstrip)
            ===================================================================== -->
       <section id="panel-scan" class="tab-panel active flex-col">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
 
-          <!-- LEFT COLUMN: Clean Mailroom Intake (5 cols) -->
-          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
-            <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-              <header class="flex items-center justify-between gap-gutter-md">
+          <!-- LEFT COLUMN (5 cols): Minimal Intake OR Side-by-Side Original Scan + Batch Filmstrip -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+
+            <!-- State A: Minimal Scan Intake Card -->
+            <article id="scanIntakeCard" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-lg">
+              <header class="flex items-start justify-between gap-gutter-sm">
                 <div class="flex flex-col gap-gutter-xs">
-                  <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Mailroom Intake</h1>
-                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload a letter photo or PDF, or paste text to extract deadlines and summaries.</p>
+                  <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Scan a letter</h1>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload one or more photos or PDFs to extract deadlines, amounts, and action items.</p>
                 </div>
-                <span class="whitespace-nowrap shrink-0 font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Private Scan</span>
+                <button id="backToScanPreviewBtn" type="button" onclick="toggleSplitUploadMode(false)" class="hidden shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">photo_library</span>
+                  <span>Show scan</span>
+                </button>
               </header>
 
-              <!-- Drag-and-Drop Photo / HEIC / PDF Upload Zone (Multi-file Batch Ready) -->
+              <!-- Minimal Dropzone -->
               <label for="imgInput" id="dropZone"
                 ondragover="event.preventDefault(); this.classList.add('border-light-primary', 'dark:border-dark-primary')"
                 ondragleave="this.classList.remove('border-light-primary', 'dark:border-dark-primary')"
                 ondrop="onFileDrop(event)"
-                class="group cursor-pointer rounded-DEFAULT border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+                class="group cursor-pointer rounded-md border border-dashed border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:border-light-primary/60 dark:hover:border-dark-primary/60 bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md transition-colors duration-state-change">
                 <input id="imgInput" type="file" accept="image/*,.heic,.pdf" multiple onchange="onFilePick()" class="sr-only" />
-                <div class="w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-primary dark:text-dark-primary">
-                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+                <div class="w-12 h-12 rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-center text-light-primary dark:text-dark-primary group-hover:scale-105 transition-transform">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">upload_file</span>
                 </div>
-                <div class="flex flex-col gap-gutter-xs">
-                  <span id="dropTitle" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drop photo or PDF scan here</span>
-                  <span id="fileLabel" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1 or multiple files • PDF, PNG, JPG, HEIC • Stays on your device</span>
+                <div class="flex flex-col gap-1">
+                  <span id="dropTitle" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drop PDF or photo here</span>
+                  <span id="fileLabel" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1 or multiple files · Up to 15 MB · Processed privately on your device</span>
                 </div>
+                <span class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span>Browse files</span>
+                </span>
                 <img id="imgPreview" class="hidden max-h-40 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant mt-1" alt="Selected scan preview" />
               </label>
 
-              <!-- Sample Letter Pills (Admin testing only, hidden in User mode) -->
-              <div id="sample-letters-section" class="hidden flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Sample Letters (Admin Test)</span>
-                <div id="sample-pills" class="flex flex-wrap items-center gap-gutter-sm">
-                  <button onclick="fillSample('finanzamt', this)" type="button" class="sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
-                    <span class="font-label text-label-md">Finanzamt Tax</span>
-                  </button>
-                  <button onclick="fillSample('mahnung', this)" type="button" class="sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
-                    <span class="font-label text-label-md">Final Mahnung</span>
-                  </button>
-                  <button onclick="fillSample('customs', this)" type="button" class="sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
-                    <span class="font-label text-label-md">Customs (TR)</span>
-                  </button>
-                  <button onclick="fillSample('contract', this)" type="button" class="sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
-                    <span class="font-label text-label-md">SaaS Contract</span>
-                  </button>
-                </div>
+              <!-- Collapsible Advanced Toggle (Language, Sample Letters, Raw Text) -->
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+                <button id="advanced-toggle-btn" type="button" onclick="toggleAdvancedIntake()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-DEFAULT text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+                  <span class="font-label text-label-md">Advanced</span>
+                  <span id="advanced-toggle-chevron" class="material-symbols-outlined text-[16px] transition-transform" aria-hidden="true">expand_more</span>
+                </button>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Text &amp; language (<span id="advLangBadge" class="font-mono uppercase">TR</span>)</span>
               </div>
 
-              <!-- Summary Language Selector Pills -->
-              <div class="flex items-center justify-between gap-gutter-md flex-wrap">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Summary Language</span>
-                <div id="initLangPills" class="flex items-center gap-gutter-xs">
-                  <button onclick="pickLang('tr', this)" data-lang="tr" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 transition-colors duration-state-change">
-                    <span class="font-label text-label-md">TR</span>
-                  </button>
-                  <button onclick="pickLang('en', this)" data-lang="en" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
-                    <span class="font-label text-label-md">EN</span>
-                  </button>
-                  <button onclick="pickLang('de', this)" data-lang="de" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
-                    <span class="font-label text-label-md">DE</span>
-                  </button>
-                  <button onclick="pickLang('az', this)" data-lang="az" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
-                    <span class="font-label text-label-md">AZ</span>
-                  </button>
+              <div id="advanced-intake-panel" class="hidden flex-col gap-gutter-md pt-gutter-sm border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+                <!-- Summary Language Selector Pills -->
+                <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Summary language</span>
+                  <div id="initLangPills" class="flex items-center gap-gutter-xs">
+                    <button onclick="pickLang('tr', this)" data-lang="tr" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 transition-colors duration-state-change">
+                      <span class="font-label text-label-md">TR</span>
+                    </button>
+                    <button onclick="pickLang('en', this)" data-lang="en" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                      <span class="font-label text-label-md">EN</span>
+                    </button>
+                    <button onclick="pickLang('de', this)" data-lang="de" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                      <span class="font-label text-label-md">DE</span>
+                    </button>
+                    <button onclick="pickLang('az', this)" data-lang="az" type="button" class="ipill px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                      <span class="font-label text-label-md">AZ</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <!-- Letter Text Area -->
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="rawText" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Letter Text</label>
-                <textarea id="rawText" rows="6" placeholder="Upload a letter photo or PDF above, or paste raw correspondence text here..." class="w-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary resize-y"></textarea>
+                <!-- Sample Letter Pills (Admin testing only) -->
+                <div id="sample-letters-section" class="hidden flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Quick sample letters (Admin)</span>
+                  <div id="sample-pills" class="flex flex-wrap items-center gap-gutter-xs">
+                    <button onclick="fillSample('finanzamt', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Finanzamt Tax</button>
+                    <button onclick="fillSample('mahnung', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Final Mahnung</button>
+                    <button onclick="fillSample('customs', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Customs (TR)</button>
+                    <button onclick="fillSample('contract', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">SaaS Contract</button>
+                  </div>
+                </div>
+
+                <!-- Raw Letter Text Area -->
+                <div class="flex flex-col gap-gutter-xs">
+                  <label for="rawText" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Paste letter text</label>
+                  <textarea id="rawText" rows="5" placeholder="Paste German or English letter text here..." class="w-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary resize-y"></textarea>
+                </div>
               </div>
 
               <!-- Action Row -->
-              <div class="flex items-center justify-between gap-gutter-md">
-                <span id="statusMsg" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ready to analyze</span>
-                <button id="runBtn" onclick="processLetter()" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-50">
+              <div class="mt-auto flex items-center justify-between gap-gutter-md pt-gutter-xs">
+                <span id="statusMsg" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Ready</span>
+                <button id="runBtn" onclick="processLetter()" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary disabled:opacity-50">
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
-                  <span id="runBtnLabel" class="font-label text-label-lg">Analyze Letter</span>
+                  <span id="runBtnLabel" class="font-label text-label-lg">Analyze letter</span>
                 </button>
               </div>
 
@@ -588,42 +602,70 @@
                 </div>
               </div>
             </article>
-          </div>
 
-          <!-- RIGHT COLUMN: Extracted Intelligence Horizontal Carousel (7 cols) -->
-          <div class="lg:col-span-7 flex flex-col gap-gutter-md min-w-0">
-            <!-- Empty State before first scan -->
-            <article id="resultEmpty" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg py-16 text-center text-light-on-surface-variant dark:text-dark-on-surface-variant flex flex-col items-center gap-gutter-sm">
-              <div class="w-12 h-12 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-primary dark:text-dark-primary">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">document_scanner</span>
+            <!-- State B: Split Verification Original Scan + Batch Filmstrip (shown when letters are triaged) -->
+            <article id="scanSplitPreviewCard" class="hidden rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs min-w-0">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">photo_library</span>
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Original scan</span>
+                </div>
+
+                <!-- Compact 1 / N Batch Stepper + Add + Clear -->
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <button id="splitPrevBtn" type="button" onclick="stepCarousel(-1)" aria-label="Previous letter" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container disabled:opacity-40 transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <span id="splitCounter" class="font-mono text-mono-sm px-gutter-xs text-light-on-surface dark:text-dark-on-surface tabular-nums">1 / 1</span>
+                  <button id="splitNextBtn" type="button" onclick="stepCarousel(1)" aria-label="Next letter" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container disabled:opacity-40 transition-colors">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+                  </button>
+                  <button type="button" onclick="toggleSplitUploadMode(true)" class="ml-1 inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container transition-colors">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+                    <span>Add</span>
+                  </button>
+                  <button type="button" onclick="clearSessionResults()" title="Clear batch" aria-label="Clear batch" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error transition-colors">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              </header>
+
+              <!-- Active Original Scan / PDF / Raw Text Canvas -->
+              <div id="splitScanCanvas" class="rounded-DEFAULT overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container"></div>
+
+              <!-- Filename + Batch Filmstrip -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span id="splitFilename" class="font-mono text-mono-sm truncate">scan.png</span>
+                  <span id="splitBatchMeta" class="font-label text-label-sm shrink-0">Side-by-side verification</span>
+                </div>
+                <div id="splitFilmstrip" class="hidden grid grid-cols-5 gap-gutter-xs pt-1" role="tablist" aria-label="Uploaded scan thumbnails"></div>
               </div>
-              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Ready to Analyze Incoming Mail</h2>
-              <p class="font-body text-body-md max-w-md">Upload one or more letter photos/PDFs or paste letter text on the left and click <strong class="text-light-on-surface dark:text-dark-on-surface">Analyze Letter</strong> to extract deadlines, routing, translations, and calendar tasks.</p>
             </article>
 
-            <!-- Populated Horizontal Scrollable Results Area -->
-            <div id="resultBody" class="hidden flex-col gap-gutter-sm min-w-0">
-              <!-- Carousel Controls & Letter Pills -->
-              <div id="resultCarouselBar" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-                <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
-                  <span id="carouselCountBadge" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums shrink-0">1 / 1</span>
-                  <div id="carouselPills" class="flex items-center gap-gutter-xs overflow-x-auto"></div>
-                </div>
-                <div class="flex items-center gap-gutter-xs shrink-0">
-                  <button id="carouselPrevBtn" type="button" onclick="stepCarousel(-1)" aria-label="Previous letter" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high disabled:opacity-40 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
-                  </button>
-                  <button id="carouselNextBtn" type="button" onclick="stepCarousel(1)" aria-label="Next letter" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high disabled:opacity-40 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
-                  </button>
-                  <button type="button" onclick="clearSessionResults()" title="Clear recent results" class="inline-flex items-center gap-1 px-gutter-sm h-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors">
-                    <span>Clear</span>
-                  </button>
-                </div>
-              </div>
+          </div>
 
-              <!-- Horizontal Scrollable Cards Track -->
-              <div id="resultCarouselTrack" onscroll="onCarouselScroll()" class="flex overflow-x-auto snap-x snap-mandatory gap-gutter-md pb-2 scroll-smooth items-start"></div>
+          <!-- RIGHT COLUMN (7 cols): Empty Brief State OR Signature Document Brief -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md min-w-0">
+            <!-- Empty State before first scan (Stitch 6 Option 2 Minimal Empty Brief) -->
+            <article id="resultEmpty" class="flex-1 rounded-md bg-light-surface-container-low/60 dark:bg-dark-surface-container/40 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md min-h-[460px]">
+              <div class="w-12 h-12 rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant/70 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">article</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs max-w-md">
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Ready for your first letter</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Once uploaded, the original scan and its structured brief appear side by side.</p>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-gutter-xs pt-gutter-xs">
+                <span class="px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Deadlines</span>
+                <span class="px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Amounts &amp; IBAN</span>
+                <span class="px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Action items</span>
+              </div>
+            </article>
+
+            <!-- Active Signature Document Brief Container -->
+            <div id="resultBody" class="hidden flex-col gap-gutter-md min-w-0">
+              <div id="resultBriefHost" class="flex flex-col gap-gutter-md min-w-0"></div>
             </div>
           </div>
 
@@ -631,38 +673,38 @@
       </section>
 
       <!-- =====================================================================
-           TAB 2: DOCUMENT VAULT
+           TAB 2: DOCUMENT VAULT (Stitch 6 Unified Hairline Ledger + Segmented Pills)
            ===================================================================== -->
       <section id="panel-vault" class="tab-panel flex-col gap-gutter-lg">
-        <!-- Top Summary Metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Archived Letters</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+        <!-- Top Summary Ledger -->
+        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+          <article class="p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Archived letters</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="mDocs" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-success tabular-nums">100% encrypted</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Open Deadlines</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Open deadlines</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="mOpenTasks" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
               <span id="mNextDue" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">None</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Critical / High Priority</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Critical / high priority</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="mCritDocs" class="font-headline text-headline-lg text-light-error dark:text-dark-error tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-light-error dark:text-dark-error">Action required</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Processed This Month</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Processed this month</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="mMonthDocs" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-success">All synced</span>
             </div>
@@ -674,7 +716,7 @@
           <header class="flex flex-wrap items-center justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Encrypted Document Vault</h1>
-              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">All triaged correspondence stored locally with immutable timestamps, routing queues, and calendar deadlines.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">All triaged correspondence stored locally with AES-256-GCM encryption, immutable timestamps, and calendar deadlines.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -683,12 +725,12 @@
                 <input id="vault-search-input" oninput="renderVaultTable()" type="text" placeholder="Filter sender or reference..." class="pl-9 pr-gutter-md py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
               </div>
 
-              <div id="dept-filter-pills" class="flex flex-wrap items-center gap-gutter-xs">
-                <button data-dept="ALL" onclick="setVaultDept('ALL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30">All (0)</button>
-                <button data-dept="FINANCE" onclick="setVaultDept('FINANCE', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">FINANCE (0)</button>
-                <button data-dept="LEGAL" onclick="setVaultDept('LEGAL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">LEGAL (0)</button>
-                <button data-dept="HR" onclick="setVaultDept('HR', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">HR (0)</button>
-                <button data-dept="OPERATIONS" onclick="setVaultDept('OPERATIONS', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">OPERATIONS (0)</button>
+              <div id="dept-filter-pills" class="inline-flex flex-wrap items-center p-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <button data-dept="ALL" onclick="setVaultDept('ALL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm transition-colors">All (0)</button>
+                <button data-dept="FINANCE" onclick="setVaultDept('FINANCE', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Finance (0)</button>
+                <button data-dept="LEGAL" onclick="setVaultDept('LEGAL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Legal (0)</button>
+                <button data-dept="HR" onclick="setVaultDept('HR', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">HR (0)</button>
+                <button data-dept="OPERATIONS" onclick="setVaultDept('OPERATIONS', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Operations (0)</button>
               </div>
               <span id="vault-scope-badge" class="hidden px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
             </div>
@@ -698,14 +740,14 @@
             <table class="w-full text-left border-collapse">
               <thead class="bg-light-surface-container-low dark:bg-dark-surface-container border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
                 <tr>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Document &amp; Scan</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Reference</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Department</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Triaged</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Deadline</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Amount</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Urgency</th>
-                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase text-right">Action</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Document &amp; Scan</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reference</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Department</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Triaged</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Deadline</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Amount</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Urgency</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="vault-table-body" class="divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/40">
@@ -722,46 +764,46 @@
       </section>
 
       <!-- =====================================================================
-           TAB 3: TASKS WORKBENCH
+           TAB 3: TASKS WORKBENCH (Stitch 6 Unified Ledger + Rounded-Full Controls)
            ===================================================================== -->
       <section id="panel-tasks" class="tab-panel flex-col gap-gutter-lg">
-        <!-- Top Summary Metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Open Tasks</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+        <!-- Top Summary Ledger -->
+        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant/50 dark:divide-dark-outline-variant/50">
+          <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Open tasks</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="kpi-open-tasks" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Active queue</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Due ≤ 48 Hours</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Due ≤ 48 hours</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="kpi-urgent-tasks" class="font-headline text-headline-lg text-light-error dark:text-dark-error tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-light-error dark:text-dark-error">Urgent SLA</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Completed</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Completed</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span id="kpi-done-tasks" class="font-headline text-headline-lg text-success tabular-nums">0</span>
               <span class="font-mono text-mono-sm text-success">Verified</span>
             </div>
           </article>
 
-          <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Calendar Sync</span>
-            <div class="flex items-center justify-between gap-gutter-sm">
+          <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Calendar sync</span>
+            <div class="flex items-baseline justify-between gap-gutter-sm">
               <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">100%</span>
-              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">.ics Ready</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">.ics ready</span>
             </div>
           </article>
         </div>
 
         <!-- Main Tasks Workbench -->
-        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
           <header class="flex flex-wrap items-center justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs">
               <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Deadline Tasks &amp; SLA Queue</h1>
@@ -770,30 +812,30 @@
 
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span id="tasks-toast" role="status" class="hidden font-label text-label-sm text-success"></span>
-              <button onclick="document.getElementById('workbench-add-task-form').classList.toggle('hidden')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
+              <button onclick="document.getElementById('workbench-add-task-form').classList.toggle('hidden')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
                 <span>Add Task</span>
               </button>
-              <a href="/api/tasks-bundle.ics" onclick="showToast('tasks-toast', 'Exported open tasks (.ics bundle)')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change">
+              <a href="/api/tasks-bundle.ics" onclick="showToast('tasks-toast', 'Exported open tasks (.ics bundle)')" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_month</span>
-                <span>Export All Open .ics</span>
+                <span>Add all to calendar</span>
               </a>
             </div>
           </header>
 
           <!-- Filters Bar -->
           <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <div class="flex items-center gap-gutter-xs">
-              <button onclick="setTaskStatusFilter('ALL', this)" type="button" class="task-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30">All</button>
-              <button onclick="setTaskStatusFilter('OPEN', this)" type="button" class="task-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Open</button>
-              <button onclick="setTaskStatusFilter('DONE', this)" type="button" class="task-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Completed</button>
+            <div class="inline-flex items-center p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+              <button onclick="setTaskStatusFilter('ALL', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm">All</button>
+              <button onclick="setTaskStatusFilter('OPEN', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Open</button>
+              <button onclick="setTaskStatusFilter('DONE', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Completed</button>
             </div>
 
             <div id="task-dept-filter-pills" class="flex flex-wrap items-center gap-gutter-xs">
               <button onclick="setTaskDeptFilter('ALL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30">All Depts</button>
-              <button onclick="setTaskDeptFilter('LEGAL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">LEGAL</button>
-              <button onclick="setTaskDeptFilter('FINANCE', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">FINANCE</button>
-              <button onclick="setTaskDeptFilter('OPERATIONS', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">OPERATIONS</button>
+              <button onclick="setTaskDeptFilter('LEGAL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Legal</button>
+              <button onclick="setTaskDeptFilter('FINANCE', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Finance</button>
+              <button onclick="setTaskDeptFilter('OPERATIONS', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Operations</button>
               <button onclick="setTaskDeptFilter('HR', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">HR</button>
             </div>
             <span id="tasks-scope-badge" class="hidden px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
@@ -801,15 +843,15 @@
 
           <!-- Inline Quick-Add Task Row -->
           <div id="workbench-add-task-form" class="hidden rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-wrap items-center gap-gutter-sm">
-            <input id="wb-new-task-title" type="text" placeholder="New deadline task description..." onkeydown="if(event.key==='Enter')addWorkbenchTask()" class="flex-1 min-w-[220px] px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
-            <select id="wb-new-task-dept" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-              <option value="finance">FINANCE</option>
-              <option value="legal">LEGAL</option>
-              <option value="operations">OPERATIONS</option>
+            <input id="wb-new-task-title" type="text" placeholder="New deadline task description..." onkeydown="if(event.key==='Enter')addWorkbenchTask()" class="flex-1 min-w-[220px] px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
+            <select id="wb-new-task-dept" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option value="finance">Finance</option>
+              <option value="legal">Legal</option>
+              <option value="operations">Operations</option>
               <option value="hr">HR</option>
             </select>
-            <input id="wb-new-task-due" type="date" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
-            <button onclick="addWorkbenchTask()" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Task</button>
+            <input id="wb-new-task-due" type="date" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
+            <button onclick="addWorkbenchTask()" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Task</button>
           </div>
 
           <ul id="tasks-workbench-list" class="flex flex-col gap-gutter-sm">
@@ -819,86 +861,106 @@
       </section>
 
       <!-- =====================================================================
-           TAB 4: OFFLINE AI SEARCH (Stitch v5 Smart Mailroom Search)
+           TAB 4: AI SEARCH (Stitch 6 Option B: Executive Spotlight & Exposure)
            ===================================================================== -->
       <section id="panel-search" class="tab-panel flex-col gap-gutter-lg">
-        <!-- Search Bar Card -->
-        <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <header class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <div class="flex flex-col gap-gutter-xs">
-              <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Smart Mailroom Search</h1>
-              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ask questions about your letters, deadlines, and payment amounts in plain language.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-gutter-sm">
-              <div id="searchLangPills" class="flex items-center gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase mr-1">Answer Lang:</span>
-                <button onclick="setSearchLang('tr')" data-lang="tr" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 font-label text-label-sm">TR</button>
-                <button onclick="setSearchLang('en')" data-lang="en" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">EN</button>
-                <button onclick="setSearchLang('de')" data-lang="de" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">DE</button>
-                <button onclick="setSearchLang('az')" data-lang="az" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">AZ</button>
-              </div>
-              <span class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Private Search</span>
-            </div>
-          </header>
-
-          <div class="flex flex-col sm:flex-row gap-gutter-sm">
-            <div class="relative flex-1">
-              <span class="material-symbols-outlined text-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
-              <input id="searchInput" type="text" placeholder="e.g. steur id, Finanzamt, IBAN payment deadline, gümrük..." onkeydown="if(event.key==='Enter')runSearch()" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
-            </div>
-            <button id="searchRunBtn" onclick="runSearch()" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors duration-state-change disabled:opacity-50">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
-              <span class="font-label text-label-lg">Search</span>
-            </button>
+        <!-- Centered Spotlight Command Bar -->
+        <div class="max-w-3xl w-full mx-auto flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm p-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm focus-within:border-light-primary dark:focus-within:border-dark-primary">
+            <span class="material-symbols-outlined text-[20px] ml-3 text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">auto_awesome</span>
+            <input id="searchInput" type="text" placeholder="Ask about deadlines, Tax IDs, IBANs, Mahnung notices..." onkeydown="if(event.key==='Enter')runSearch()" class="flex-1 min-w-0 bg-transparent border-none focus:ring-0 focus:outline-none font-body text-body-md text-light-on-surface dark:text-dark-on-surface" />
+            <span class="hidden sm:inline-flex px-gutter-xs py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">⌘K</span>
+            <button id="searchRunBtn" onclick="runSearch()" type="button" class="shrink-0 px-gutter-lg py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors disabled:opacity-50">Search</button>
           </div>
-
-          <!-- Suggested Prompt Chips -->
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Suggested Queries:</span>
-            <button onclick="quickSearch('steur id', this)" type="button" class="rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">Steuer-ID / Vergi No</button>
-            <button onclick="quickSearch('vergi borcu ve son tarix', this)" type="button" class="rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">vergi borcu ve son tarix</button>
-            <button onclick="quickSearch('IBAN payment deadline', this)" type="button" class="rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">IBAN payment deadline</button>
-            <button onclick="quickSearch('Mahnung legal escalation', this)" type="button" class="rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">Mahnung legal notices</button>
-            <button onclick="quickSearch('gümrük belgeleri', this)" type="button" class="rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">gümrük belgeleri</button>
+          <div id="searchLangPills" class="flex flex-wrap items-center justify-center gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">Answer language:</span>
+            <button onclick="setSearchLang('tr')" data-lang="tr" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 font-label text-label-sm">TR</button>
+            <button onclick="setSearchLang('en')" data-lang="en" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">EN</button>
+            <button onclick="setSearchLang('de')" data-lang="de" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">DE</button>
+            <button onclick="setSearchLang('az')" data-lang="az" type="button" class="spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">AZ</button>
           </div>
         </div>
 
-        <!-- 2-Column Split: Matched Letters & Smart Answer -->
+        <!-- 3-Column Executive Matrix (3 + 5 + 4 = 12 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-          <!-- Left: Matched Letters (7 cols) -->
-          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-            <div class="flex items-center justify-between gap-gutter-md">
-              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Matched Documents</h2>
+
+          <!-- Left Sidebar: Department Scope & Saved Queries (3 cols) -->
+          <aside aria-label="Search filters and saved queries" class="lg:col-span-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div id="spot-dept-scope-box" class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Department Scope</h2>
+              <div id="spotDeptBtns" class="flex flex-wrap gap-gutter-xs">
+                <button data-spot-dept="ALL" onclick="setSpotDept('ALL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">All</button>
+                <button data-spot-dept="LEGAL" onclick="setSpotDept('LEGAL', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Legal</button>
+                <button data-spot-dept="FINANCE" onclick="setSpotDept('FINANCE', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Finance</button>
+                <button data-spot-dept="HR" onclick="setSpotDept('HR', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">HR</button>
+                <button data-spot-dept="OPERATIONS" onclick="setSpotDept('OPERATIONS', this)" type="button" class="spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70">Operations</button>
+              </div>
+              <span id="spot-scope-locked" class="hidden font-mono text-mono-sm text-info"></span>
+            </div>
+
+            <div class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Saved Queries</h2>
+              <button onclick="quickSearch('steur id', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Steuer-ID / Tax Number</button>
+              <button onclick="quickSearch('IBAN payment deadline', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">IBAN &amp; payment deadlines</button>
+              <button onclick="quickSearch('Mahnung legal escalation', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Legal Mahnung &amp; court notices</button>
+              <button onclick="quickSearch('vergi borcu ve son tarix', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Tax debt &amp; due dates (AZ)</button>
+              <button onclick="quickSearch('customs EORI Zollamt UPS', this)" type="button" class="rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors">Customs &amp; EORI clearances</button>
+            </div>
+          </aside>
+
+          <!-- Center: Live Risk KPIs + Executive Synthesis (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <!-- Exposure & Earliest Deadline KPI Strip -->
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Matched Exposure</span>
+                <span id="spot-kpi-exposure" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface font-mono tabular-nums mt-1 block">EUR 0.00</span>
+              </div>
+              <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block">Earliest Deadline</span>
+                <span id="spot-kpi-deadline" class="font-headline text-headline-md text-light-error dark:text-dark-error font-mono tabular-nums mt-1 block">—</span>
+              </div>
+            </div>
+
+            <!-- Executive Synthesis Card -->
+            <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">psychology</span>
+                  <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Executive Synthesis</h2>
+                </div>
+                <button id="spot-copy-btn" type="button" onclick="copySynthesisAnswer(this)" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                  <span id="spot-copy-lbl">Copy</span>
+                </button>
+              </header>
+
+              <div id="rag-answer-body" class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Run a query or select a saved search on the left to compute matched EUR exposure, earliest deadlines, and verified citations offline.
+                </p>
+              </div>
+
+              <footer class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-gutter-sm">
+                <span id="rag-source-count" class="font-label text-label-sm text-success">Private vault search ready</span>
+              </footer>
+            </div>
+          </div>
+
+          <!-- Right: Compact Matched Letters (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Matched Letters</h2>
               <span id="search-match-count" class="font-label text-label-sm text-success">Ready to search</span>
             </div>
 
-            <div id="searchResults" class="flex flex-col gap-gutter-md">
-              <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Ask a question or select a suggested query above to search your private vault across DE, EN, TR &amp; AZ.
+            <div id="searchResults" class="flex flex-col gap-gutter-sm">
+              <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Ask a question or click a saved query to search your encrypted vault across DE, EN, TR &amp; AZ.
               </article>
             </div>
           </div>
 
-          <!-- Right: Smart Answer (5 cols) -->
-          <div class="lg:col-span-5 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-            <header class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">psychology</span>
-                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Smart Answer</h2>
-              </div>
-              <span class="font-label text-label-sm text-success">Verified</span>
-            </header>
-
-            <div id="rag-answer-body" class="flex flex-col gap-gutter-md">
-              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-                Ask any question to summarize matching senders, references, payment obligations, and deadlines directly from your private vault.
-              </p>
-            </div>
-
-            <footer class="pt-gutter-sm border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-gutter-sm">
-              <span id="rag-source-count" class="font-label text-label-sm text-success">Private vault search ready</span>
-            </footer>
-          </div>
         </div>
       </section>
 
@@ -926,25 +988,25 @@
 
         <!-- Main Admin Telemetry Content -->
         <div id="admin-only-content" class="flex flex-col gap-gutter-lg">
-          <!-- Hardware & Runtime Strip -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
-            <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Inference Node</span>
+          <!-- Hardware & Runtime Hairline Ledger (Stitch 6) -->
+          <div class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-outline-variant/50 dark:divide-dark-outline-variant/50">
+            <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Inference node</span>
               <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Apple Silicon • Metal Local</span>
             </article>
 
-            <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Active Runtime</span>
-              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">llama.cpp :8080 (2.0 GB)</span>
+            <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Active runtime</span>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">llama.cpp :8080 (1.9 GB)</span>
             </article>
 
-            <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Avg. Triage Latency</span>
+            <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Avg. triage latency</span>
               <span id="admin-avg-latency" class="font-headline text-headline-md text-success tabular-nums">535 ms / doc</span>
             </article>
 
-            <article class="h-full rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Network Egress</span>
+            <article class="px-gutter-lg py-gutter-md flex flex-col justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Network egress</span>
               <span class="font-headline text-headline-md text-success tabular-nums">0 Bytes (Air-Gapped)</span>
             </article>
           </div>
@@ -1085,8 +1147,8 @@
                   <span class="text-success">BLOCKED (0 B egress)</span>
                 </li>
                 <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
-                  <span>Offline Engine &amp; Binding</span>
-                  <span class="text-success">NLLB-200 • 127.0.0.1:8080</span>
+                  <span>SHA-256 Weights &amp; Binding</span>
+                  <span class="text-success">PASSED • 127.0.0.1:8080</span>
                 </li>
                 <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
                   <span>ClickHouse OLAP Engine</span>
@@ -1347,6 +1409,9 @@
     let vaultDeptFilter = 'ALL';
     let taskStatusFilter = 'ALL';
     let taskDeptFilter = 'ALL';
+    let spotDeptFilter = 'ALL';
+    let splitForceUpload = false;
+    let lastSynthesisPlain = '';
     let queuedFiles = [];
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1359,8 +1424,10 @@
       const isDark = document.documentElement.classList.contains('dark');
       const iconName = isDark ? 'light_mode' : 'dark_mode';
       const icon = document.getElementById('theme-toggle-icon');
+      const lbl = document.getElementById('theme-toggle-label');
       const loginIcon = document.getElementById('login-theme-icon');
       if (icon) icon.textContent = iconName;
+      if (lbl) lbl.textContent = isDark ? 'Light' : 'Dark';
       if (loginIcon) loginIcon.textContent = iconName;
     }
     syncThemeIcon();
@@ -1403,6 +1470,8 @@
       lastResult = null;
       lastSearchItems = null;
       lastSearchQuery = '';
+      lastSynthesisPlain = '';
+      spotDeptFilter = 'ALL';
       vaultDeptFilter = 'ALL';
       taskStatusFilter = 'ALL';
       taskDeptFilter = 'ALL';
@@ -1420,6 +1489,10 @@
       if (sCnt) sCnt.textContent = 'Ready to search';
       const rCnt = document.getElementById('rag-source-count');
       if (rCnt) rCnt.textContent = 'Private vault search ready';
+      const expEl = document.getElementById('spot-kpi-exposure');
+      if (expEl) expEl.textContent = 'EUR 0.00';
+      const dueEl = document.getElementById('spot-kpi-deadline');
+      if (dueEl) dueEl.textContent = '—';
     }
 
     function showLoginScreen(errMsg = '') {
@@ -1486,7 +1559,17 @@
 
       if (avEl) avEl.textContent = initials || 'U';
       if (nameEl) nameEl.textContent = user.full_name || user.username;
-      if (roleEl) roleEl.textContent = `${user.role.toUpperCase()} • ${(user.department || 'all').toUpperCase()}`;
+      const roleMap = { admin: 'Admin', mailroom: 'Mailroom', user: (user.department || 'Staff').toUpperCase() };
+      if (roleEl) roleEl.textContent = roleMap[user.role] || user.role;
+
+      const spotBtnsEl = document.getElementById('spotDeptBtns');
+      const spotLockedEl = document.getElementById('spot-scope-locked');
+      spotDeptFilter = 'ALL';
+      if (spotBtnsEl) spotBtnsEl.classList.toggle('hidden', !allDepts);
+      if (spotLockedEl) {
+        spotLockedEl.textContent = `Scoped to ${(user.department || '').toUpperCase()} only`;
+        spotLockedEl.classList.toggle('hidden', allDepts);
+      }
 
       if (scopePill && scopeTxt) {
         if (allDepts) {
@@ -1756,6 +1839,40 @@
           ? 'spill px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 font-label text-label-sm transition-colors duration-state-change'
           : 'spill px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-sm transition-colors duration-state-change';
       });
+      const advBadge = document.getElementById('advLangBadge');
+      if (advBadge) advBadge.textContent = curLang.toUpperCase();
+    }
+
+    function toggleAdvancedIntake(forceOpen) {
+      const advPanel = document.getElementById('advanced-intake-panel');
+      const advChevron = document.getElementById('advanced-toggle-chevron');
+      if (!advPanel) return;
+      const shouldShow = typeof forceOpen === 'boolean' ? forceOpen : advPanel.classList.contains('hidden');
+      advPanel.classList.toggle('hidden', !shouldShow);
+      advPanel.classList.toggle('flex', shouldShow);
+      if (advChevron) advChevron.classList.toggle('rotate-180', shouldShow);
+    }
+
+    function toggleSplitUploadMode(showUpload) {
+      splitForceUpload = Boolean(showUpload);
+      syncSplitLeftColumn();
+    }
+
+    function syncSplitLeftColumn() {
+      const intakeCard = document.getElementById('scanIntakeCard');
+      const splitCard = document.getElementById('scanSplitPreviewCard');
+      const backBtn = document.getElementById('backToScanPreviewBtn');
+      const hasResults = sessionResults.length > 0;
+      const showSplit = hasResults && !splitForceUpload;
+      if (intakeCard) {
+        intakeCard.classList.toggle('hidden', showSplit);
+        intakeCard.classList.toggle('flex', !showSplit);
+      }
+      if (splitCard) {
+        splitCard.classList.toggle('hidden', !showSplit);
+        splitCard.classList.toggle('flex', showSplit);
+      }
+      if (backBtn) backBtn.classList.toggle('hidden', !hasResults);
     }
 
     async function setSearchLang(lang) {
@@ -1783,8 +1900,8 @@
       const titleEl = document.getElementById('dropTitle');
       const lbl = document.getElementById('fileLabel');
       if (!queuedFiles.length) {
-        titleEl.textContent = 'Drop photo or PDF scan here';
-        lbl.textContent = '1 or multiple files • PDF, PNG, JPG, HEIC • Stays on your device';
+        titleEl.textContent = 'Drop PDF or photo here';
+        lbl.textContent = '1 or multiple files · Up to 15 MB · Processed privately on your device';
         p.classList.add('hidden');
         return;
       }
@@ -1827,11 +1944,12 @@
     }
 
     function fillSample(k, btn) {
+      toggleAdvancedIntake(true);
       queuedFiles = [];
       document.getElementById('imgInput').value = '';
       document.getElementById('imgPreview').classList.add('hidden');
-      document.getElementById('dropTitle').textContent = 'Drop photo or PDF scan here';
-      document.getElementById('fileLabel').textContent = 'Sample letter loaded • Stays on your device';
+      document.getElementById('dropTitle').textContent = 'Drop PDF or photo here';
+      document.getElementById('fileLabel').textContent = 'Sample letter loaded · Stays on your device';
       document.getElementById('rawText').value = SAMPLES[k] || '';
       document.getElementById('statusMsg').textContent = 'Ready to analyze';
 
@@ -2032,67 +2150,113 @@
         activeResultIdx = targetIdx;
       }
       lastResult = sessionResults[activeResultIdx] || res;
+      splitForceUpload = false;
       renderResult();
-      if (autoScrollToNew && sessionResults.length > 1) {
-        requestAnimationFrame(() => scrollToResult(targetIdx));
-      }
     }
 
     function clearSessionResults() {
       sessionResults = [];
       activeResultIdx = 0;
       lastResult = null;
-      document.getElementById('resultBody').classList.add('hidden');
-      document.getElementById('resultBody').classList.remove('flex');
-      document.getElementById('resultEmpty').classList.remove('hidden');
+      splitForceUpload = false;
+      document.getElementById('resultBody')?.classList.add('hidden');
+      document.getElementById('resultBody')?.classList.remove('flex');
+      document.getElementById('resultEmpty')?.classList.remove('hidden');
+      syncSplitLeftColumn();
     }
 
     function scrollToResult(idx) {
-      const track = document.getElementById('resultCarouselTrack');
-      if (!track || idx < 0 || idx >= sessionResults.length) return;
+      if (idx < 0 || idx >= sessionResults.length) return;
       activeResultIdx = idx;
       lastResult = sessionResults[idx];
-      const card = track.children[idx];
-      if (card) {
-        track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: 'smooth' });
-      }
-      syncCarouselChrome();
+      renderResult();
     }
 
     function stepCarousel(delta) {
-      const next = Math.max(0, Math.min(sessionResults.length - 1, activeResultIdx + delta));
+      if (!sessionResults.length) return;
+      const next = (activeResultIdx + delta + sessionResults.length) % sessionResults.length;
       scrollToResult(next);
     }
 
-    function onCarouselScroll() {
-      const track = document.getElementById('resultCarouselTrack');
-      if (!track || !track.children.length) return;
-      const scrollLeft = track.scrollLeft;
-      let bestIdx = 0, bestDist = Infinity;
-      for (let i = 0; i < track.children.length; i++) {
-        const dist = Math.abs((track.children[i].offsetLeft - track.offsetLeft) - scrollLeft);
-        if (dist < bestDist) { bestDist = dist; bestIdx = i; }
-      }
-      if (bestIdx !== activeResultIdx) {
-        activeResultIdx = bestIdx;
-        lastResult = sessionResults[bestIdx];
-        syncCarouselChrome();
-      }
-    }
+    function renderSplitScanColumn(item) {
+      const canvas = document.getElementById('splitScanCanvas');
+      const fnEl = document.getElementById('splitFilename');
+      const metaEl = document.getElementById('splitBatchMeta');
+      const cntEl = document.getElementById('splitCounter');
+      const prevBtn = document.getElementById('splitPrevBtn');
+      const nextBtn = document.getElementById('splitNextBtn');
+      const stripEl = document.getElementById('splitFilmstrip');
 
-    function syncCarouselChrome() {
-      const badge = document.getElementById('carouselCountBadge');
-      const prevBtn = document.getElementById('carouselPrevBtn');
-      const nextBtn = document.getElementById('carouselNextBtn');
-      if (badge) badge.textContent = `${activeResultIdx + 1} / ${sessionResults.length}`;
-      if (prevBtn) prevBtn.disabled = activeResultIdx <= 0;
-      if (nextBtn) nextBtn.disabled = activeResultIdx >= sessionResults.length - 1;
-      document.querySelectorAll('.carousel-pill').forEach((p, idx) => {
-        const sel = idx === activeResultIdx;
-        p.className = sel
-          ? 'carousel-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm whitespace-nowrap bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors'
-          : 'carousel-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm whitespace-nowrap bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors';
-      });
+      const total = sessionResults.length;
+      if (cntEl) cntEl.textContent = `${activeResultIdx + 1} / ${total}`;
+      if (prevBtn) prevBtn.disabled = total <= 1;
+      if (nextBtn) nextBtn.disabled = total <= 1;
+
+      const fname = item.filename || '';
+      const isPdf = fname.toLowerCase().endsWith('.pdf');
+      const isImg = Boolean(fname) && !isPdf;
+      if (fnEl) fnEl.textContent = fname ? fname.replace(/^[a-f0-9]{8}_/, '') : 'pasted_letter.txt';
+      if (metaEl) metaEl.textContent = total > 1 ? `${total} letters in batch` : 'Side-by-side verification';
+
+      if (canvas) {
+        if (isImg) {
+          canvas.innerHTML = `
+            <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="group relative block w-full text-left bg-white dark:bg-dark-surface-container">
+              <img src="/api/uploads/${esc(encodeURIComponent(fname))}" alt="Scanned letter preview" class="w-full max-h-[500px] object-contain object-top bg-white" />
+              <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-label text-label-sm opacity-90 group-hover:opacity-100">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">zoom_in</span>
+                <span>Inspect</span>
+              </span>
+            </button>`;
+        } else {
+          canvas.innerHTML = `
+            <div class="p-gutter-md flex flex-col gap-gutter-sm min-h-[360px] max-h-[500px] bg-light-surface-container-lowest dark:bg-dark-surface-container">
+              <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">${isPdf ? 'picture_as_pdf' : 'description'}</span>
+                  <span>${isPdf ? 'DIN 5008 PDF Document' : 'Original Text'}</span>
+                </span>
+                <div class="flex items-center gap-gutter-xs">
+                  ${isPdf ? `<a href="/api/uploads/${esc(encodeURIComponent(fname))}" target="_blank" rel="noopener noreferrer" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">Open PDF</a>` : ''}
+                  <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Expand</button>
+                </div>
+              </div>
+              <pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap overflow-y-auto flex-1 leading-relaxed">${esc(item.ocr_text || '')}</pre>
+            </div>`;
+        }
+      }
+
+      if (stripEl) {
+        if (total <= 1) {
+          stripEl.classList.add('hidden');
+          stripEl.innerHTML = '';
+        } else {
+          stripEl.classList.remove('hidden');
+          stripEl.innerHTML = sessionResults.map((it, idx) => {
+            const active = idx === activeResultIdx;
+            const urg = (it.extracted?.urgency || 'normal').toLowerCase();
+            const dotCls = urg === 'critical' ? 'bg-light-error' : (urg === 'high' ? 'bg-warning' : 'bg-success');
+            const fn = it.filename || '';
+            const hasImg = Boolean(fn) && !fn.toLowerCase().endsWith('.pdf');
+            const snd = (it.extracted?.sender || `Doc ${idx + 1}`).slice(0, 12);
+            const borderCls = active
+              ? 'border-2 border-light-primary dark:border-dark-primary'
+              : 'border border-light-outline-variant dark:border-dark-outline-variant opacity-75 hover:opacity-100';
+            const inner = hasImg
+              ? `<img src="/api/uploads/${esc(encodeURIComponent(fn))}" alt="${esc(snd)}" class="w-full h-full object-cover object-top bg-white" />`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-1 text-center gap-0.5 bg-light-surface-container-lowest dark:bg-dark-surface-container-high">
+                   <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">${fn ? 'picture_as_pdf' : 'description'}</span>
+                   <span class="font-mono text-[9px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate w-full">${esc(snd)}</span>
+                 </div>`;
+            return `
+              <button type="button" data-action="scroll-result" data-idx="${idx}" role="tab" aria-selected="${active ? 'true' : 'false'}" title="${idx + 1}. ${esc(it.extracted?.sender || 'Letter')}" class="relative rounded-sm overflow-hidden aspect-[3/4] bg-light-surface-container transition-all ${borderCls}">
+                ${inner}
+                <span class="absolute top-1 right-1 w-2 h-2 rounded-full ${dotCls}" aria-hidden="true"></span>
+                <span class="absolute bottom-0.5 left-0.5 px-1 rounded-sm bg-dark-surface/75 text-white font-mono text-[9px] tabular-nums">${idx + 1}</span>
+              </button>`;
+          }).join('');
+        }
+      }
     }
 
     async function processLetter() {
@@ -2326,10 +2490,12 @@
     function renderSingleResultCard(item, idx, total) {
       const d = item.extracted || {};
       const dept = (d.route_to_department || 'operations').toUpperCase();
-      const deptIcon = DEPT_ICONS[dept] || 'folder_managed';
+      const deptPretty = { FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[dept] || dept;
       const urg = (d.urgency || 'normal').toUpperCase();
-      const firstDue = (item.tasks && item.tasks[0] && item.tasks[0].due_date) || '';
-      const urgLabel = firstDue ? `${urg} • DUE ${firstDue}` : urg;
+      const tasks = item.tasks || [];
+      const firstDue = (tasks[0] && tasks[0].due_date) || '';
+      const firstSla = firstDue ? computeSlaInfo(firstDue, tasks[0].status === 'done') : null;
+      const urgLabel = firstDue ? `${urg} • ${firstSla ? firstSla.label : 'Due ' + firstDue}` : (urg === 'NORMAL' ? 'Notice only' : urg);
       const urgCls = urg === 'CRITICAL'
         ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
         : (urg === 'HIGH' ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container');
@@ -2338,37 +2504,18 @@
       const origLang = detectOrigLangCode(item.translations, item.ocr_text);
       const sumText = (item.summary_translations && item.summary_translations[curLang]) || d.summary_en || 'No summary available.';
       const transLetter = (item.translations && item.translations[curLang]) || item.ocr_text || '';
-      const tasks = item.tasks || [];
       const openCount = tasks.filter(t => t.status !== 'done').length;
       const cardView = item._viewMode || 'summary';
-      const widthCls = total > 1 ? 'w-[94%] sm:w-[96%]' : 'w-full';
 
       const adminMeta = curRole === 'admin'
-        ? `<span>•</span><span class="font-mono text-mono-sm tabular-nums">${esc(item.model_source || 'Local SLM')} (${Number(item.latency_ms) || 0} ms)</span>`
+        ? `<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">· ${esc(item.model_source || 'Local SLM')} (${Number(item.latency_ms) || 0} ms)</span>`
         : '';
 
-      const scanBanner = item.filename && !item.filename.toLowerCase().endsWith('.pdf')
-        ? `<div class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-             <div class="flex items-center gap-gutter-sm min-w-0">
-               <img src="/api/uploads/${esc(encodeURIComponent(item.filename))}" alt="Uploaded scan" class="w-12 h-14 object-cover rounded-sm border border-light-outline-variant dark:border-dark-outline-variant shrink-0" />
-               <div class="flex flex-col min-w-0">
-                 <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Attached Scan</span>
-                 <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(item.filename)}</span>
-               </div>
-             </div>
-             <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
-               <span class="material-symbols-outlined text-[15px]">visibility</span><span>Inspect Scan</span>
-             </button>
-           </div>`
-        : '';
-
-      const queueTagsHtml = ['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(tag => {
-        const isMatch = tag === dept;
-        const cls = isMatch
-          ? 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/30'
-          : 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/60 dark:border-dark-outline-variant/60';
-        return `<span class="${cls}">${tag}</span>`;
-      }).join('');
+      const deptBadgeOrSelect = hasAllDeptAccess()
+        ? `<select aria-label="Document department" data-change-action="reassign-doc-dept" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container border border-info/25 font-label text-label-sm cursor-pointer">
+             ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${{ FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[opt]}</option>`).join('')}
+           </select>`
+        : `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">${esc(deptPretty)}</span>`;
 
       const toastId = `scan-ics-toast-${item.id}`;
       const tasksHtml = tasks.length === 0
@@ -2378,32 +2525,36 @@
             const sla = computeSlaInfo(t.due_date, isDone);
             const tOwner = (t.owner || dept).toUpperCase();
             const tTitle = (t.translations && t.translations[curLang]) || t.task;
+            const dotCls = isDone ? 'bg-success' : (sla.urgent ? 'bg-light-error dark:bg-dark-error' : 'bg-warning');
             return `
               <li class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div class="flex items-center gap-gutter-sm min-w-0 flex-1">
+                  <span class="w-2 h-2 rounded-full ${dotCls} shrink-0" aria-hidden="true"></span>
                   <input type="checkbox" ${isDone ? 'checked' : ''} data-change-action="toggle-scan-task" data-task-id="${esc(t.id)}" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary shrink-0 cursor-pointer" />
                   <div class="flex flex-col min-w-0">
                     <div class="flex flex-wrap items-center gap-gutter-xs">
                       <span class="font-label text-label-lg ${isDone ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface'}">${esc(tTitle)}</span>
                       <span class="px-gutter-xs py-0.5 rounded-full font-mono text-mono-sm ${sla.cls} tabular-nums">${esc(sla.label)}</span>
                     </div>
-                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Due ${esc(t.due_date || 'TBD')} • Dept: ${esc(tOwner)}</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Due ${esc(t.due_date || 'TBD')} • Assignee: ${esc(tOwner)}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-gutter-xs shrink-0">
-                  <select aria-label="Task department" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-                    ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${tOwner === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-                  </select>
-                  <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="${esc(toastId)}" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                  ${hasAllDeptAccess()
+                    ? `<select aria-label="Task department" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                         ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${tOwner === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                       </select>`
+                    : ''}
+                  <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="${esc(toastId)}" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_add_on</span>
-                    <span class="font-label text-label-md">.ics Calendar</span>
+                    <span class="font-label text-label-sm">Add to calendar</span>
                   </a>
                 </div>
               </li>`;
           }).join('');
 
-      const activeTabCls = 'px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/50 dark:border-dark-outline-variant/50 transition-colors duration-state-change font-label text-label-md';
-      const idleTabCls = 'px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-md';
+      const activeTabCls = 'px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm transition-colors duration-state-change font-label text-label-sm';
+      const idleTabCls = 'px-gutter-sm py-1 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change font-label text-label-sm';
 
       const bodyPanelHtml = item._translating
         ? `<div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-primary/30 dark:border-dark-primary/30 p-gutter-md flex items-center gap-gutter-sm text-light-primary dark:text-dark-primary">
@@ -2411,86 +2562,68 @@
              <span class="font-label text-label-md">Translating to ${esc(curLang.toUpperCase())} locally (on-demand)...</span>
            </div>`
         : (cardView === 'summary'
-          ? `<div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
-               <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">${esc(sumText)}</p>
+          ? `<div class="rounded-DEFAULT bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 p-gutter-md">
+               <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface max-w-prose text-pretty">${esc(sumText)}</p>
              </div>`
-          : `<div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md max-h-64 overflow-y-auto">
+          : `<div class="rounded-DEFAULT bg-light-surface-container-low/60 dark:bg-dark-surface-container/60 p-gutter-md max-h-64 overflow-y-auto">
                <pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap">${esc(cardView === 'translated' ? transLetter : item.ocr_text)}</pre>
              </div>`);
 
       return `
-        <article class="${widthCls} shrink-0 snap-start rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
-          <!-- Card Header -->
-          <header class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Extracted Intelligence • #${idx + 1} of ${total}</span>
-              <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">${esc(docTitle)}</h2>
-              <div class="flex flex-wrap items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mail</span>
-                <span class="font-label text-label-md">Triaged:</span>
-                <span class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${esc(item.created_at || '')}</span>
+        <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant border-l-4 border-l-light-primary dark:border-l-dark-primary p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Signature Document Brief Header (Stitch 6 Option 2) -->
+          <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs max-w-md">
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">${esc(docTitle)}</h1>
+              <div class="flex flex-wrap items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mail</span>
+                  <span class="font-body text-body-sm">Triaged <span class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${esc(item.created_at || '')}</span></span>
+                </span>
+                ${deptBadgeOrSelect}
                 ${adminMeta}
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-gutter-sm">
-              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-info-container text-on-info-container border border-info/20">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${esc(deptIcon)}</span>
-                <span class="font-label text-label-sm uppercase">${esc(dept)}</span>
-              </span>
-
-              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full ${urgCls}">
+            <div class="flex flex-col items-end gap-gutter-xs">
+              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.amount_due || 'No payment')}</p>
+              <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full ${urgCls} font-label text-label-sm tabular-nums">
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
-                <span class="font-label text-label-sm uppercase tabular-nums">${esc(urgLabel)}</span>
+                <span>${esc(urgLabel)}</span>
               </span>
             </div>
           </header>
 
-          <!-- Department Routing Matrix Strip -->
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Auto-Routed Queue:</span>
-            <div class="flex flex-wrap items-center gap-gutter-xs">${queueTagsHtml}</div>
-          </div>
-
-          ${scanBanner}
-
-          <!-- 2x2 KPI Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
-            <article class="h-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Sender</span>
+          <!-- 3-Column Hairline Ledger Row (Sender | Reference | IBAN) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md py-gutter-md border-y border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sender</span>
               <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(d.sender || '-')}</p>
-            </article>
-
-            <article class="h-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Reference ID</span>
-              <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.reference_id || '-')}</p>
-            </article>
-
-            <article class="h-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Amount Due</span>
-              <p class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.amount_due || '-')}</p>
-            </article>
-
-            <article class="h-full rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col justify-between gap-gutter-xs">
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reference</span>
+              <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.reference_id || '-')}</p>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
               <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">IBAN</span>
-                ${d.iban ? `<button data-action="copy-text" data-copy-val="${esc(d.iban)}" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]">content_copy</span><span class="font-label text-label-sm">Copy</span></button>` : ''}
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">IBAN</span>
+                ${d.iban ? `<button data-action="copy-text" data-copy-val="${esc(d.iban)}" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-surface-container"><span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copy</span></button>` : ''}
               </div>
-              <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(d.iban || '-')}</p>
-            </article>
+              <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(d.iban || 'Not required')}</p>
+            </div>
           </div>
 
-          <!-- Segmented View Tabs + On-Demand Language Switcher -->
-          <div class="flex flex-col gap-gutter-md">
+          <!-- Summary / Translated Letter / Original + On-Demand Language Pills -->
+          <div class="flex flex-col gap-gutter-sm">
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div role="tablist" aria-label="Document view mode" class="inline-flex flex-wrap items-center p-gutter-xs rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 gap-gutter-xs">
-                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="summary" class="${cardView === 'summary' ? activeTabCls : idleTabCls}">Translated Summary (${esc(curLang.toUpperCase())})</button>
-                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="translated" class="${cardView === 'translated' ? activeTabCls : idleTabCls}">Translated Letter (${esc(curLang.toUpperCase())})</button>
-                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="ocr" class="${cardView === 'ocr' ? activeTabCls : idleTabCls}">Full Original Letter</button>
+              <div role="tablist" aria-label="Document view mode" class="inline-flex flex-wrap items-center p-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 gap-0.5">
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="summary" class="${cardView === 'summary' ? activeTabCls : idleTabCls}">Summary (${esc(curLang.toUpperCase())})</button>
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="translated" class="${cardView === 'translated' ? activeTabCls : idleTabCls}">Letter (${esc(curLang.toUpperCase())})</button>
+                <button type="button" data-action="card-view-mode" data-doc-id="${esc(item.id)}" data-mode="ocr" class="${cardView === 'ocr' ? activeTabCls : idleTabCls}">Original (${esc(origLang)})</button>
               </div>
 
               <div class="flex items-center gap-gutter-xs">
-                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">${esc(origLang)} → ${esc(curLang.toUpperCase())}</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">${esc(origLang)} to ${esc(curLang.toUpperCase())}</span>
                 ${['tr', 'en', 'de', 'az'].map(l => `<button type="button" data-action="set-result-lang" data-lang="${l}" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${curLang === l ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30' : 'bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant'}">${l.toUpperCase()}</button>`).join('')}
               </div>
             </div>
@@ -2498,16 +2631,16 @@
             ${bodyPanelHtml}
           </div>
 
-          <!-- Auto-Generated Deadline Tasks -->
+          <!-- Action Items -->
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex flex-wrap items-center justify-between gap-gutter-md">
               <div class="flex items-center gap-gutter-sm">
-                <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Auto-Generated Deadline Tasks</h3>
-                <span class="px-gutter-xs py-0.5 rounded-full font-mono text-mono-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${openCount} open</span>
+                <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Action items</h2>
+                <span class="px-gutter-xs py-0.5 rounded-full font-label text-label-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${openCount} open</span>
               </div>
               <div class="flex items-center gap-gutter-sm">
                 <span id="${esc(toastId)}" role="status" class="hidden font-label text-label-sm text-success"></span>
-                <button type="button" data-action="toggle-el" data-target-id="scan-add-task-form-${esc(item.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
+                <button type="button" data-action="toggle-el" data-target-id="scan-add-task-form-${esc(item.id)}" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
                   <span>Add Task</span>
                 </button>
@@ -2516,9 +2649,9 @@
 
             <!-- Inline Quick-Add Task Row -->
             <div id="scan-add-task-form-${esc(item.id)}" class="hidden rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-wrap items-center gap-gutter-sm">
-              <input id="scan-new-task-title-${esc(item.id)}" type="text" placeholder="Task description..." data-enter-action="add-scan-task" data-doc-id="${esc(item.id)}" class="flex-1 min-w-[180px] px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
-              <input id="scan-new-task-due-${esc(item.id)}" type="date" value="${esc(firstDue)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
-              <button type="button" data-action="add-scan-task" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save Task</button>
+              <input id="scan-new-task-title-${esc(item.id)}" type="text" placeholder="Task description..." data-enter-action="add-scan-task" data-doc-id="${esc(item.id)}" class="flex-1 min-w-[180px] px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" />
+              <input id="scan-new-task-due-${esc(item.id)}" type="date" value="${esc(firstDue)}" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
+              <button type="button" data-action="add-scan-task" data-doc-id="${esc(item.id)}" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save</button>
             </div>
 
             <ul class="flex flex-col gap-gutter-sm">${tasksHtml}</ul>
@@ -2528,36 +2661,29 @@
     }
 
     function renderResult() {
+      syncSplitLeftColumn();
       if (!sessionResults.length) {
-        document.getElementById('resultEmpty').classList.remove('hidden');
+        document.getElementById('resultEmpty')?.classList.remove('hidden');
         const rb = document.getElementById('resultBody');
-        rb.classList.add('hidden');
-        rb.classList.remove('flex');
+        rb?.classList.add('hidden');
+        rb?.classList.remove('flex');
         return;
       }
 
-      document.getElementById('resultEmpty').classList.add('hidden');
+      if (activeResultIdx < 0 || activeResultIdx >= sessionResults.length) activeResultIdx = 0;
+      const activeItem = sessionResults[activeResultIdx];
+      lastResult = activeItem;
+
+      document.getElementById('resultEmpty')?.classList.add('hidden');
       const rb = document.getElementById('resultBody');
-      rb.classList.remove('hidden');
-      rb.classList.add('flex');
+      rb?.classList.remove('hidden');
+      rb?.classList.add('flex');
 
-      const track = document.getElementById('resultCarouselTrack');
-      const pillsEl = document.getElementById('carouselPills');
-      const prevScrollLeft = track ? track.scrollLeft : 0;
-
-      if (pillsEl) {
-        pillsEl.innerHTML = sessionResults.map((item, idx) => {
-          const senderShort = (item.extracted?.sender || 'Letter').slice(0, 22);
-          return `<button type="button" data-action="scroll-result" data-idx="${idx}" class="carousel-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm whitespace-nowrap">${idx + 1}. ${esc(senderShort)}</button>`;
-        }).join('');
+      renderSplitScanColumn(activeItem);
+      const host = document.getElementById('resultBriefHost');
+      if (host) {
+        host.innerHTML = renderSingleResultCard(activeItem, activeResultIdx, sessionResults.length);
       }
-
-      if (track) {
-        track.innerHTML = sessionResults.map((item, idx) => renderSingleResultCard(item, idx, sessionResults.length)).join('');
-        track.scrollLeft = prevScrollLeft;
-      }
-
-      syncCarouselChrome();
     }
 
     /* =========================================================================
@@ -2606,14 +2732,15 @@
       document.querySelectorAll('.vault-filter-pill').forEach(b => {
         const sel = b === btn;
         b.className = sel
-          ? 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30'
-          : 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant';
+          ? 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm transition-colors'
+          : 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors';
       });
       renderVaultTable();
     }
 
     function updateVaultDeptCounts() {
       const counts = { ALL: allDocs.length, FINANCE: 0, LEGAL: 0, HR: 0, OPERATIONS: 0 };
+      const pretty = { ALL: 'All', FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' };
       for (const d of allDocs) {
         const k = (d.department || 'operations').toUpperCase();
         if (k in counts) counts[k]++;
@@ -2621,8 +2748,7 @@
       document.querySelectorAll('.vault-filter-pill').forEach(btn => {
         const dept = btn.getAttribute('data-dept');
         if (!dept) return;
-        const label = dept === 'ALL' ? 'All' : dept;
-        btn.textContent = `${label} (${counts[dept] ?? 0})`;
+        btn.textContent = `${pretty[dept] || dept} (${counts[dept] ?? 0})`;
       });
     }
 
@@ -2636,6 +2762,13 @@
         await loadVaultData();
         return;
       }
+      for (const item of sessionResults) {
+        if (item.id === docId && item.extracted) {
+          item.extracted.route_to_department = newDept.toLowerCase();
+          if (item.tasks) item.tasks.forEach(t => { t.owner = newDept.toLowerCase(); });
+        }
+      }
+      if (sessionResults.length) renderResult();
       showToast('vault-ics-toast', `Re-routed to ${newDept.toUpperCase()}${data.updated_tasks ? ` (+${data.updated_tasks} task${data.updated_tasks > 1 ? 's' : ''})` : ''}`);
       await loadVaultData();
     }
@@ -2808,7 +2941,7 @@
             <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Vault Verification</span>
             <div class="flex items-center gap-gutter-xs text-success">
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified_user</span>
-              <span class="font-label text-label-sm">Private Local Vault Record</span>
+              <span class="font-label text-label-sm">AES-256-GCM Local Scan</span>
             </div>
             <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(d.sender || '-')}</p>
             <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Triaged: ${esc(d.created_at || '-')} • Due: ${esc(d.due_date || 'None')}${d.created_by ? ` • By @${esc(d.created_by)}` : ''}</p>
@@ -2838,8 +2971,8 @@
       document.querySelectorAll('.task-filter-pill').forEach(b => {
         const sel = b === btn;
         b.className = sel
-          ? 'task-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30'
-          : 'task-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant';
+          ? 'task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm'
+          : 'task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
       });
       renderTasksWorkbench();
     }
@@ -2939,13 +3072,13 @@
             <div class="flex items-center gap-gutter-xs shrink-0">
               ${letterActionBtn}
               ${hasAllDeptAccess()
-                ? `<select aria-label="Department assignee" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                ? `<select aria-label="Department assignee" data-change-action="update-task-owner" data-task-id="${esc(t.id)}" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
                      ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${opt}</option>`).join('')}
                    </select>`
                 : ''}
-              <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="tasks-toast" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+              <a href="/api/tasks/${esc(encodeURIComponent(t.id))}/ics" data-action="toast" data-toast-id="tasks-toast" data-toast-msg="Prepared task_${esc(t.id)}.ics" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span>
-                <span>.ics Calendar</span>
+                <span>Add to calendar</span>
               </a>
             </div>
           </li>`;
@@ -2953,19 +3086,90 @@
     }
 
     /* =========================================================================
-       SMART MAILROOM SEARCH (Stitch v5 Plain-Language Matches + Smart Answer)
+       EXECUTIVE SPOTLIGHT AI SEARCH (Stitch 6 Option B: Spotlight + Exposure)
        ========================================================================= */
+    function setSpotDept(dept, btn) {
+      spotDeptFilter = dept;
+      document.querySelectorAll('.spot-dept-btn').forEach(b => {
+        const sel = b === btn;
+        b.className = sel
+          ? 'spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+          : 'spot-dept-btn px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70';
+      });
+      if (lastSearchItems) {
+        renderSearchResults(lastSearchItems, lastSearchQuery);
+      }
+    }
+
     function quickSearch(q, btn) {
       document.getElementById('searchInput').value = q;
       if (btn) {
         document.querySelectorAll('.rag-chip').forEach(b => {
           const sel = b === btn;
           b.className = sel
-            ? 'rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30'
-            : 'rag-chip px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high';
+            ? 'rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm transition-colors'
+            : 'rag-chip text-left px-gutter-sm py-gutter-xs rounded-DEFAULT hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm transition-colors';
         });
       }
       runSearch();
+    }
+
+    function copySynthesisAnswer(btn) {
+      const txt = lastSynthesisPlain || (document.getElementById('rag-answer-body')?.innerText || '').trim();
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const lbl = document.getElementById('spot-copy-lbl');
+      if (lbl) {
+        lbl.textContent = 'Copied';
+        setTimeout(() => { lbl.textContent = 'Copy'; }, 1400);
+      }
+    }
+
+    async function quickTaskFromSearch(docId, btn) {
+      const items = Array.isArray(lastSearchItems) ? lastSearchItems : (lastSearchItems?.results || []);
+      const doc = items.find(x => x.id === docId) || allDocs.find(x => x.id === docId);
+      if (!doc) return;
+      if (btn) btn.disabled = true;
+      const fd = new FormData();
+      fd.append('task_text', `Follow up: ${doc.sender || 'Letter'} (${doc.reference_id || doc.doc_type || 'Review'})`);
+      fd.append('due_date', doc.due_date || '');
+      fd.append('owner', (doc.department || 'operations').toLowerCase());
+      fd.append('doc_id', doc.id || '');
+      fd.append('sender', doc.sender || 'Vault Letter');
+      fd.append('reference_id', doc.reference_id || '');
+      fd.append('amount_due', doc.amount_due || '');
+      fd.append('iban', doc.iban || '');
+      try {
+        const r = await apiFetch('/api/tasks', { method: 'POST', body: fd });
+        if (!r.ok) throw new Error('Failed');
+        if (btn) btn.textContent = 'Added ✓';
+        await loadVaultData();
+      } catch (e) {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function _parseEurAmount(amtStr) {
+      if (!amtStr) return 0;
+      const m = String(amtStr).match(/([0-9][0-9.,\s]*)/);
+      if (!m) return 0;
+      let s = m[1].replace(/\s+/g, '').replace(/[.,]+$/, '');
+      const hasDot = s.includes('.');
+      const hasComma = s.includes(',');
+      if (hasDot && hasComma) {
+        s = s.lastIndexOf(',') > s.lastIndexOf('.')
+          ? s.replace(/\./g, '').replace(',', '.')
+          : s.replace(/,/g, '');
+      } else if (hasComma) {
+        const parts = s.split(',');
+        s = (parts.length === 2 && parts[1].length <= 2) ? s.replace(',', '.') : s.replace(/,/g, '');
+      } else if (hasDot) {
+        const parts = s.split('.');
+        if (parts.length > 2) s = s.replace(/\./g, '');
+      }
+      return parseFloat(s) || 0;
     }
 
     async function runSearch() {
@@ -3003,49 +3207,66 @@
     }
 
     function renderSearchResults(payload, q) {
-      const items = Array.isArray(payload) ? payload : (payload?.results || []);
+      const rawItems = Array.isArray(payload) ? payload : (payload?.results || []);
+      const items = spotDeptFilter === 'ALL'
+        ? rawItems
+        : rawItems.filter(x => (x.department || 'operations').toUpperCase() === spotDeptFilter);
       const ragAnswer = Array.isArray(payload) ? '' : (payload?.answer || '');
       const answerSource = Array.isArray(payload) ? '' : (payload?.answer_source || '');
-      const facts = Array.isArray(payload) ? [] : (payload?.extracted_facts || []);
+      const facts = (Array.isArray(payload) ? [] : (payload?.extracted_facts || []))
+        .filter(f => spotDeptFilter === 'ALL' || items.some(it => it.id === f.doc_id));
 
       const countEl = document.getElementById('search-match-count');
       const listEl = document.getElementById('searchResults');
       const synthEl = document.getElementById('rag-answer-body');
       const srcCountEl = document.getElementById('rag-source-count');
+      const expEl = document.getElementById('spot-kpi-exposure');
+      const dueEl = document.getElementById('spot-kpi-deadline');
 
-      countEl.textContent = `${items.length} ${items.length === 1 ? 'match' : 'matches'} found`;
+      // Compute live Matched Exposure (EUR) & Earliest Deadline across matched letters
+      const totalEur = items.reduce((acc, it) => acc + _parseEurAmount(it.amount_due), 0);
+      const dated = items.map(it => it.due_date).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+      if (expEl) expEl.textContent = `EUR ${totalEur.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      if (dueEl) dueEl.textContent = dated.length ? dated[0] : '—';
+
+      countEl.textContent = `${items.length} ${items.length === 1 ? 'match' : 'matches'}`;
+      lastSynthesisPlain = ragAnswer || '';
 
       if (!items.length) {
-        listEl.innerHTML = `<article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching archived letters found for "${esc(q)}".</article>`;
-        synthEl.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No letters in your vault matched "${esc(q)}". Try analyzing letters in <strong>Scan &amp; Triage</strong> first or using broader search words.</p>`;
+        listEl.innerHTML = `<article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No matching archived letters found for "${esc(q)}"${spotDeptFilter !== 'ALL' ? ` in ${esc(spotDeptFilter)}` : ''}.</article>`;
+        synthEl.innerHTML = `<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No letters matched "${esc(q)}". Try switching Department Scope to <strong>All</strong> or using broader keywords.</p>`;
         srcCountEl.textContent = 'Based on 0 letters in your vault';
         return;
       }
 
       listEl.innerHTML = items.map((x, idx) => {
         const dept = (x.department || 'operations').toUpperCase();
+        const deptPretty = { FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[dept] || dept;
         const deptCls = dept === 'LEGAL'
           ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
           : (dept === 'FINANCE' ? 'bg-info-container text-on-info-container' : (dept === 'HR' ? 'bg-warning-container text-on-warning-container' : 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'));
-        const snippet = (x.ocr_text || '').replace(/\s+/g, ' ').slice(0, 200);
-        const matchLabel = idx === 0 ? 'Best Match' : (x.score >= 0.75 ? 'High Match' : 'Related Match');
-        const badgeText = curRole === 'admin' ? `${matchLabel} (${x.score})` : matchLabel;
+        const pctScore = Math.min(99, Math.max(60, Math.round((Number(x.score) || 0.5) * 60 + 35)));
+        const badgeText = curRole === 'admin' ? `${pctScore}%` : (idx === 0 ? 'Best Match' : 'Match');
+        const title = DOC_TYPE_LABELS[x.doc_type] || x.sender || 'Archived Letter';
+        const metaParts = [];
+        if (x.amount_due) metaParts.push(x.amount_due);
+        if (x.due_date) metaParts.push(`Due ${x.due_date}`);
+        if (x.tax_id) metaParts.push(`Tax ${x.tax_id}`);
+        if (!metaParts.length && x.reference_id) metaParts.push(`Ref ${x.reference_id}`);
         return `
-          <article data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary p-gutter-md flex flex-col gap-gutter-sm transition-colors duration-state-change">
-            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div class="flex items-center gap-gutter-sm">
-                <span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${deptCls}">${esc(dept)}</span>
-                <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(x.sender)}</h3>
-              </div>
-              <span class="font-label text-label-sm text-success tabular-nums">${esc(badgeText)}</span>
-            </header>
-            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">"${esc(snippet)}${(x.ocr_text || '').length > 200 ? '...' : ''}"</p>
-            <footer class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              ${x.tax_id ? `<span class="text-light-primary dark:text-dark-primary font-semibold">Tax ID: ${esc(x.tax_id)}</span>` : ''}
-              <span>Ref: ${esc(x.reference_id || '-')}</span>
-              <span>Amount: ${esc(x.amount_due || '-')}</span>
-              <span>Due: ${esc(x.due_date || '-')}</span>
-            </footer>
+          <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:border-light-primary dark:hover:border-dark-primary p-gutter-md flex flex-col gap-gutter-xs transition-colors duration-state-change">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${deptCls}">[${idx + 1}] ${esc(deptPretty)}</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">${esc(badgeText)}</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(title)}</h3>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(x.sender || '-')}</p>
+            ${metaParts.length ? `<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">${esc(metaParts.join(' · '))}</p>` : ''}
+            <div class="flex items-center gap-gutter-xs pt-gutter-xs">
+              <button type="button" data-action="open-doc" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high">Scan</button>
+              <button type="button" data-action="inspect-triage" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high">Brief</button>
+              <button type="button" data-action="quick-task-from-search" data-doc-id="${esc(x.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm hover:opacity-90">+ Task</button>
+            </div>
           </article>`;
       }).join('');
 
@@ -3059,17 +3280,17 @@
                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">${esc(f.sender)}</span>
                  </div>
                  <div class="flex items-center gap-gutter-xs shrink-0">
-                   <button type="button" data-action="copy-text" data-copy-val="${esc(f.value)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+                   <button type="button" data-action="copy-text" data-copy-val="${esc(f.value)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
                      <span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copy</span>
                    </button>
-                   ${f.doc_id ? `<button type="button" data-action="open-doc" data-doc-id="${esc(f.doc_id)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">description</span><span>Letter</span></button>` : ''}
+                   ${f.doc_id ? `<button type="button" data-action="open-doc" data-doc-id="${esc(f.doc_id)}" class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm"><span class="material-symbols-outlined text-[13px]">description</span><span>Letter</span></button>` : ''}
                  </div>
                </div>`).join('')}
            </div>`
         : '';
 
       const answerBox = ragAnswer
-        ? `<div class="rounded-DEFAULT bg-light-secondary-container/40 dark:bg-dark-secondary-container/30 border border-light-primary/25 dark:border-dark-primary/25 p-gutter-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">${esc(ragAnswer)}</div>`
+        ? `<p class="text-pretty font-body text-body-md text-light-on-surface dark:text-dark-on-surface">${esc(ragAnswer)}</p>`
         : '';
 
       srcCountEl.textContent = curRole === 'admin' && answerSource
@@ -3079,18 +3300,19 @@
       synthEl.innerHTML = `
         ${answerBox}
         ${factsHtml}
-        <ul class="flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
           ${items.slice(0, 4).map((x, i) => {
             const sum = (x.summary_translations && x.summary_translations[curLang]) || x.summary_en || '';
             return `
-              <li data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:border-light-primary dark:hover:border-dark-primary font-body text-body-sm text-light-on-surface dark:text-dark-on-surface transition-colors">
-                <strong class="font-mono">${i + 1}. ${esc(x.sender)} (${esc(x.reference_id || 'No Ref')}):</strong>
-                ${x.amount_due ? `<span class="font-mono font-semibold"> ${esc(x.amount_due)}</span> • ` : ''}
-                ${x.due_date ? `Due <strong>${esc(x.due_date)}</strong> — ` : ''}
+              <div data-action="open-doc" data-doc-id="${esc(x.id)}" class="cursor-pointer rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:border-light-primary dark:hover:border-dark-primary font-body text-body-sm text-light-on-surface dark:text-dark-on-surface transition-colors">
+                <span class="font-mono text-light-primary dark:text-dark-primary font-bold">[${i + 1}]</span>
+                <strong class="font-mono"> ${esc(x.reference_id || x.sender || 'Record')}:</strong>
+                ${x.amount_due ? ` (<strong class="font-mono">${esc(x.amount_due)}</strong>)` : ''}
+                ${x.due_date ? ` due <strong>${esc(x.due_date)}</strong> — ` : ' — '}
                 ${esc(sum)}
-              </li>`;
+              </div>`;
           }).join('')}
-        </ul>`;
+        </div>`;
     }
 
     /* =========================================================================
@@ -3504,6 +3726,16 @@
       else if (act === 'open-2fa') open2faEditor(el.dataset.userId, el.dataset.username, el.dataset.twofa === '1', el.dataset.phoneMasked || '');
       else if (act === 'toggle-user') toggleAdminUser(el.dataset.userId);
       else if (act === 'delete-user') deleteAdminUser(el.dataset.userId, el.dataset.username);
+      else if (act === 'quick-task-from-search') quickTaskFromSearch(el.dataset.docId, el);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && curUser) {
+        e.preventDefault();
+        showTab('search', document.getElementById('nav-tab-search'));
+        const inp = document.getElementById('searchInput');
+        if (inp) { inp.focus(); inp.select(); }
+      }
     });
 
     document.addEventListener('change', (e) => {
