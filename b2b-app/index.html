@@ -678,19 +678,62 @@
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <div class="relative">
                 <span class="material-symbols-outlined text-[16px] absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
-                <input id="vault-search-input" oninput="renderVaultTable()" type="text" placeholder="Filter sender or reference..." class="pl-9 pr-gutter-md py-gutter-xs rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
+                <input id="vault-search-input" oninput="renderVaultTable()" type="text" placeholder="Search sender or ref..." class="pl-9 pr-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
               </div>
 
-              <div id="dept-filter-pills" class="inline-flex flex-wrap items-center p-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-                <button data-dept="ALL" onclick="setVaultDept('ALL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm transition-colors">All (0)</button>
-                <button data-dept="FINANCE" onclick="setVaultDept('FINANCE', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Finance (0)</button>
-                <button data-dept="LEGAL" onclick="setVaultDept('LEGAL', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Legal (0)</button>
-                <button data-dept="HR" onclick="setVaultDept('HR', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">HR (0)</button>
-                <button data-dept="OPERATIONS" onclick="setVaultDept('OPERATIONS', this)" type="button" class="vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors">Operations (0)</button>
-              </div>
-              <span id="vault-scope-badge" class="hidden px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
+              <button id="vault-filter-toggle-btn" onclick="toggleVaultFilterPanel()" type="button" aria-expanded="false" aria-controls="vault-filter-panel" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">tune</span>
+                <span>Filter</span>
+                <span id="vault-filter-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] tabular-nums">0</span>
+                <span id="vault-filter-chevron" class="material-symbols-outlined text-[15px] transition-transform" aria-hidden="true">expand_more</span>
+              </button>
             </div>
           </header>
+
+          <!-- Collapsible Vault Filter Panel (all filter buttons unified inside) -->
+          <div id="vault-filter-panel" class="hidden flex-col gap-gutter-sm rounded-DEFAULT bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase min-w-[82px]">Department</span>
+                <div id="dept-filter-pills" class="flex flex-wrap items-center gap-gutter-xs">
+                  <button data-dept="ALL" onclick="setVaultDept('ALL', this)" type="button" class="vault-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">All (0)</button>
+                  <button data-dept="FINANCE" onclick="setVaultDept('FINANCE', this)" type="button" class="vault-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Finance (0)</button>
+                  <button data-dept="LEGAL" onclick="setVaultDept('LEGAL', this)" type="button" class="vault-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Legal (0)</button>
+                  <button data-dept="HR" onclick="setVaultDept('HR', this)" type="button" class="vault-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">HR (0)</button>
+                  <button data-dept="OPERATIONS" onclick="setVaultDept('OPERATIONS', this)" type="button" class="vault-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Operations (0)</button>
+                </div>
+                <span id="vault-scope-badge" class="hidden px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
+              </div>
+              <button onclick="resetVaultFilters()" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error transition-colors">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase min-w-[82px]">Urgency</span>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button data-urg="ALL" onclick="setVaultUrgency('ALL', this)" type="button" class="vault-urg-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">All</button>
+                  <button data-urg="CRITICAL" onclick="setVaultUrgency('CRITICAL', this)" type="button" class="vault-urg-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Critical</button>
+                  <button data-urg="HIGH" onclick="setVaultUrgency('HIGH', this)" type="button" class="vault-urg-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">High</button>
+                  <button data-urg="NORMAL" onclick="setVaultUrgency('NORMAL', this)" type="button" class="vault-urg-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Normal</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Sort</span>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button data-vsort="NEWEST" onclick="setVaultSort('NEWEST', this)" type="button" class="vault-sort-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 transition-colors">Newest</button>
+                  <button data-vsort="DUE" onclick="setVaultSort('DUE', this)" type="button" class="vault-sort-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Deadline</button>
+                  <button data-vsort="AMOUNT" onclick="setVaultSort('AMOUNT', this)" type="button" class="vault-sort-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Amount</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Vault Filter Chips (shown when filters are active) -->
+          <div id="vault-active-filters" class="hidden flex-wrap items-center gap-gutter-xs"></div>
 
           <div class="overflow-x-auto rounded-DEFAULT border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
             <table class="w-full text-left border-collapse">
@@ -768,6 +811,16 @@
 
             <div class="flex flex-wrap items-center gap-gutter-sm">
               <span id="tasks-toast" role="status" class="hidden font-label text-label-sm text-success"></span>
+              <div class="relative">
+                <span class="material-symbols-outlined text-[16px] absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
+                <input id="tasks-search-input" oninput="renderTasksWorkbench()" type="text" placeholder="Search tasks..." class="pl-9 pr-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
+              </div>
+              <button id="tasks-filter-toggle-btn" onclick="toggleTasksFilterPanel()" type="button" aria-expanded="false" aria-controls="tasks-filter-panel" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">tune</span>
+                <span>Filter</span>
+                <span id="tasks-filter-badge" class="hidden inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-[10px] tabular-nums">0</span>
+                <span id="tasks-filter-chevron" class="material-symbols-outlined text-[15px] transition-transform" aria-hidden="true">expand_more</span>
+              </button>
               <button onclick="document.getElementById('workbench-add-task-form').classList.toggle('hidden')" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant/60 dark:border-dark-outline-variant/60 hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest font-label text-label-sm transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
                 <span>Add Task</span>
@@ -779,23 +832,60 @@
             </div>
           </header>
 
-          <!-- Filters Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <div class="inline-flex items-center p-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-              <button onclick="setTaskStatusFilter('ALL', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm">All</button>
-              <button onclick="setTaskStatusFilter('OPEN', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Open</button>
-              <button onclick="setTaskStatusFilter('DONE', this)" type="button" class="task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Completed</button>
+          <!-- Collapsible Tasks Filter Panel (all status, dept, SLA & sort controls inside) -->
+          <div id="tasks-filter-panel" class="hidden flex-col gap-gutter-sm rounded-DEFAULT bg-light-surface-container-low/80 dark:bg-dark-surface-container/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase min-w-[78px]">Status</span>
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <button data-tstatus="ALL" onclick="setTaskStatusFilter('ALL', this)" type="button" class="task-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">All</button>
+                    <button data-tstatus="OPEN" onclick="setTaskStatusFilter('OPEN', this)" type="button" class="task-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Open</button>
+                    <button data-tstatus="DONE" onclick="setTaskStatusFilter('DONE', this)" type="button" class="task-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Completed</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">SLA</span>
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <button data-tsla="ALL" onclick="setTaskSlaFilter('ALL', this)" type="button" class="task-sla-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">All</button>
+                    <button data-tsla="URGENT" onclick="setTaskSlaFilter('URGENT', this)" type="button" class="task-sla-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Due ≤ 48h</button>
+                    <button data-tsla="DATED" onclick="setTaskSlaFilter('DATED', this)" type="button" class="task-sla-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">With deadline</button>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="resetTaskFilters()" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error transition-colors">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">restart_alt</span>
+                <span>Reset</span>
+              </button>
             </div>
 
-            <div id="task-dept-filter-pills" class="flex flex-wrap items-center gap-gutter-xs">
-              <button onclick="setTaskDeptFilter('ALL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30">All Depts</button>
-              <button onclick="setTaskDeptFilter('LEGAL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Legal</button>
-              <button onclick="setTaskDeptFilter('FINANCE', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Finance</button>
-              <button onclick="setTaskDeptFilter('OPERATIONS', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Operations</button>
-              <button onclick="setTaskDeptFilter('HR', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">HR</button>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase min-w-[78px]">Department</span>
+                <div id="task-dept-filter-pills" class="flex flex-wrap items-center gap-gutter-xs">
+                  <button data-tdept="ALL" onclick="setTaskDeptFilter('ALL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors">All</button>
+                  <button data-tdept="LEGAL" onclick="setTaskDeptFilter('LEGAL', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Legal</button>
+                  <button data-tdept="FINANCE" onclick="setTaskDeptFilter('FINANCE', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Finance</button>
+                  <button data-tdept="OPERATIONS" onclick="setTaskDeptFilter('OPERATIONS', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Operations</button>
+                  <button data-tdept="HR" onclick="setTaskDeptFilter('HR', this)" type="button" class="dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">HR</button>
+                </div>
+                <span id="tasks-scope-badge" class="hidden px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Sort</span>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button data-tsort="DUE" onclick="setTaskSort('DUE', this)" type="button" class="task-sort-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 transition-colors">Deadline</button>
+                  <button data-tsort="CREATED" onclick="setTaskSort('CREATED', this)" type="button" class="task-sort-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors">Newest created</button>
+                </div>
+              </div>
             </div>
-            <span id="tasks-scope-badge" class="hidden px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-info-container text-on-info-container border border-info/20 uppercase"></span>
           </div>
+
+          <!-- Active Tasks Filter Chips (shown when filters are active) -->
+          <div id="tasks-active-filters" class="hidden flex-wrap items-center gap-gutter-xs"></div>
 
           <!-- Inline Quick-Add Task Row -->
           <div id="workbench-add-task-form" class="hidden rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-wrap items-center gap-gutter-sm">
@@ -1428,8 +1518,12 @@
     let lastSearchItems = null;
     let lastSearchQuery = '';
     let vaultDeptFilter = 'ALL';
+    let vaultUrgencyFilter = 'ALL';
+    let vaultSortBy = 'NEWEST';
     let taskStatusFilter = 'ALL';
     let taskDeptFilter = 'ALL';
+    let taskSlaFilter = 'ALL';
+    let taskSortBy = 'DUE';
     let spotDeptFilter = 'ALL';
     let splitForceUpload = false;
     let searchThreadTurns = [];
@@ -1504,8 +1598,16 @@
       activeEvidenceQueryHint = '';
       spotDeptFilter = 'ALL';
       vaultDeptFilter = 'ALL';
+      vaultUrgencyFilter = 'ALL';
+      vaultSortBy = 'NEWEST';
       taskStatusFilter = 'ALL';
       taskDeptFilter = 'ALL';
+      taskSlaFilter = 'ALL';
+      taskSortBy = 'DUE';
+      const vSearch = document.getElementById('vault-search-input');
+      if (vSearch) vSearch.value = '';
+      const tSearch = document.getElementById('tasks-search-input');
+      if (tSearch) tSearch.value = '';
       closeModal();
       closeAudioBriefing();
       clearSessionResults();
@@ -2955,15 +3057,93 @@
       ensureDefaultEvidenceDoc();
     }
 
-    function setVaultDept(dept, btn) {
+    function _pillCls(active, variant = 'primary') {
+      if (active) {
+        return variant === 'secondary'
+          ? 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 transition-colors'
+          : 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors';
+      }
+      return 'px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:text-light-on-surface transition-colors';
+    }
+
+    function toggleVaultFilterPanel(forceOpen) {
+      const panel = document.getElementById('vault-filter-panel');
+      const btn = document.getElementById('vault-filter-toggle-btn');
+      const chev = document.getElementById('vault-filter-chevron');
+      if (!panel) return;
+      const show = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      panel.classList.toggle('flex', show);
+      if (btn) btn.setAttribute('aria-expanded', String(show));
+      if (chev) chev.classList.toggle('rotate-180', show);
+    }
+
+    function setVaultDept(dept) {
       vaultDeptFilter = dept;
-      document.querySelectorAll('.vault-filter-pill').forEach(b => {
-        const sel = b === btn;
-        b.className = sel
-          ? 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm transition-colors'
-          : 'vault-filter-pill px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors';
-      });
+      syncVaultFilterControls();
       renderVaultTable();
+    }
+
+    function setVaultUrgency(urg) {
+      vaultUrgencyFilter = urg;
+      syncVaultFilterControls();
+      renderVaultTable();
+    }
+
+    function setVaultSort(sortBy) {
+      vaultSortBy = sortBy;
+      syncVaultFilterControls();
+      renderVaultTable();
+    }
+
+    function resetVaultFilters() {
+      vaultDeptFilter = 'ALL';
+      vaultUrgencyFilter = 'ALL';
+      vaultSortBy = 'NEWEST';
+      const inp = document.getElementById('vault-search-input');
+      if (inp) inp.value = '';
+      syncVaultFilterControls();
+      renderVaultTable();
+    }
+
+    function syncVaultFilterControls() {
+      document.querySelectorAll('.vault-filter-pill').forEach(b => {
+        b.className = 'vault-filter-pill ' + _pillCls(b.getAttribute('data-dept') === vaultDeptFilter);
+      });
+      document.querySelectorAll('.vault-urg-pill').forEach(b => {
+        b.className = 'vault-urg-pill ' + _pillCls(b.getAttribute('data-urg') === vaultUrgencyFilter);
+      });
+      document.querySelectorAll('.vault-sort-pill').forEach(b => {
+        b.className = 'vault-sort-pill ' + _pillCls(b.getAttribute('data-vsort') === vaultSortBy, 'secondary');
+      });
+
+      const chips = [];
+      if (vaultDeptFilter !== 'ALL') chips.push({ key: 'dept', label: `Dept: ${vaultDeptFilter}` });
+      if (vaultUrgencyFilter !== 'ALL') chips.push({ key: 'urgency', label: `Urgency: ${vaultUrgencyFilter}` });
+      if (vaultSortBy !== 'NEWEST') chips.push({ key: 'sort', label: `Sort: ${vaultSortBy === 'DUE' ? 'Deadline' : 'Amount'}` });
+
+      const badge = document.getElementById('vault-filter-badge');
+      if (badge) {
+        badge.textContent = String(chips.length);
+        badge.classList.toggle('hidden', chips.length === 0);
+      }
+      const bar = document.getElementById('vault-active-filters');
+      if (bar) {
+        if (!chips.length) {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+          bar.innerHTML = '';
+        } else {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+          bar.innerHTML = chips.map(c => `
+            <button type="button" data-action="clear-vault-filter" data-filter-key="${esc(c.key)}" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm hover:opacity-85">
+              <span>${esc(c.label)}</span>
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+            </button>`).join('') +
+            `<button type="button" onclick="resetVaultFilters()" class="px-gutter-xs py-0.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error">Clear all</button>`;
+        }
+      }
     }
 
     function updateVaultDeptCounts() {
@@ -3003,17 +3183,25 @@
 
     function renderVaultTable() {
       updateVaultDeptCounts();
+      syncVaultFilterControls();
       const q = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
       const filtered = allDocs.filter(d => {
         const deptUpper = (d.department || 'operations').toUpperCase();
         const deptOk = vaultDeptFilter === 'ALL' || deptUpper === vaultDeptFilter;
+        const urgUpper = (d.urgency || 'normal').toUpperCase();
+        const urgOk = vaultUrgencyFilter === 'ALL' || urgUpper === vaultUrgencyFilter;
         const textOk = !q ||
           (d.sender || '').toLowerCase().includes(q) ||
           (d.reference_id || '').toLowerCase().includes(q) ||
           (d.summary_en || '').toLowerCase().includes(q) ||
           (d.ocr_text || '').toLowerCase().includes(q);
-        return deptOk && textOk;
+        return deptOk && urgOk && textOk;
       });
+      if (vaultSortBy === 'DUE') {
+        filtered.sort((a, b) => (a.due_date || '9999-99-99').localeCompare(b.due_date || '9999-99-99'));
+      } else if (vaultSortBy === 'AMOUNT') {
+        filtered.sort((a, b) => _parseEurAmount(b.amount_due) - _parseEurAmount(a.amount_due));
+      }
 
       const tbody = document.getElementById('vault-table-body');
       document.getElementById('vault-row-count').textContent = `Showing ${filtered.length} of ${allDocs.length} archived records`;
@@ -3197,26 +3385,95 @@
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-    function setTaskStatusFilter(status, btn) {
+    function toggleTasksFilterPanel(forceOpen) {
+      const panel = document.getElementById('tasks-filter-panel');
+      const btn = document.getElementById('tasks-filter-toggle-btn');
+      const chev = document.getElementById('tasks-filter-chevron');
+      if (!panel) return;
+      const show = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      panel.classList.toggle('flex', show);
+      if (btn) btn.setAttribute('aria-expanded', String(show));
+      if (chev) chev.classList.toggle('rotate-180', show);
+    }
+
+    function setTaskStatusFilter(status) {
       taskStatusFilter = status;
-      document.querySelectorAll('.task-filter-pill').forEach(b => {
-        const sel = b === btn;
-        b.className = sel
-          ? 'task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface shadow-sm'
-          : 'task-filter-pill px-gutter-md py-1 rounded-full font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
-      });
+      syncTaskFilterControls();
       renderTasksWorkbench();
     }
 
-    function setTaskDeptFilter(dept, btn) {
+    function setTaskDeptFilter(dept) {
       taskDeptFilter = dept;
-      document.querySelectorAll('.dept-filter-pill').forEach(b => {
-        const sel = b === btn;
-        b.className = sel
-          ? 'dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30'
-          : 'dept-filter-pill px-gutter-sm py-0.5 rounded-full font-label text-label-sm bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant';
-      });
+      syncTaskFilterControls();
       renderTasksWorkbench();
+    }
+
+    function setTaskSlaFilter(sla) {
+      taskSlaFilter = sla;
+      syncTaskFilterControls();
+      renderTasksWorkbench();
+    }
+
+    function setTaskSort(sortBy) {
+      taskSortBy = sortBy;
+      syncTaskFilterControls();
+      renderTasksWorkbench();
+    }
+
+    function resetTaskFilters() {
+      taskStatusFilter = 'ALL';
+      taskDeptFilter = 'ALL';
+      taskSlaFilter = 'ALL';
+      taskSortBy = 'DUE';
+      const inp = document.getElementById('tasks-search-input');
+      if (inp) inp.value = '';
+      syncTaskFilterControls();
+      renderTasksWorkbench();
+    }
+
+    function syncTaskFilterControls() {
+      document.querySelectorAll('.task-filter-pill').forEach(b => {
+        b.className = 'task-filter-pill ' + _pillCls(b.getAttribute('data-tstatus') === taskStatusFilter);
+      });
+      document.querySelectorAll('.dept-filter-pill').forEach(b => {
+        b.className = 'dept-filter-pill ' + _pillCls(b.getAttribute('data-tdept') === taskDeptFilter);
+      });
+      document.querySelectorAll('.task-sla-pill').forEach(b => {
+        b.className = 'task-sla-pill ' + _pillCls(b.getAttribute('data-tsla') === taskSlaFilter);
+      });
+      document.querySelectorAll('.task-sort-pill').forEach(b => {
+        b.className = 'task-sort-pill ' + _pillCls(b.getAttribute('data-tsort') === taskSortBy, 'secondary');
+      });
+
+      const chips = [];
+      if (taskStatusFilter !== 'ALL') chips.push({ key: 'status', label: `Status: ${taskStatusFilter === 'OPEN' ? 'Open' : 'Completed'}` });
+      if (taskDeptFilter !== 'ALL') chips.push({ key: 'dept', label: `Dept: ${taskDeptFilter}` });
+      if (taskSlaFilter !== 'ALL') chips.push({ key: 'sla', label: taskSlaFilter === 'URGENT' ? 'SLA: ≤ 48h' : 'SLA: With deadline' });
+      if (taskSortBy !== 'DUE') chips.push({ key: 'sort', label: 'Sort: Newest created' });
+
+      const badge = document.getElementById('tasks-filter-badge');
+      if (badge) {
+        badge.textContent = String(chips.length);
+        badge.classList.toggle('hidden', chips.length === 0);
+      }
+      const bar = document.getElementById('tasks-active-filters');
+      if (bar) {
+        if (!chips.length) {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+          bar.innerHTML = '';
+        } else {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+          bar.innerHTML = chips.map(c => `
+            <button type="button" data-action="clear-task-filter" data-filter-key="${esc(c.key)}" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm hover:opacity-85">
+              <span>${esc(c.label)}</span>
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>
+            </button>`).join('') +
+            `<button type="button" onclick="resetTaskFilters()" class="px-gutter-xs py-0.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error">Clear all</button>`;
+        }
+      }
     }
 
     async function toggleWorkbenchTask(id) {
@@ -3258,14 +3515,30 @@
     }
 
     function renderTasksWorkbench() {
+      syncTaskFilterControls();
       const ul = document.getElementById('tasks-workbench-list');
+      const q = (document.getElementById('tasks-search-input')?.value || '').trim().toLowerCase();
       const visible = allTasks.filter(t => {
         const isDone = t.status === 'done';
         const statusOk = taskStatusFilter === 'ALL' || (taskStatusFilter === 'OPEN' ? !isDone : isDone);
         const deptUpper = (t.owner || 'operations').toUpperCase();
         const deptOk = taskDeptFilter === 'ALL' || deptUpper === taskDeptFilter;
-        return statusOk && deptOk;
+        const slaInfo = computeSlaInfo(t.due_date, isDone);
+        const slaOk = taskSlaFilter === 'ALL'
+          || (taskSlaFilter === 'URGENT' && slaInfo.urgent)
+          || (taskSlaFilter === 'DATED' && Boolean(t.due_date));
+        const titleTxt = ((t.translations && t.translations[curLang]) || t.task || '').toLowerCase();
+        const textOk = !q
+          || titleTxt.includes(q)
+          || (t.sender || '').toLowerCase().includes(q)
+          || (t.reference_id || '').toLowerCase().includes(q);
+        return statusOk && deptOk && slaOk && textOk;
       });
+      if (taskSortBy === 'CREATED') {
+        visible.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+      } else {
+        visible.sort((a, b) => (a.due_date || '9999-99-99').localeCompare(b.due_date || '9999-99-99'));
+      }
 
       if (!visible.length) {
         ul.innerHTML = `<li class="py-8 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No tasks matching current filters.</li>`;
@@ -4267,6 +4540,19 @@
       else if (act === 'delete-task') deleteAdminTask(el.dataset.taskId, el.dataset.taskLabel);
       else if (act === 'toggle-wb-task') toggleWorkbenchTask(el.dataset.taskId);
       else if (act === 'toggle-scan-task') toggleScanTask(el.dataset.taskId);
+      else if (act === 'clear-vault-filter') {
+        const k = el.dataset.filterKey;
+        if (k === 'dept') setVaultDept('ALL');
+        else if (k === 'urgency') setVaultUrgency('ALL');
+        else if (k === 'sort') setVaultSort('NEWEST');
+      }
+      else if (act === 'clear-task-filter') {
+        const k = el.dataset.filterKey;
+        if (k === 'status') setTaskStatusFilter('ALL');
+        else if (k === 'dept') setTaskDeptFilter('ALL');
+        else if (k === 'sla') setTaskSlaFilter('ALL');
+        else if (k === 'sort') setTaskSort('DUE');
+      }
     });
 
     document.addEventListener('keydown', (e) => {
