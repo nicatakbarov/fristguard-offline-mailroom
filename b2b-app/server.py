@@ -141,7 +141,9 @@ def _validate_gradium_url(url: str) -> str:
         return url.strip()
     return default_url
 
-VONAGE_VERIFY_URL = "https://api.vonage.com/v2/verify"
+VONAGE_VERIFY_START_URL = "https://api.nexmo.com/verify/json"
+VONAGE_VERIFY_CHECK_URL = "https://api.nexmo.com/verify/check/json"
+VONAGE_VERIFY_CONTROL_URL = "https://api.nexmo.com/verify/control/json"
 VONAGE_SMS_URL = "https://rest.nexmo.com/sms/json"
 TWOFA_TTL_MINUTES = 5
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -464,25 +466,45 @@ def _vonage_configured() -> bool:
 def _gradium_configured() -> bool:
     return _GRADIUM_AVAILABLE and bool(os.environ.get("GRADIUM_API_KEY", "").strip())
 
+def _vonage_cancel_verify(request_id: str) -> None:
+    api_key, api_secret, _ = _vonage_creds()
+    clean_req = re.sub(r"[^A-Za-z0-9_-]", "", request_id or "")
+    if not (api_key and api_secret and clean_req):
+        return
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            client.post(
+                VONAGE_VERIFY_CONTROL_URL,
+                data={"api_key": api_key, "api_secret": api_secret, "request_id": clean_req, "cmd": "cancel"},
+            )
+    except Exception:
+        pass
+
 def _vonage_start_verify(phone_digits: str) -> str:
     api_key, api_secret, brand = _vonage_creds()
     if not (api_key and api_secret):
         raise HTTPException(503, "Vonage 2FA is enabled on this account, but VONAGE_API_KEY / VONAGE_API_SECRET are not configured in .env")
-    payload = {
+    form = {
+        "api_key": api_key,
+        "api_secret": api_secret,
+        "number": phone_digits,
         "brand": brand[:18],
-        "code_length": 6,
-        "workflow": [{"channel": "sms", "to": phone_digits}],
+        "code_length": "6",
+        "workflow_id": "6",  # SMS-only 6-digit OTP
     }
     try:
         with httpx.Client(timeout=15.0) as client:
-            r = client.post(VONAGE_VERIFY_URL, auth=(api_key, api_secret), json=payload)
-        if r.status_code in (200, 202):
-            req_id = r.json().get("request_id")
-            if req_id:
-                return str(req_id)
-        err_body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
-        detail = err_body.get("detail") or err_body.get("title") or f"Vonage Verify HTTP {r.status_code}"
-        raise HTTPException(502, f"Vonage Verify error: {detail}")
+            r = client.post(VONAGE_VERIFY_START_URL, data=form)
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        status = str(body.get("status", ""))
+        if r.status_code == 200 and status == "0" and body.get("request_id"):
+            return str(body["request_id"])
+        err_text = body.get("error_text") or f"Vonage Verify HTTP {r.status_code}"
+        if status == "10":
+            raise HTTPException(429, "A verification SMS was already sent to this number. Check your phone or wait 30 seconds.")
+        if status == "29":
+            raise HTTPException(400, "Vonage trial account: add this phone number under Test Numbers in your Vonage Dashboard first.")
+        raise HTTPException(502, f"Vonage Verify error: {err_text}")
     except HTTPException:
         raise
     except Exception:
@@ -498,19 +520,20 @@ def _vonage_check_verify(request_id: str, code: str) -> bool:
     try:
         with httpx.Client(timeout=15.0) as client:
             r = client.post(
-                f"{VONAGE_VERIFY_URL}/{clean_req}",
-                auth=(api_key, api_secret),
-                json={"code": code.strip()},
+                VONAGE_VERIFY_CHECK_URL,
+                data={"api_key": api_key, "api_secret": api_secret, "request_id": clean_req, "code": code.strip()},
             )
-        if r.status_code == 200:
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        status = str(body.get("status", ""))
+        if r.status_code == 200 and status == "0":
             return True
-        if r.status_code == 400:
+        if status == "16":
             return False
-        if r.status_code in (404, 410):
-            raise HTTPException(410, "Verification code expired. Please request a new code.")
-        if r.status_code == 429:
+        if status == "17":
             raise HTTPException(429, "Too many invalid attempts. Please request a new code.")
-        raise HTTPException(502, "Vonage verification check failed")
+        if status == "6":
+            raise HTTPException(410, "Verification code expired. Please request a new code.")
+        raise HTTPException(502, body.get("error_text") or "Vonage verification check failed")
     except HTTPException:
         raise
     except Exception:
@@ -530,7 +553,8 @@ def _vonage_send_zero_pii_sms(phone_digits: str, text: str) -> Dict[str, Any]:
         msgs = body.get("messages") or []
         if msgs and str(msgs[0].get("status")) == "0":
             return {"message_id": msgs[0].get("message-id")}
-        raise HTTPException(502, "Vonage SMS dispatch failed")
+        err_txt = (msgs[0].get("error-text") if msgs else None) or "Vonage SMS dispatch failed"
+        raise HTTPException(502, f"Vonage SMS error: {err_txt}")
     except HTTPException:
         raise
     except Exception:
@@ -857,10 +881,16 @@ def auth_login(request: Request, username: str = Form(...), password: str = Form
         raise HTTPException(status_code=401, detail="Invalid username or password")
     _clear_login_failures(uname)
 
-    # Vonage Verify v2 ("Lock It Down with 2FA") step when enabled on this account
+    # Vonage Verify ("Lock It Down with 2FA") step when enabled on this account
     decrypted_phone = _dec_str(row["phone"]) if row["phone"] else ""
     if bool(row["twofa_enabled"]) and decrypted_phone:
         phone_digits = _normalize_phone(decrypted_phone)
+        conn_old = get_db()
+        old_rows = conn_old.execute("SELECT vonage_request_id FROM pending_2fa WHERE user_id = ?", (row["id"],)).fetchall()
+        conn_old.close()
+        for old_r in old_rows:
+            if old_r["vonage_request_id"]:
+                _vonage_cancel_verify(_dec_str(old_r["vonage_request_id"]) or "")
         req_id = _vonage_start_verify(phone_digits)
         challenge_id = "2fa_" + secrets.token_urlsafe(24)
         masked = _mask_phone(phone_digits)
@@ -875,7 +905,7 @@ def auth_login(request: Request, username: str = Form(...), password: str = Form
             )
             conn.commit()
             conn.close()
-        record_audit("login_2fa_challenge", row["username"], row["role"], row["department"], f"Vonage Verify v2 SMS sent to {masked}")
+        record_audit("login_2fa_challenge", row["username"], row["role"], row["department"], f"Vonage Verify SMS sent to {masked}")
         return JSONResponse({
             "requires_2fa": True,
             "challenge_id": challenge_id,
@@ -930,6 +960,9 @@ def auth_resend_2fa(request: Request, challenge_id: str = Form(...)) -> Dict[str
     if not user_row or not dec_phone:
         raise HTTPException(400, "No phone registered for 2FA")
     phone_digits = _normalize_phone(dec_phone)
+    old_req = _dec_str(ch["vonage_request_id"]) if ch["vonage_request_id"] else ""
+    if old_req:
+        _vonage_cancel_verify(old_req)
     new_req_id = _vonage_start_verify(phone_digits)
     exp = datetime.now() + timedelta(minutes=TWOFA_TTL_MINUTES)
     with _DB_WRITE_LOCK:
