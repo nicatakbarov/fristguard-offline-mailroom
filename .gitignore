@@ -35,4 +35,5 @@ stitch-ui/
 test-20-letters/
 .env
 .env.*
+!.env.example
 .DS_Store

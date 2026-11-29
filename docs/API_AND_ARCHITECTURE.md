@@ -31,7 +31,11 @@ Running heavy local AI inference (`llama.cpp`, `NLLB-200`, `MiniLM-L12`) concurr
 ### Authentication Endpoints
 | Method | Endpoint | Auth | Payload / Params | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `POST` | `/api/auth/login` | Public | Form: `username`, `password` | Verifies `scrypt` hash, sets `HttpOnly` `fg_session` cookie, returns `{ user }` |
+| `POST` | `/api/auth/login` | Public | Form: `username`, `password` | Verifies `scrypt` hash; if Vonage 2FA is enabled, sends Verify v2 SMS OTP and returns `{ requires_2fa: true, challenge_id }`; otherwise sets `HttpOnly` `fg_session` cookie |
+| `POST` | `/api/auth/verify-2fa` | Public | Form: `challenge_id`, `code` | Verifies 6-digit SMS OTP with **Vonage Verify v2**, issues `HttpOnly` session cookie, and logs `login_2fa_verified` in ClickHouse Audit Trail |
+| `POST` | `/api/auth/resend-2fa` | Public | Form: `challenge_id` | Re-dispatches a fresh Vonage Verify v2 SMS code for an active 2FA challenge |
+| `POST` | `/api/admin/users/{user_id}/2fa` | Admin | Form: `enabled` (`0\|1`), `phone` (E.164) | Enables/disables Vonage SMS 2FA ("Lock It Down with 2FA") on any account |
+| `POST` | `/api/alerts/critical-sms` | Admin / Mailroom | Form: `phone` (optional) | Sends a strictly **Zero-PII** critical deadline count alert via Vonage SMS (zero letter text/IBAN/Tax ID) |
 | `POST` | `/api/auth/logout` | Any | — | Deletes session row from SQLite and clears `fg_session` cookie |
 | `GET` | `/api/auth/me` | User | — | Returns `{ user }` for active session (`401` if expired/revoked) |
 

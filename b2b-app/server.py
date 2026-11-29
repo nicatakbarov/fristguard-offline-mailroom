@@ -26,6 +26,26 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 _CH_DB_SQL = str(DB_PATH).replace("'", "''")
 _CH_AUDIT_SQL = str(AUDIT_LOG_PATH).replace("'", "''")
+
+def _load_dotenv_file() -> None:
+    """Zero-dependency .env loader (keeps secrets out of Git while adding 0 SCA packages)."""
+    for env_path in (BASE_DIR.parent / ".env", BASE_DIR / ".env"):
+        if not env_path.is_file():
+            continue
+        for raw_ln in env_path.read_text(encoding="utf-8").splitlines():
+            ln = raw_ln.strip()
+            if not ln or ln.startswith("#") or "=" not in ln:
+                continue
+            k, v = ln.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and v:
+                os.environ.setdefault(k, v)
+
+_load_dotenv_file()
+VONAGE_VERIFY_URL = "https://api.vonage.com/v2/verify"
+VONAGE_SMS_URL = "https://rest.nexmo.com/sms/json"
+TWOFA_TTL_MINUTES = 5
 TASK_PROMPT = json.loads((BASE_DIR.parent / "b2b-mailroom" / "job_description.json").read_text())["task_description"]
 LLAMA_URL = os.environ.get("LLAMA_SERVER_URL", "http://127.0.0.1:8080/v1/chat/completions")
 NLLB_NAME = "facebook/nllb-200-distilled-600M"
@@ -124,10 +144,22 @@ def init_db() -> None:
         id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL,
         password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user',
         department TEXT NOT NULL DEFAULT 'all', is_active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL)""")
+        created_at TEXT NOT NULL, phone TEXT DEFAULT '', twofa_enabled INTEGER NOT NULL DEFAULT 0)""")
+    for col_sql in (
+        "ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN twofa_enabled INTEGER NOT NULL DEFAULT 0",
+    ):
+        try:
+            conn.execute(col_sql)
+        except sqlite3.OperationalError:
+            pass
     conn.execute("""CREATE TABLE IF NOT EXISTS sessions (
         token TEXT PRIMARY KEY, user_id TEXT NOT NULL,
         created_at TEXT NOT NULL, expires_at TEXT NOT NULL)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS pending_2fa (
+        challenge_id TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+        vonage_request_id TEXT NOT NULL, phone_masked TEXT NOT NULL,
+        expires_at TEXT NOT NULL)""")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_dept ON documents(department, created_at)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_tasks_owner ON tasks(owner, status, due_date)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)")
@@ -151,7 +183,106 @@ def init_db() -> None:
 
 init_db()
 
+def _normalize_phone(raw: str) -> str:
+    digits = re.sub(r"[^0-9]", "", (raw or "").strip())
+    if digits.startswith("00"):
+        digits = digits[2:]
+    return digits
+
+def _mask_phone(digits: str) -> str:
+    d = _normalize_phone(digits)
+    if len(d) < 4:
+        return ""
+    return f"+••• •••• {d[-4:]}"
+
+def _vonage_creds() -> tuple[str, str, str]:
+    return (
+        os.environ.get("VONAGE_API_KEY", "").strip(),
+        os.environ.get("VONAGE_API_SECRET", "").strip(),
+        os.environ.get("VONAGE_BRAND", "FristGuard").strip() or "FristGuard",
+    )
+
+def _vonage_configured() -> bool:
+    k, s, _ = _vonage_creds()
+    return bool(k and s)
+
+def _vonage_start_verify(phone_digits: str) -> str:
+    api_key, api_secret, brand = _vonage_creds()
+    if not (api_key and api_secret):
+        raise HTTPException(503, "Vonage 2FA is enabled on this account, but VONAGE_API_KEY / VONAGE_API_SECRET are not configured in .env")
+    payload = {
+        "brand": brand[:18],
+        "code_length": 6,
+        "workflow": [{"channel": "sms", "to": phone_digits}],
+    }
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            r = client.post(VONAGE_VERIFY_URL, auth=(api_key, api_secret), json=payload)
+        if r.status_code in (200, 202):
+            req_id = r.json().get("request_id")
+            if req_id:
+                return str(req_id)
+        err_body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        detail = err_body.get("detail") or err_body.get("title") or f"Vonage Verify HTTP {r.status_code}"
+        raise HTTPException(502, f"Vonage Verify error: {detail}")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(502, f"Could not reach Vonage Verify API: {e}")
+
+def _vonage_check_verify(request_id: str, code: str) -> bool:
+    api_key, api_secret, _ = _vonage_creds()
+    if not (api_key and api_secret):
+        raise HTTPException(503, "Vonage credentials are not configured")
+    clean_req = re.sub(r"[^A-Za-z0-9_-]", "", request_id or "")
+    if not clean_req:
+        return False
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            r = client.post(
+                f"{VONAGE_VERIFY_URL}/{clean_req}",
+                auth=(api_key, api_secret),
+                json={"code": code.strip()},
+            )
+        if r.status_code == 200:
+            return True
+        if r.status_code == 400:
+            return False
+        if r.status_code in (404, 410):
+            raise HTTPException(410, "Verification code expired. Please request a new code.")
+        if r.status_code == 429:
+            raise HTTPException(429, "Too many invalid attempts. Please request a new code.")
+        raise HTTPException(502, f"Vonage check error (HTTP {r.status_code})")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(502, f"Could not reach Vonage Verify API: {e}")
+
+def _vonage_send_zero_pii_sms(phone_digits: str, text: str) -> Dict[str, Any]:
+    api_key, api_secret, brand = _vonage_creds()
+    if not (api_key and api_secret):
+        raise HTTPException(503, "Set VONAGE_API_KEY and VONAGE_API_SECRET in .env to send Vonage SMS alerts")
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            r = client.post(
+                VONAGE_SMS_URL,
+                data={"api_key": api_key, "api_secret": api_secret, "from": brand[:11], "to": phone_digits, "text": text},
+            )
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        msgs = body.get("messages") or []
+        if msgs and str(msgs[0].get("status")) == "0":
+            return {"message_id": msgs[0].get("message-id"), "remaining_balance": msgs[0].get("remaining-balance")}
+        err = msgs[0].get("error-text") if msgs else f"HTTP {r.status_code}"
+        raise HTTPException(502, f"Vonage SMS error: {err}")
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(502, f"Could not reach Vonage SMS API: {e}")
+
 def _public_user(row: sqlite3.Row) -> Dict[str, Any]:
+    keys = row.keys()
+    phone = row["phone"] if "phone" in keys else ""
+    twofa = bool(row["twofa_enabled"]) if "twofa_enabled" in keys else False
     return {
         "id": row["id"],
         "username": row["username"],
@@ -160,6 +291,8 @@ def _public_user(row: sqlite3.Row) -> Dict[str, Any]:
         "department": row["department"],
         "is_active": bool(row["is_active"]),
         "created_at": row["created_at"],
+        "twofa_enabled": twofa,
+        "phone_masked": _mask_phone(phone) if phone else "",
     }
 
 def get_current_user(request: Request) -> Dict[str, Any]:
@@ -398,16 +531,10 @@ def health() -> Dict[str, Any]:
         "clickhouse": chdb is not None,
         "clickhouse_version": _CH_ENGINE_VER,
         "chdb_version": _CHDB_VER,
+        "vonage_2fa_configured": _vonage_configured(),
     }
 
-@app.post("/api/auth/login")
-def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResponse:
-    uname = username.strip().lower()
-    conn = get_db()
-    row = conn.execute("SELECT * FROM users WHERE LOWER(username)=?", (uname,)).fetchone()
-    conn.close()
-    if not row or not row["is_active"] or not _verify_password(password, row["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid username or password")
+def _issue_session_response(row: sqlite3.Row, audit_event: str = "login_success", audit_detail: str = "Local scrypt session issued") -> JSONResponse:
     token = secrets.token_urlsafe(32)
     now = datetime.now()
     expires = now + timedelta(days=SESSION_DAYS)
@@ -420,8 +547,8 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
         conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now.isoformat(),))
         conn.commit()
         conn.close()
-    record_audit("login_success", row["username"], row["role"], row["department"], "Local scrypt session issued")
-    resp = JSONResponse({"user": _public_user(row)})
+    record_audit(audit_event, row["username"], row["role"], row["department"], audit_detail)
+    resp = JSONResponse({"user": _public_user(row), "requires_2fa": False})
     resp.set_cookie(
         key=COOKIE_NAME,
         value=token,
@@ -432,6 +559,95 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
         path="/",
     )
     return resp
+
+@app.post("/api/auth/login")
+def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResponse:
+    uname = username.strip().lower()
+    conn = get_db()
+    row = conn.execute("SELECT * FROM users WHERE LOWER(username)=?", (uname,)).fetchone()
+    conn.close()
+    if not row or not row["is_active"] or not _verify_password(password, row["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+
+    # Vonage Verify v2 ("Lock It Down with 2FA") step when enabled on this account
+    if bool(row["twofa_enabled"]) and row["phone"]:
+        phone_digits = _normalize_phone(row["phone"])
+        req_id = _vonage_start_verify(phone_digits)
+        challenge_id = "2fa_" + secrets.token_urlsafe(24)
+        masked = _mask_phone(phone_digits)
+        now = datetime.now()
+        exp = now + timedelta(minutes=TWOFA_TTL_MINUTES)
+        with _DB_WRITE_LOCK:
+            conn = get_db()
+            conn.execute("DELETE FROM pending_2fa WHERE expires_at <= ? OR user_id = ?", (now.isoformat(), row["id"]))
+            conn.execute(
+                "INSERT INTO pending_2fa (challenge_id, user_id, vonage_request_id, phone_masked, expires_at) VALUES (?,?,?,?,?)",
+                (challenge_id, row["id"], req_id, masked, exp.isoformat()),
+            )
+            conn.commit()
+            conn.close()
+        record_audit("login_2fa_challenge", row["username"], row["role"], row["department"], f"Vonage Verify v2 SMS sent to {masked}")
+        return JSONResponse({
+            "requires_2fa": True,
+            "challenge_id": challenge_id,
+            "phone_masked": masked,
+            "channel": "Vonage Verify v2 SMS",
+        })
+
+    return _issue_session_response(row)
+
+@app.post("/api/auth/verify-2fa")
+def auth_verify_2fa(challenge_id: str = Form(...), code: str = Form(...)) -> JSONResponse:
+    clean_code = re.sub(r"[^0-9]", "", code or "")
+    if len(clean_code) < 4:
+        raise HTTPException(400, "Enter the numeric verification code from SMS")
+    now_iso = datetime.now().isoformat()
+    conn = get_db()
+    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (challenge_id.strip(),)).fetchone()
+    if not ch or ch["expires_at"] <= now_iso:
+        conn.close()
+        raise HTTPException(410, "2FA challenge expired. Please sign in again.")
+    user_row = conn.execute("SELECT * FROM users WHERE id=? AND is_active=1", (ch["user_id"],)).fetchone()
+    conn.close()
+    if not user_row:
+        raise HTTPException(401, "Account inactive")
+
+    ok = _vonage_check_verify(ch["vonage_request_id"], clean_code)
+    if not ok:
+        record_audit("login_2fa_failed", user_row["username"], user_row["role"], user_row["department"], "Invalid Vonage OTP code")
+        raise HTTPException(401, "Invalid verification code. Please try again.")
+
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        conn.execute("DELETE FROM pending_2fa WHERE challenge_id=?", (ch["challenge_id"],))
+        conn.commit()
+        conn.close()
+    return _issue_session_response(user_row, "login_2fa_verified", f"Vonage Verify v2 SMS verified ({ch['phone_masked']})")
+
+@app.post("/api/auth/resend-2fa")
+def auth_resend_2fa(challenge_id: str = Form(...)) -> Dict[str, Any]:
+    conn = get_db()
+    ch = conn.execute("SELECT * FROM pending_2fa WHERE challenge_id=?", (challenge_id.strip(),)).fetchone()
+    if not ch:
+        conn.close()
+        raise HTTPException(404, "2FA challenge not found. Please sign in again.")
+    user_row = conn.execute("SELECT * FROM users WHERE id=? AND is_active=1", (ch["user_id"],)).fetchone()
+    conn.close()
+    if not user_row or not user_row["phone"]:
+        raise HTTPException(400, "No phone registered for 2FA")
+    phone_digits = _normalize_phone(user_row["phone"])
+    new_req_id = _vonage_start_verify(phone_digits)
+    exp = datetime.now() + timedelta(minutes=TWOFA_TTL_MINUTES)
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        conn.execute(
+            "UPDATE pending_2fa SET vonage_request_id=?, expires_at=? WHERE challenge_id=?",
+            (new_req_id, exp.isoformat(), ch["challenge_id"]),
+        )
+        conn.commit()
+        conn.close()
+    record_audit("login_2fa_resend", user_row["username"], user_row["role"], user_row["department"], f"Resent SMS to {ch['phone_masked']}")
+    return {"ok": True, "phone_masked": ch["phone_masked"]}
 
 @app.post("/api/auth/logout")
 def auth_logout(request: Request) -> JSONResponse:
@@ -526,6 +742,64 @@ def admin_delete_user(user_id: str, admin: Dict[str, Any] = Depends(require_admi
     if cur.rowcount == 0:
         raise HTTPException(404)
     return {"deleted": True, "id": user_id}
+
+@app.post("/api/admin/users/{user_id}/2fa")
+def admin_configure_user_2fa(
+    user_id: str,
+    enabled: int = Form(...),
+    phone: str = Form(""),
+    admin: Dict[str, Any] = Depends(require_admin),
+) -> Dict[str, Any]:
+    enable_flag = 1 if int(enabled) else 0
+    digits = _normalize_phone(phone)
+    if enable_flag:
+        if len(digits) < 8 or len(digits) > 15:
+            raise HTTPException(400, "Enter a valid international phone number (8-15 digits, e.g. +491701234567)")
+        if not _vonage_configured():
+            raise HTTPException(503, "Set VONAGE_API_KEY and VONAGE_API_SECRET in .env first to enable Vonage 2FA")
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        r = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        if not r:
+            conn.close()
+            raise HTTPException(404)
+        final_phone = digits if digits else (r["phone"] or "")
+        if enable_flag and not final_phone:
+            conn.close()
+            raise HTTPException(400, "Phone number required to enable 2FA")
+        conn.execute("UPDATE users SET phone=?, twofa_enabled=? WHERE id=?", (final_phone, enable_flag, user_id))
+        conn.commit()
+        updated = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        conn.close()
+    record_audit(
+        "admin_2fa_updated",
+        admin["username"],
+        admin["role"],
+        "all",
+        f"@{updated['username']} Vonage 2FA={'ON' if enable_flag else 'OFF'} ({_mask_phone(final_phone)})",
+    )
+    return _public_user(updated)
+
+@app.post("/api/alerts/critical-sms")
+def send_zero_pii_critical_alert(
+    phone: str = Form(""),
+    user: Dict[str, Any] = Depends(get_current_user),
+) -> Dict[str, Any]:
+    if not _has_all_dept_access(user):
+        raise HTTPException(403, "Only Admin or Mailroom accounts can dispatch escalation alerts")
+    conn = get_db()
+    u_row = conn.execute("SELECT phone FROM users WHERE id=?", (user["id"],)).fetchone()
+    crit_docs = conn.execute("SELECT COUNT(*) FROM documents WHERE LOWER(urgency)='critical'").fetchone()[0]
+    open_tasks = conn.execute("SELECT COUNT(*) FROM tasks WHERE status!='done'").fetchone()[0]
+    conn.close()
+    target = _normalize_phone(phone) or _normalize_phone((u_row["phone"] if u_row else "") or os.environ.get("VONAGE_ALERT_TO", ""))
+    if len(target) < 8 or len(target) > 15:
+        raise HTTPException(400, "Enter a valid international phone number (e.g. +491701234567)")
+    # Strictly Zero-PII alert text: zero sender names, zero IBANs, zero tax IDs, zero letter content!
+    msg = f"FristGuard Alert (Zero-PII): {crit_docs} CRITICAL doc(s) and {open_tasks} open deadline task(s) in Nordstern Vault. Sign in locally to review."
+    res = _vonage_send_zero_pii_sms(target, msg)
+    record_audit("vonage_zero_pii_alert", user["username"], user["role"], "all", f"Zero-PII SMS to {_mask_phone(target)} (crit={crit_docs}, open={open_tasks})")
+    return {"sent": True, "to_masked": _mask_phone(target), "message_preview": msg, **res}
 
 @app.post("/api/admin/clear-vault")
 def admin_clear_vault(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:

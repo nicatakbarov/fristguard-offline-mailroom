@@ -246,8 +246,36 @@
         </button>
       </form>
 
+      <!-- Step 2: Vonage Verify v2 SMS 2FA Challenge ("Lock It Down with 2FA") -->
+      <form id="twoFaForm" onsubmit="submitTwoFa(event)" class="hidden flex-col gap-gutter-md">
+        <div class="rounded-DEFAULT bg-info-container/70 text-on-info-container border border-info/25 px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md">Vonage 2FA Verification Required</span>
+            <span id="twoFaMaskedTxt" class="font-body text-body-sm">Enter the 6-digit SMS code sent to your phone.</span>
+          </div>
+        </div>
+
+        <div id="twoFaError" role="alert" class="hidden rounded-DEFAULT bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container px-gutter-md py-gutter-sm font-label text-label-md"></div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="twoFaCode" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">6-Digit SMS Code</label>
+          <input id="twoFaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="000000" class="w-full px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-headline-md tracking-[0.35em] text-center text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary" />
+        </div>
+
+        <button id="twoFaSubmitBtn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white font-label text-label-lg transition-colors duration-state-change disabled:opacity-50">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span>
+          <span id="twoFaSubmitLabel">Verify &amp; Sign In</span>
+        </button>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <button type="button" onclick="cancelTwoFa()" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">← Back to Sign In</button>
+          <button id="twoFaResendBtn" type="button" onclick="resendTwoFa()" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">Resend SMS Code</button>
+        </div>
+      </form>
+
       <!-- Local Demo Quick Sign-In Bar -->
-      <div class="pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
+      <div id="demoQuickLoginBox" class="pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between gap-gutter-xs">
           <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Local Demo Quick Sign-In</span>
           <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">RBAC Roles</span>
@@ -988,6 +1016,10 @@
                   <span>ClickHouse OLAP Engine</span>
                   <span id="admin-ch-status" class="text-success tabular-nums">chDB Embedded • Offline</span>
                 </li>
+                <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
+                  <span>Vonage 2FA (Verify v2)</span>
+                  <span id="admin-vonage-status" class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Checking .env...</span>
+                </li>
               </ul>
             </article>
           </div>
@@ -1077,6 +1109,10 @@
               </div>
               <div class="flex flex-wrap items-center gap-gutter-sm">
                 <span id="admin-users-toast" role="status" class="hidden font-label text-label-sm text-success"></span>
+                <button type="button" onclick="sendCriticalSmsAlert()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container border border-info/25 font-label text-label-sm hover:opacity-90 transition-opacity">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">sms</span>
+                  <span>Zero-PII SMS Alert</span>
+                </button>
                 <button type="button" onclick="toggleAddUserForm()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white font-label text-label-sm transition-colors">
                   <span class="material-symbols-outlined text-[15px]" aria-hidden="true">person_add</span>
                   <span>Add Account</span>
@@ -1087,6 +1123,27 @@
                 </button>
               </div>
             </header>
+
+            <!-- Inline Vonage 2FA Configuration Panel -->
+            <div id="admin-2fa-editor" class="hidden rounded-DEFAULT bg-info-container/40 border border-info/30 p-gutter-md flex flex-wrap items-end justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-1 min-w-[160px]">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Vonage Verify v2 2FA</span>
+                <span id="twofa-edit-target" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">@admin</span>
+                <input id="twofa-edit-uid" type="hidden" value="" />
+              </div>
+              <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
+                <label for="twofa-edit-phone" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Phone (E.164, e.g. +491701234567)</label>
+                <input id="twofa-edit-phone" type="tel" placeholder="+491701234567 or +994501234567" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" />
+              </div>
+              <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer">
+                <input id="twofa-edit-enabled" type="checkbox" class="rounded-sm text-light-primary focus:ring-light-primary" />
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Require SMS 2FA on Login</span>
+              </label>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" onclick="saveUser2fa()" class="px-gutter-md py-gutter-xs h-[34px] rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Save 2FA</button>
+                <button type="button" onclick="close2faEditor()" class="px-gutter-sm py-gutter-xs h-[34px] rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Cancel</button>
+              </div>
+            </div>
 
             <!-- Inline Add Account Form -->
             <div id="admin-add-user-form" class="hidden rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-sm items-end">
@@ -1131,12 +1188,13 @@
                     <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Username</th>
                     <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Role</th>
                     <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Department Scope</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Vonage 2FA</th>
                     <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Status</th>
                     <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="admin-users-table-body" class="divide-y divide-light-outline-variant/40 dark:divide-dark-outline-variant/40">
-                  <tr><td colspan="6" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading team accounts...</td></tr>
+                  <tr><td colspan="7" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading team accounts...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1199,6 +1257,7 @@
     let curUser = null;
     let curRole = 'user';
     let adminUsers = [];
+    let pending2faChallengeId = null;
     let viewMode = 'summary'; // default card view mode: 'summary' | 'translated' | 'ocr'
     let allDocs = [];
     let allTasks = [];
@@ -1413,6 +1472,90 @@
       showAppShell();
     }
 
+    function showTwoFaStep(challengeId, phoneMasked) {
+      pending2faChallengeId = challengeId;
+      document.getElementById('loginForm')?.classList.add('hidden');
+      document.getElementById('demoQuickLoginBox')?.classList.add('hidden');
+      const f2 = document.getElementById('twoFaForm');
+      if (f2) {
+        f2.classList.remove('hidden');
+        f2.classList.add('flex');
+      }
+      const txt = document.getElementById('twoFaMaskedTxt');
+      if (txt) txt.textContent = `Enter the 6-digit SMS code sent via Vonage Verify v2 to ${phoneMasked || 'your phone'}.`;
+      const err = document.getElementById('twoFaError');
+      if (err) { err.textContent = ''; err.classList.add('hidden'); }
+      const inp = document.getElementById('twoFaCode');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+    }
+
+    function cancelTwoFa() {
+      pending2faChallengeId = null;
+      const f2 = document.getElementById('twoFaForm');
+      if (f2) {
+        f2.classList.add('hidden');
+        f2.classList.remove('flex');
+      }
+      document.getElementById('loginForm')?.classList.remove('hidden');
+      document.getElementById('demoQuickLoginBox')?.classList.remove('hidden');
+      showLoginError('');
+    }
+
+    async function submitTwoFa(e) {
+      e.preventDefault();
+      if (!pending2faChallengeId) { cancelTwoFa(); return; }
+      const code = (document.getElementById('twoFaCode')?.value || '').trim();
+      const errEl = document.getElementById('twoFaError');
+      const btn = document.getElementById('twoFaSubmitBtn');
+      const lbl = document.getElementById('twoFaSubmitLabel');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Verifying...';
+      try {
+        const fd = new FormData();
+        fd.append('challenge_id', pending2faChallengeId);
+        fd.append('code', code);
+        const r = await fetch('/api/auth/verify-2fa', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.detail || 'Invalid verification code');
+        cancelTwoFa();
+        applyUserSession(data.user);
+        await Promise.all([checkHealth(), loadVaultData()]);
+        if (data.user.role === 'admin') {
+          loadAdminUsers();
+          loadClickHouseAnalytics();
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Verification failed';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = 'Verify & Sign In';
+      }
+    }
+
+    async function resendTwoFa() {
+      if (!pending2faChallengeId) return;
+      const btn = document.getElementById('twoFaResendBtn');
+      const errEl = document.getElementById('twoFaError');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+      try {
+        const fd = new FormData();
+        fd.append('challenge_id', pending2faChallengeId);
+        const r = await fetch('/api/auth/resend-2fa', { method: 'POST', body: fd, credentials: 'same-origin' });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.detail || 'Could not resend SMS');
+        const txt = document.getElementById('twoFaMaskedTxt');
+        if (txt) txt.textContent = `Fresh Vonage SMS code sent to ${data.phone_masked || 'your phone'}.`;
+      } catch (err) {
+        if (errEl) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Resend SMS Code'; }
+      }
+    }
+
     async function doLogin(username, password) {
       const btn = document.getElementById('loginSubmitBtn');
       const lbl = document.getElementById('loginSubmitLabel');
@@ -1427,6 +1570,10 @@
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(data.detail || 'Invalid username or password');
         document.getElementById('loginPassword').value = '';
+        if (data.requires_2fa) {
+          showTwoFaStep(data.challenge_id, data.phone_masked);
+          return;
+        }
         applyUserSession(data.user);
         await Promise.all([checkHealth(), loadVaultData()]);
         if (data.user.role === 'admin') {
@@ -1661,6 +1808,16 @@
         const chEl = document.getElementById('admin-ch-status');
         if (chEl && h.clickhouse) {
           chEl.textContent = `ClickHouse ${h.clickhouse_version || ''} (chDB ${h.chdb_version || ''})`;
+        }
+        const vEl2 = document.getElementById('admin-vonage-status');
+        if (vEl2) {
+          if (h.vonage_2fa_configured) {
+            vEl2.className = 'text-success';
+            vEl2.textContent = 'Configured • SMS Verify v2 Ready';
+          } else {
+            vEl2.className = 'text-warning';
+            vEl2.textContent = 'Set VONAGE_API_KEY in .env';
+          }
         }
 
         const [dr, tr] = await Promise.all([
@@ -2950,11 +3107,63 @@
       } catch (e) {}
     }
 
+    function open2faEditor(userId, username, enabled, phoneMasked) {
+      const box = document.getElementById('admin-2fa-editor');
+      if (!box) return;
+      document.getElementById('twofa-edit-uid').value = userId;
+      document.getElementById('twofa-edit-target').textContent = `@${username}${phoneMasked ? ` (${phoneMasked})` : ''}`;
+      document.getElementById('twofa-edit-phone').value = '';
+      document.getElementById('twofa-edit-enabled').checked = Boolean(enabled);
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      document.getElementById('twofa-edit-phone').focus();
+    }
+
+    function close2faEditor() {
+      const box = document.getElementById('admin-2fa-editor');
+      if (!box) return;
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+
+    async function saveUser2fa() {
+      const uid = document.getElementById('twofa-edit-uid').value;
+      const phone = (document.getElementById('twofa-edit-phone').value || '').trim();
+      const enabled = document.getElementById('twofa-edit-enabled').checked ? 1 : 0;
+      const fd = new FormData();
+      fd.append('enabled', String(enabled));
+      fd.append('phone', phone);
+      const r = await apiFetch('/api/admin/users/' + uid + '/2fa', { method: 'POST', body: fd });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        alert(data.detail || 'Could not update Vonage 2FA settings');
+        return;
+      }
+      close2faEditor();
+      showToast('admin-users-toast', `Updated Vonage 2FA for @${data.username}: ${data.twofa_enabled ? 'ON (' + data.phone_masked + ')' : 'OFF'}`);
+      await Promise.all([loadAdminUsers(), loadClickHouseAnalytics()]);
+    }
+
+    async function sendCriticalSmsAlert() {
+      const phone = prompt('Enter recipient phone (E.164, e.g. +491701234567) or leave blank to use default Vonage alert number:', '');
+      if (phone === null) return;
+      const fd = new FormData();
+      fd.append('phone', phone.trim());
+      const r = await apiFetch('/api/alerts/critical-sms', { method: 'POST', body: fd });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        alert(data.detail || 'Could not send Vonage Zero-PII SMS');
+        return;
+      }
+      showToast('admin-users-toast', `Sent Zero-PII SMS via Vonage to ${data.to_masked}`);
+      loadClickHouseAnalytics();
+    }
+
     function renderAdminUsers() {
       const tbody = document.getElementById('admin-users-table-body');
       if (!tbody) return;
       if (!adminUsers.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No team accounts found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-gutter-md py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No team accounts found.</td></tr>`;
         return;
       }
       tbody.innerHTML = adminUsers.map(u => {
@@ -2967,9 +3176,14 @@
         const statusCls = u.is_active
           ? 'bg-success-container text-on-success-container'
           : 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container';
+        const twoFaCell = u.twofa_enabled
+          ? `<span class="inline-flex items-center gap-1 px-gutter-xs py-0.5 rounded-full font-mono text-[11px] bg-success-container text-on-success-container"><span class="material-symbols-outlined text-[13px]">verified_user</span>${esc(u.phone_masked || 'ON')}</span>`
+          : `<span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Off</span>`;
+        const twoFaBtn = `<button type="button" onclick="open2faEditor('${esc(u.id)}', '${esc(u.username)}', ${u.twofa_enabled ? 'true' : 'false'}, '${esc(u.phone_masked || '')}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container border border-info/25 font-label text-label-sm">${u.twofa_enabled ? 'Edit 2FA' : 'Lock 2FA'}</button>`;
         const actions = isSelf
-          ? `<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Current session</span>`
+          ? `<div class="inline-flex items-center gap-gutter-xs">${twoFaBtn}<span class="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">You</span></div>`
           : `<div class="inline-flex items-center gap-gutter-xs">
+               ${twoFaBtn}
                <button type="button" onclick="toggleAdminUser('${esc(u.id)}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest font-label text-label-sm">${u.is_active ? 'Disable' : 'Enable'}</button>
                <button type="button" onclick="deleteAdminUser('${esc(u.id)}', '${esc(u.username)}')" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm hover:opacity-90">Delete</button>
              </div>`;
@@ -2979,6 +3193,7 @@
             <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">${esc(u.username)}</td>
             <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm uppercase ${roleCls}">${esc(u.role)}</span></td>
             <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm uppercase text-light-on-surface dark:text-dark-on-surface">${esc(u.department)}</td>
+            <td class="px-gutter-md py-gutter-sm">${twoFaCell}</td>
             <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${statusCls}">${u.is_active ? 'Active' : 'Disabled'}</span></td>
             <td class="px-gutter-md py-gutter-sm text-right">${actions}</td>
           </tr>`;
