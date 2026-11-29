@@ -1339,6 +1339,92 @@ def admin_clear_vault(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[st
     record_audit("admin_clear_vault", admin["username"], admin["role"], "all", f"Cleared {d_cnt} docs, {t_cnt} tasks")
     return {"cleared_documents": d_cnt, "cleared_tasks": t_cnt, "cleared_files": f_cnt}
 
+@app.delete("/api/admin/documents/{doc_id}")
+def admin_delete_document(doc_id: str, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
+    clean_id = (doc_id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", clean_id):
+        raise HTTPException(400, "Invalid document ID")
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT id, filename, department, doc_type, sender, reference_id, amount_due, urgency FROM documents WHERE id=?",
+            (clean_id,),
+        ).fetchone()
+        if not row:
+            conn.close()
+            raise HTTPException(404, "Document not found")
+        linked_tasks = conn.execute("SELECT COUNT(*) FROM tasks WHERE doc_id=?", (clean_id,)).fetchone()[0]
+        conn.execute("DELETE FROM tasks WHERE doc_id=?", (clean_id,))
+        conn.execute("DELETE FROM documents WHERE id=?", (clean_id,))
+        conn.commit()
+        conn.close()
+
+    file_deleted = False
+    fname = (row["filename"] or "").strip()
+    if fname and re.fullmatch(r"[A-Za-z0-9._-]{1,180}", fname):
+        try:
+            target = (UPLOAD_DIR / fname).resolve()
+            if target.parent == UPLOAD_DIR.resolve() and target.is_file():
+                target.unlink()
+                file_deleted = True
+        except OSError:
+            pass
+
+    dept = (row["department"] or "operations").lower()
+    ref_plain = (_dec_str(row["reference_id"]) or "-").strip()
+    sender_plain = (_dec_str(row["sender"]) or "-").strip()
+    record_audit(
+        "admin_delete_document",
+        admin["username"],
+        admin["role"],
+        dept,
+        f"Deleted doc={clean_id} ref={ref_plain[:32]} sender={sender_plain[:36]} tasks={linked_tasks} file={int(file_deleted)}",
+    )
+    return {
+        "deleted": True,
+        "doc_id": clean_id,
+        "deleted_tasks": linked_tasks,
+        "file_deleted": file_deleted,
+        "audit_logged": True,
+    }
+
+@app.delete("/api/admin/tasks/{task_id}")
+def admin_delete_task(task_id: str, admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
+    _enforce_rate_limit(f"admin:{admin['id']}", 30, 60)
+    clean_id = (task_id or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", clean_id):
+        raise HTTPException(400, "Invalid task ID")
+    with _DB_WRITE_LOCK:
+        conn = get_db()
+        row = conn.execute(
+            "SELECT id, doc_id, owner, due_date, status, task_text, reference_id FROM tasks WHERE id=?",
+            (clean_id,),
+        ).fetchone()
+        if not row:
+            conn.close()
+            raise HTTPException(404, "Task not found")
+        conn.execute("DELETE FROM tasks WHERE id=?", (clean_id,))
+        conn.commit()
+        conn.close()
+
+    owner = (row["owner"] or "operations").lower()
+    ref_plain = (_dec_str(row["reference_id"]) or "-").strip()
+    task_plain = (_dec_str(row["task_text"]) or "").strip()
+    record_audit(
+        "admin_delete_task",
+        admin["username"],
+        admin["role"],
+        owner,
+        f"Deleted task={clean_id} doc={row['doc_id'] or '-'} due={row['due_date'] or '-'} ref={ref_plain[:24]} ({task_plain[:48]})",
+    )
+    return {
+        "deleted": True,
+        "task_id": clean_id,
+        "doc_id": row["doc_id"],
+        "audit_logged": True,
+    }
+
 @app.get("/api/admin/analytics")
 def admin_clickhouse_analytics(admin: Dict[str, Any] = Depends(require_admin)) -> Dict[str, Any]:
     _enforce_rate_limit(f"admin_olap:{admin['id']}", 30, 60)

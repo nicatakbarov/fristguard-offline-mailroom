@@ -2714,6 +2714,9 @@
                     <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_add_on</span>
                     <span class="font-label text-label-sm">Add to calendar</span>
                   </a>
+                  ${curRole === 'admin'
+                    ? `<button type="button" data-action="delete-task" data-task-id="${esc(t.id)}" data-task-label="${esc(tTitle)}" title="Delete task (Admin, audit-logged)" aria-label="Delete task" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant/70 dark:border-dark-outline-variant/70 hover:bg-light-error-container hover:text-light-on-error-container hover:border-light-error/40 transition-colors duration-state-change"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span></button>`
+                    : ''}
                 </div>
               </li>`;
           }).join('');
@@ -3011,6 +3014,7 @@
                   <span class="font-label text-label-sm">Triage</span>
                 </button>
                 ${d.first_task_id ? `<a href="/api/tasks/${esc(encodeURIComponent(d.first_task_id))}/ics" data-action="toast" data-toast-id="vault-ics-toast" data-toast-msg="Prepared .ics calendar file" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span><span class="font-label text-label-sm">.ics</span></a>` : ''}
+                ${curRole === 'admin' ? `<button type="button" data-action="delete-doc" data-doc-id="${esc(d.id)}" data-doc-label="${esc(d.reference_id || d.sender || d.id)}" title="Delete letter &amp; linked tasks (Admin, audit-logged)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-error dark:text-dark-error border border-light-error/30 dark:border-dark-error/30 hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete</span><span class="font-label text-label-sm">Delete</span></button>` : ''}
               </div>
             </td>
           </tr>`;
@@ -3121,6 +3125,7 @@
               <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
               <span>Open in Triage Workbench</span>
             </button>
+            ${curRole === 'admin' ? `<button type="button" data-action="delete-doc" data-doc-id="${esc(d.id)}" data-doc-label="${esc(d.reference_id || d.sender || d.id)}" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-error-container/70 dark:bg-dark-error-container/60 text-light-on-error-container dark:text-dark-on-error-container border border-light-error/30 dark:border-dark-error/30 hover:bg-light-error hover:text-white font-label text-label-md transition-colors"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span><span>Delete Letter (Audit Logged)</span></button>` : ''}
           </div>
         </div>
       `;
@@ -3247,6 +3252,9 @@
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">calendar_add_on</span>
                 <span>Add to calendar</span>
               </a>
+              ${curRole === 'admin'
+                ? `<button type="button" data-action="delete-task" data-task-id="${esc(t.id)}" data-task-label="${esc(title)}" title="Delete task (Admin, audit-logged)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-error dark:text-dark-error border border-light-error/30 dark:border-dark-error/30 hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container font-label text-label-sm transition-colors duration-state-change"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete</span><span>Delete</span></button>`
+                : ''}
             </div>
           </li>`;
       }).join('');
@@ -4104,6 +4112,56 @@
       await loadAdminUsers();
     }
 
+    async function deleteAdminDocument(docId, label) {
+      if (curRole !== 'admin' || !docId) return;
+      if (!confirm(`Permanently delete letter "${label || docId}" and its linked tasks from the vault?\n\nThis deletion will be permanently recorded in the Audit Trail.`)) return;
+      const r = await apiFetch('/api/admin/documents/' + encodeURIComponent(docId), { method: 'DELETE' });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        alert(data.detail || 'Could not delete document');
+        return;
+      }
+      closeModal();
+      const prevLen = sessionResults.length;
+      sessionResults = sessionResults.filter(x => x.id !== docId);
+      if (prevLen > 0) {
+        if (!sessionResults.length) clearSessionResults();
+        else {
+          activeResultIdx = Math.min(activeResultIdx, sessionResults.length - 1);
+          renderResult();
+        }
+      }
+      if (activeEvidenceDocId === docId) {
+        activeEvidenceDoc = null;
+        activeEvidenceDocId = null;
+      }
+      showToast('vault-ics-toast', `Deleted letter${data.deleted_tasks ? ` + ${data.deleted_tasks} task(s)` : ''} • Logged to Audit Trail`);
+      await loadVaultData();
+      if (curRole === 'admin') loadClickHouseAnalytics();
+    }
+
+    async function deleteAdminTask(taskId, label) {
+      if (curRole !== 'admin' || !taskId) return;
+      if (!confirm(`Permanently delete task "${label || taskId}"?\n\nThis deletion will be permanently recorded in the Audit Trail.`)) return;
+      const r = await apiFetch('/api/admin/tasks/' + encodeURIComponent(taskId), { method: 'DELETE' });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        alert(data.detail || 'Could not delete task');
+        return;
+      }
+      let changed = false;
+      for (const item of sessionResults) {
+        if (item.tasks && item.tasks.some(t => t.id === taskId)) {
+          item.tasks = item.tasks.filter(t => t.id !== taskId);
+          changed = true;
+        }
+      }
+      if (changed) renderResult();
+      showToast('tasks-toast', 'Deleted task • Logged to Audit Trail');
+      await loadVaultData();
+      if (curRole === 'admin') loadClickHouseAnalytics();
+    }
+
     async function clearTestVault() {
       if (!confirm('Clear ALL archived letters, tasks, and uploaded scans from the local vault? Team accounts will be kept.')) return;
       const r = await apiFetch('/api/admin/clear-vault', { method: 'POST' });
@@ -4146,6 +4204,8 @@
       else if (act === 'zoom-current-scan') openScanLightbox();
       else if (act === 'toggle-split-upload') toggleSplitUploadMode();
       else if (act === 'save-to-vault') saveCurrentToVault(el);
+      else if (act === 'delete-doc') deleteAdminDocument(el.dataset.docId, el.dataset.docLabel);
+      else if (act === 'delete-task') deleteAdminTask(el.dataset.taskId, el.dataset.taskLabel);
     });
 
     document.addEventListener('keydown', (e) => {
