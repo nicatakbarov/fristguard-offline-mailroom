@@ -1,6 +1,6 @@
-# Demo Letters for Judges (`10 Ready-to-Upload B2B Briefe`)
+# Demo Letters for Judges (`10 Ready-to-Upload DE & EN B2B Briefe`)
 
-Drag and drop **1 or all 10 PDFs at once** into **Scan & Triage** at `http://127.0.0.1:8000` (login as `admin` / `admin123` or `mailroom` / `mail123`) to test batch OCR, local SLM extraction, RBAC department routing, ClickHouse OLAP analytics, Offline AI Search (`steur id`, `Marmara Gümrük`, `UPS`), and the Gradium Executive Audio Briefing.
+Drag and drop **1 or all 10 PDFs at once** into **Scan & Triage** at `http://127.0.0.1:8000` (login as `admin` / `admin123` or `mailroom` / `mail123`) to test batch OCR, local SLM extraction, RBAC department routing, ClickHouse OLAP analytics, Offline AI Search (`steur id`, `ServerFarm`, `UPS`, `Kanzlei Hartmann`), and the Gradium Executive Audio Briefing.
 
 | # | File | Lang | Dept | Urgency | Key Edge Case Tested |
 | :---: | :--- | :---: | :---: | :---: | :--- |
@@ -9,7 +9,7 @@ Drag and drop **1 or all 10 PDFs at once** into **Scan & Triage** at `http://127
 | 3 | `03_hr_auslaenderbehoerde_muenchen_DE.pdf` | DE | HR | High | Immigration permit deadline `2026-12-16` (visible only to `hr`/`mailroom`/`admin`) |
 | 4 | `04_operations_zollamt_koeln_DE.pdf` | DE | OPERATIONS | Critical | Airport customs EORI & packing list deadline `2026-12-02` |
 | 5 | `05_legal_kanzlei_hartmann_lawsuit_DE.pdf` | DE | LEGAL | Critical | **Multi-deadline** labor court lawsuit (`2026-12-11` defense & `2026-12-18` hearing) |
-| 6 | `06_finance_marmara_gumruk_TR.pdf` | TR | FINANCE | Critical | **Turkish cross-month relative deadline** (`22.11 + 10 gün` → `2026-12-02`), `980.00 EUR` |
+| 6 | `06_finance_serverfarm_overdue_EN.pdf` | EN | FINANCE | Critical | **English relative deadline** (`24.11 + 5 days` → `2026-11-29`), OCR noise (`0verdue`), `1,290.00 EUR`, IBAN |
 | 7 | `07_operations_ups_supply_chain_EN.pdf` | EN | OPERATIONS | Critical | English logistics notice (`1Z999AA101`, `45 EUR/day` storage fee after `2026-12-03`) |
 | 8 | `08_legal_rechtsanwaelte_bauer_DE.pdf` | DE | LEGAL | High | Law firm claim escalation (`Az: RB-502/26`, decision due `2026-12-08`) |
 | 9 | `09_operations_tuev_rheinland_DE.pdf` | DE | OPERATIONS | High | Mandatory scheduled **TÜV safety inspection** (`2026-12-05`) |

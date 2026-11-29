@@ -174,8 +174,8 @@ chmod +x start.sh
 ```
 Open **http://127.0.0.1:8000** in your browser. (`start.sh` sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, starts `llama-server` on `:8080` with 2 parallel slots, and launches FastAPI on `:8000`.)
 
-### 8. Try Immediately with 10 Ready-to-Upload Demo Letters
-We included **10 realistic multilingual B2B PDF letters** (`DE`, `EN`, `TR` across Finance, Legal, HR & Operations) directly in [`demo-letters/`](demo-letters/) — drag and drop 1 or all 10 PDFs at once into **Scan & Triage**!
+### 8. Try Immediately with 10 Ready-to-Upload Demo Letters (DE & EN)
+We included **10 realistic German & English B2B PDF letters** across Finance, Legal, HR & Operations directly in [`demo-letters/`](demo-letters/) — drag and drop 1 or all 10 PDFs at once into **Scan & Triage**!
 *(Optional: generate all 20 stress-test PDFs locally with `.venv312/bin/python b2b-app/generate_test_pdfs.py`.)*
 
 ---
@@ -205,7 +205,7 @@ We included **10 realistic multilingual B2B PDF letters** (`DE`, `EN`, `TR` acro
 │   └── test_e2e.py             # End-to-end API smoke test
 ├── b2b-mailroom/               # Iteration 1 Distil Labs dataset (train/test JSONL, config, prompt)
 ├── b2b-mailroom-iter2/         # Iteration 2 Distil Labs config & targeted generation instructions
-├── demo-letters/               # 10 ready-to-upload multilingual B2B demo PDFs for judges (DE/EN/TR)
+├── demo-letters/               # 10 ready-to-upload German & English B2B demo PDFs for judges
 ├── docs/
 │   ├── API_AND_ARCHITECTURE.md # Complete REST API reference, concurrency & security model
 │   └── RUN_LOG.md              # Distil Labs Iter 1→2 log + 20-way concurrent stress-test log
