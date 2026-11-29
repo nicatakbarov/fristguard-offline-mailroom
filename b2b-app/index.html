@@ -564,17 +564,6 @@
                   </div>
                 </div>
 
-                <!-- Sample Letter Pills (Admin testing only) -->
-                <div id="sample-letters-section" class="hidden flex-col gap-gutter-xs">
-                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Quick sample letters (Admin)</span>
-                  <div id="sample-pills" class="flex flex-wrap items-center gap-gutter-xs">
-                    <button onclick="fillSample('finanzamt', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Finanzamt Tax</button>
-                    <button onclick="fillSample('mahnung', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Final Mahnung</button>
-                    <button onclick="fillSample('customs', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Customs (TR)</button>
-                    <button onclick="fillSample('contract', this)" type="button" class="sample-pill inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">SaaS Contract</button>
-                  </div>
-                </div>
-
                 <!-- Raw Letter Text Area -->
                 <div class="flex flex-col gap-gutter-xs">
                   <label for="rawText" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Paste letter text</label>
@@ -1430,13 +1419,6 @@
   </div>
 
   <script>
-    const SAMPLES = {
-      finanzamt: "Finanzamt Berlin-Mitte | Datum: 24.11.2026 | Steuernummer: 30/215/44819\nVollstreckungsankündigung: Offene Umsatzsteuer Q3/2026 in Höhe von 2.450,00 EUR.\nBitte überweisen Sie bis spätestens 08.12.2026 auf IBAN DE32500000000050001500, sonst Kontopfändung.",
-      mahnung: "Kanzlei Weber & Partner | 21.11.2026 | Az: 2026-KW-991\nLetzte Mahnung vor gerichtlichem Mahnverfahren!\nRechnung Nr. RE-4410 über 1.840,00 EUR ist unbezahlt. Zahlen Sie innerhalb von 10 Tagen auf IBAN DE89370400440532013000.",
-      customs: "Marmara Gümrük Müşavirliği | Tarih: 25.11.2026 | Beyanname: MGM-118\nBerlin deposuna gelen sevkiyat için ithalat vergisi farkı 980,00 EUR tutarındaki ödeme 7 gün içinde yapılmalıdır, aksi halde mallar gümrükten çekilemez.",
-      contract: "CloudHost EU GmbH | Date: 2026-11-22 | Contract: CH-9981\nNotice of annual price increase: Starting 2027-01-01 monthly fee increases to 499 EUR. Special written termination right expires on 2026-12-18."
-    };
-
     const DOC_TYPE_LABELS = {
       tax: 'Tax Assessment Notice',
       invoice_mahnung: 'Overdue Invoice / Mahnung',
@@ -1650,7 +1632,6 @@
       const brandSub = document.getElementById('brand-subtitle');
       const lockedNotice = document.getElementById('admin-locked-notice');
       const adminContent = document.getElementById('admin-only-content');
-      const sampleSection = document.getElementById('sample-letters-section');
 
       if (adminTab) adminTab.classList.toggle('hidden', !isAdmin);
       if (slmPill) slmPill.classList.toggle('hidden', !isAdmin);
@@ -1662,10 +1643,6 @@
       }
       if (lockedNotice) lockedNotice.classList.toggle('hidden', isAdmin);
       if (adminContent) adminContent.classList.toggle('hidden', !isAdmin);
-      if (sampleSection) {
-        sampleSection.classList.toggle('hidden', !isAdmin);
-        sampleSection.classList.toggle('flex', isAdmin);
-      }
 
       // Department-scoped filters in Vault & Tasks
       const vaultPills = document.getElementById('dept-filter-pills');
@@ -2029,24 +2006,6 @@
       }
     }
 
-    function fillSample(k, btn) {
-      toggleAdvancedIntake(true);
-      queuedFiles = [];
-      document.getElementById('imgInput').value = '';
-      document.getElementById('imgPreview').classList.add('hidden');
-      document.getElementById('dropTitle').textContent = 'Drop PDF or photo here';
-      document.getElementById('fileLabel').textContent = 'Sample letter loaded · Stays on your device';
-      document.getElementById('rawText').value = SAMPLES[k] || '';
-      document.getElementById('statusMsg').textContent = 'Ready to analyze';
-
-      document.querySelectorAll('.sample-pill').forEach(b => {
-        const sel = b === btn;
-        b.className = sel
-          ? 'sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 transition-colors duration-state-change ease-state-change'
-          : 'sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change';
-      });
-    }
-
     function computeSlaInfo(dueDateStr, isDone) {
       if (isDone) return { label: 'Done', urgent: false, overdue: false, cls: 'bg-success-container text-on-success-container' };
       if (!dueDateStr) return { label: 'Open', urgent: false, overdue: false, cls: 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant' };
@@ -2209,9 +2168,6 @@
       const rawEl = document.getElementById('rawText');
       if (rawEl) rawEl.value = '';
       updateSelectedUI();
-      document.querySelectorAll('.sample-pill').forEach(b => {
-        b.className = 'sample-pill inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change';
-      });
     }
 
     function pushSessionResult(res, autoScrollToNew = false) {
