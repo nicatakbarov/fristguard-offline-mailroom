@@ -23,6 +23,14 @@ LANG_MAP = {"de": "deu_Latn", "en": "eng_Latn", "tr": "tur_Latn", "az": "azj_Lat
 
 app = FastAPI(title="FristGuard B2B Offline Mailroom")
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 _nllb_tok = _nllb_mod = _emb_tok = _emb_mod = None
 _SLM_SEM = threading.Semaphore(2)
 _NLLB_LOCK = threading.Lock()
@@ -375,6 +383,7 @@ def auth_login(username: str = Form(...), password: str = Form(...)) -> JSONResp
         key=COOKIE_NAME,
         value=token,
         httponly=True,
+        secure=os.environ.get("COOKIE_SECURE", "0") == "1",
         samesite="lax",
         max_age=SESSION_DAYS * 86400,
         path="/",
@@ -491,18 +500,26 @@ def admin_clear_vault(_: Dict[str, Any] = Depends(require_admin)) -> Dict[str, A
 
 @app.get("/api/uploads/{fname}")
 def get_upload(fname: str, user: Dict[str, Any] = Depends(get_current_user)):
+    if not fname or "/" in fname or "\\" in fname or ".." in fname:
+        raise HTTPException(status_code=400, detail="Invalid filename")
     safe_name = Path(fname).name
-    p = UPLOAD_DIR / safe_name
-    if not p.exists(): raise HTTPException(404)
+    conn = get_db()
+    row = conn.execute(
+        "SELECT filename, department, created_by FROM documents WHERE filename=?",
+        (safe_name,),
+    ).fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(status_code=404)
     if not _has_all_dept_access(user):
-        conn = get_db()
-        row = conn.execute("SELECT department, created_by FROM documents WHERE filename=?", (safe_name,)).fetchone()
-        conn.close()
-        if not row:
-            raise HTTPException(status_code=403, detail="Access restricted to your department")
         if (row["department"] or "").lower() != user["department"].lower() and (row["created_by"] or "") != user["username"]:
             raise HTTPException(status_code=403, detail="Access restricted to your department")
-    return FileResponse(str(p))
+    upload_root = UPLOAD_DIR.resolve()
+    db_fname = Path(row["filename"]).name
+    target_path = (upload_root / db_fname).resolve()
+    if not target_path.is_relative_to(upload_root) or not target_path.is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(str(target_path))
 
 @app.post("/api/process")
 def process_letter(
@@ -514,9 +531,14 @@ def process_letter(
     saved_name, ocr_text = "", (raw_text or "").strip()
     if file is not None and file.filename:
         raw_bytes = file.file.read()
-        saved_name = f"{uuid.uuid4().hex[:8]}_{Path(file.filename).name}"
-        (UPLOAD_DIR / saved_name).write_bytes(raw_bytes)
-        try: ocr_text = ocr_file(raw_bytes, file.filename)
+        clean_orig = re.sub(r"[^A-Za-z0-9._-]", "_", Path(file.filename).name)[:80]
+        saved_name = f"{uuid.uuid4().hex[:8]}_{clean_orig}"
+        upload_root = UPLOAD_DIR.resolve()
+        dest_path = (upload_root / saved_name).resolve()
+        if not dest_path.is_relative_to(upload_root):
+            raise HTTPException(status_code=400, detail="Invalid upload filename")
+        dest_path.write_bytes(raw_bytes)
+        try: ocr_text = ocr_file(raw_bytes, saved_name)
         except Exception as e: raise HTTPException(status_code=400, detail=f"OCR error: {e}")
     if not ocr_text: raise HTTPException(status_code=400, detail="Empty text or unreadable image.")
 
