@@ -611,33 +611,26 @@
                   <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Original scan</span>
                 </div>
 
-                <!-- Compact 1 / N Batch Stepper + Add + Clear -->
-                <div class="flex items-center gap-gutter-xs shrink-0">
-                  <button id="splitPrevBtn" type="button" onclick="stepCarousel(-1)" aria-label="Previous letter" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container disabled:opacity-40 transition-colors">
+                <!-- Clean Rounded-Full 1 / N Batch Stepper -->
+                <div id="batch-stepper" class="flex items-center gap-gutter-xs shrink-0">
+                  <button id="splitPrevBtn" type="button" onclick="stepCarousel(-1)" aria-label="Previous letter" class="w-7 h-7 rounded-full border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high disabled:opacity-40 transition-colors">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_left</span>
                   </button>
                   <span id="splitCounter" class="font-mono text-mono-sm px-gutter-xs text-light-on-surface dark:text-dark-on-surface tabular-nums">1 / 1</span>
-                  <button id="splitNextBtn" type="button" onclick="stepCarousel(1)" aria-label="Next letter" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container disabled:opacity-40 transition-colors">
+                  <button id="splitNextBtn" type="button" onclick="stepCarousel(1)" aria-label="Next letter" class="w-7 h-7 rounded-full border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high disabled:opacity-40 transition-colors">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
-                  </button>
-                  <button type="button" onclick="toggleSplitUploadMode(true)" class="ml-1 inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container transition-colors">
-                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
-                    <span>Add</span>
-                  </button>
-                  <button type="button" onclick="clearSessionResults()" title="Clear batch" aria-label="Clear batch" class="w-7 h-7 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error transition-colors">
-                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
                   </button>
                 </div>
               </header>
 
-              <!-- Active Original Scan / PDF / Raw Text Canvas -->
-              <div id="splitScanCanvas" class="rounded-DEFAULT overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container"></div>
+              <!-- Active Original Scan / PDF / Raw Text Canvas (with floating Remove & Zoom pills) -->
+              <div id="splitScanCanvas" class="relative rounded-DEFAULT overflow-hidden border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-low dark:bg-dark-surface-container"></div>
 
-              <!-- Filename + Batch Filmstrip -->
+              <!-- Filename + Upload Count + 5-Column Batch Filmstrip -->
               <div class="flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   <span id="splitFilename" class="font-mono text-mono-sm truncate">scan.png</span>
-                  <span id="splitBatchMeta" class="font-label text-label-sm shrink-0">Side-by-side verification</span>
+                  <span id="splitBatchMeta" class="font-label text-label-sm shrink-0">1 letter uploaded</span>
                 </div>
                 <div id="splitFilmstrip" class="hidden grid grid-cols-5 gap-gutter-xs pt-1" role="tablist" aria-label="Uploaded scan thumbnails"></div>
               </div>
@@ -1423,6 +1416,19 @@
     </div>
   </div>
 
+  <!-- Zoom Lightbox Modal (Original Scan High-Res Inspection) -->
+  <div id="scan-lightbox" onclick="if(event.target===this) closeScanLightbox()" role="dialog" aria-modal="true" aria-label="Zoomed original scan" class="hidden fixed inset-0 z-50 bg-dark-surface/80 flex items-center justify-center p-gutter-md sm:p-gutter-lg">
+    <div class="w-full max-w-3xl rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex flex-col max-h-[90vh]">
+      <header class="px-gutter-md py-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-gutter-sm shrink-0">
+        <span id="lightbox-filename" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface truncate">scan.png</span>
+        <button id="close-lightbox-btn" onclick="closeScanLightbox()" type="button" aria-label="Close zoom view" class="w-8 h-8 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div id="lightbox-body" class="p-gutter-md bg-light-surface-container-low dark:bg-dark-surface-container flex justify-center overflow-y-auto"></div>
+    </div>
+  </div>
+
   <script>
     const SAMPLES = {
       finanzamt: "Finanzamt Berlin-Mitte | Datum: 24.11.2026 | Steuernummer: 30/215/44819\nVollstreckungsankündigung: Offene Umsatzsteuer Q3/2026 in Höhe von 2.450,00 EUR.\nBitte überweisen Sie bis spätestens 08.12.2026 auf IBAN DE32500000000050001500, sonst Kontopfändung.",
@@ -1911,7 +1917,7 @@
     }
 
     function toggleSplitUploadMode(showUpload) {
-      splitForceUpload = Boolean(showUpload);
+      splitForceUpload = typeof showUpload === 'boolean' ? showUpload : !splitForceUpload;
       syncSplitLeftColumn();
     }
 
@@ -1930,6 +1936,10 @@
         splitCard.classList.toggle('flex', showSplit);
       }
       if (backBtn) backBtn.classList.toggle('hidden', !hasResults);
+      const toggleLbl = document.getElementById('toggle-upload-label');
+      const toggleIcon = document.getElementById('toggle-upload-icon');
+      if (toggleLbl) toggleLbl.textContent = splitForceUpload ? 'Back to scan' : 'Add Letter';
+      if (toggleIcon) toggleIcon.textContent = splitForceUpload ? 'arrow_back' : 'add';
     }
 
     async function setSearchLang(lang) {
@@ -2254,6 +2264,76 @@
       scrollToResult(next);
     }
 
+    function removeCurrentScan() {
+      if (!sessionResults.length) return;
+      sessionResults.splice(activeResultIdx, 1);
+      if (sessionResults.length === 0) {
+        clearSessionResults();
+        return;
+      }
+      activeResultIdx = Math.min(activeResultIdx, sessionResults.length - 1);
+      lastResult = sessionResults[activeResultIdx];
+      renderResult();
+    }
+
+    function openScanLightbox() {
+      const item = sessionResults[activeResultIdx] || lastResult;
+      if (!item) return;
+      const lb = document.getElementById('scan-lightbox');
+      const fnEl = document.getElementById('lightbox-filename');
+      const bodyEl = document.getElementById('lightbox-body');
+      const fname = item.filename || '';
+      const cleanName = fname ? fname.replace(/^[a-f0-9]{8}_/, '') : 'pasted_letter.txt';
+      const isPdf = fname.toLowerCase().endsWith('.pdf');
+      const isImg = Boolean(fname) && !isPdf;
+      if (fnEl) fnEl.textContent = cleanName;
+      if (bodyEl) {
+        if (isImg) {
+          bodyEl.innerHTML = `<img src="/api/uploads/${esc(encodeURIComponent(fname))}" alt="Zoomed scanned letter" class="max-h-[75vh] w-auto object-contain rounded-sm border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-white" />`;
+        } else {
+          bodyEl.innerHTML = `
+            <div class="w-full flex flex-col gap-gutter-sm">
+              ${isPdf ? `<div class="flex justify-end"><a href="/api/uploads/${esc(encodeURIComponent(fname))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Open PDF in New Tab</a></div>` : ''}
+              <pre class="w-full max-h-[70vh] overflow-y-auto rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap leading-relaxed">${esc(item.ocr_text || '')}</pre>
+            </div>`;
+        }
+      }
+      if (lb) lb.classList.remove('hidden');
+    }
+
+    function closeScanLightbox() {
+      document.getElementById('scan-lightbox')?.classList.add('hidden');
+    }
+
+    async function saveCurrentToVault(btn) {
+      const item = sessionResults[activeResultIdx] || lastResult;
+      if (!item) return;
+      const toastEl = document.getElementById('vault-save-toast');
+      const lblEl = document.getElementById('save-vault-label');
+      if (btn) btn.disabled = true;
+      try {
+        await loadVaultData();
+        item._vaultSaved = true;
+        if (toastEl) {
+          toastEl.textContent = 'Saved to Document Vault';
+          toastEl.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          toastEl.classList.add('text-success');
+        }
+        if (lblEl) lblEl.textContent = 'Saved ✓';
+        setTimeout(() => {
+          if (toastEl) {
+            toastEl.textContent = 'Archived in Document Vault';
+            toastEl.classList.remove('text-success');
+            toastEl.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          }
+          if (lblEl) lblEl.textContent = 'Save to Vault';
+          if (btn) btn.disabled = false;
+        }, 2200);
+      } catch (e) {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function renderSplitScanColumn(item) {
       const canvas = document.getElementById('splitScanCanvas');
       const fnEl = document.getElementById('splitFilename');
@@ -2272,21 +2352,25 @@
       const isPdf = fname.toLowerCase().endsWith('.pdf');
       const isImg = Boolean(fname) && !isPdf;
       if (fnEl) fnEl.textContent = fname ? fname.replace(/^[a-f0-9]{8}_/, '') : 'pasted_letter.txt';
-      if (metaEl) metaEl.textContent = total > 1 ? `${total} letters in batch` : 'Side-by-side verification';
+      if (metaEl) metaEl.textContent = `${total} ${total === 1 ? 'letter' : 'letters'} uploaded`;
 
       if (canvas) {
         if (isImg) {
           canvas.innerHTML = `
-            <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="group relative block w-full text-left bg-white dark:bg-dark-surface-container">
-              <img src="/api/uploads/${esc(encodeURIComponent(fname))}" alt="Scanned letter preview" class="w-full max-h-[500px] object-contain object-top bg-white" />
-              <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-inverse-surface/85 text-light-inverse-on-surface font-label text-label-sm opacity-90 group-hover:opacity-100">
-                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">zoom_in</span>
-                <span>Inspect</span>
-              </span>
-            </button>`;
+            <div class="relative w-full bg-white dark:bg-dark-surface-container">
+              <img src="/api/uploads/${esc(encodeURIComponent(fname))}" alt="Scanned letter preview" class="w-full h-[460px] object-contain object-top bg-white" />
+              <button type="button" data-action="remove-current-scan" aria-label="Remove current scan" class="absolute top-3 right-3 inline-flex items-center gap-1 px-gutter-sm py-1 rounded-full bg-dark-surface/65 backdrop-blur-sm text-white border border-white/25 font-label text-label-sm hover:bg-light-error hover:border-light-error transition-colors">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">delete</span>
+                <span>Remove</span>
+              </button>
+              <button type="button" data-action="zoom-current-scan" aria-label="Zoom original scan" class="absolute bottom-3 right-3 inline-flex items-center gap-1 px-gutter-sm py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high/95 text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-label text-label-sm shadow-sm hover:bg-light-surface-container-lowest transition-colors">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">zoom_in</span>
+                <span>Zoom</span>
+              </button>
+            </div>`;
         } else {
           canvas.innerHTML = `
-            <div class="p-gutter-md flex flex-col gap-gutter-sm min-h-[360px] max-h-[500px] bg-light-surface-container-lowest dark:bg-dark-surface-container">
+            <div class="p-gutter-md flex flex-col gap-gutter-sm h-[460px] bg-light-surface-container-lowest dark:bg-dark-surface-container">
               <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
                 <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">${isPdf ? 'picture_as_pdf' : 'description'}</span>
@@ -2294,7 +2378,14 @@
                 </span>
                 <div class="flex items-center gap-gutter-xs">
                   ${isPdf ? `<a href="/api/uploads/${esc(encodeURIComponent(fname))}" target="_blank" rel="noopener noreferrer" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">Open PDF</a>` : ''}
-                  <button type="button" data-action="open-doc" data-doc-id="${esc(item.id)}" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Expand</button>
+                  <button type="button" data-action="zoom-current-scan" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high transition-colors">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">zoom_in</span>
+                    <span>Zoom</span>
+                  </button>
+                  <button type="button" data-action="remove-current-scan" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error hover:text-white transition-colors">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">delete</span>
+                    <span>Remove</span>
+                  </button>
                 </div>
               </div>
               <pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap overflow-y-auto flex-1 leading-relaxed">${esc(item.ocr_text || '')}</pre>
@@ -2563,6 +2654,13 @@
       await loadVaultData();
     }
 
+    function _hasFieldVal(v) {
+      if (v === null || v === undefined) return false;
+      const s = String(v).trim();
+      if (!s) return false;
+      return !['-', '—', 'none', 'null', 'n/a', 'not required', 'unknown'].includes(s.toLowerCase());
+    }
+
     function renderSingleResultCard(item, idx, total) {
       const d = item.extracted || {};
       const dept = (d.route_to_department || 'operations').toUpperCase();
@@ -2571,7 +2669,7 @@
       const tasks = item.tasks || [];
       const firstDue = (tasks[0] && tasks[0].due_date) || '';
       const firstSla = firstDue ? computeSlaInfo(firstDue, tasks[0].status === 'done') : null;
-      const urgLabel = firstDue ? `${urg} • ${firstSla ? firstSla.label : 'Due ' + firstDue}` : (urg === 'NORMAL' ? 'Notice only' : urg);
+      const urgLabel = firstDue ? (firstSla ? firstSla.label : `Due ${firstDue}`) : (urg === 'NORMAL' ? 'Notice only' : urg);
       const urgCls = urg === 'CRITICAL'
         ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container'
         : (urg === 'HIGH' ? 'bg-warning-container text-on-warning-container' : 'bg-success-container text-on-success-container');
@@ -2592,6 +2690,41 @@
              ${['FINANCE', 'LEGAL', 'HR', 'OPERATIONS'].map(opt => `<option value="${opt.toLowerCase()}" ${dept === opt ? 'selected' : ''}>${{ FINANCE: 'Finance', LEGAL: 'Legal', HR: 'HR', OPERATIONS: 'Operations' }[opt]}</option>`).join('')}
            </select>`
         : `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">${esc(deptPretty)}</span>`;
+
+      // Conditional Fields (DEV SPEC): Only render Amount, Sender, Reference, IBAN when non-empty data exists
+      const hasAmount = _hasFieldVal(d.amount_due);
+      const ledgerCells = [];
+      if (_hasFieldVal(d.sender)) {
+        ledgerCells.push(`
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sender</span>
+            <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(d.sender)}</p>
+          </div>`);
+      }
+      if (_hasFieldVal(d.reference_id)) {
+        ledgerCells.push(`
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reference</span>
+            <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.reference_id)}</p>
+          </div>`);
+      }
+      if (_hasFieldVal(d.iban)) {
+        ledgerCells.push(`
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">IBAN</span>
+              <button data-action="copy-text" data-copy-val="${esc(d.iban)}" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[13px]" aria-hidden="true">content_copy</span>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(d.iban)}</p>
+          </div>`);
+      }
+      const ledgerGridCls = ledgerCells.length === 1 ? 'sm:grid-cols-1' : (ledgerCells.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3');
+      const ledgerRowHtml = ledgerCells.length
+        ? `<div class="grid grid-cols-1 ${ledgerGridCls} gap-gutter-md py-gutter-md border-y border-light-outline-variant/60 dark:border-dark-outline-variant/60">${ledgerCells.join('')}</div>`
+        : '';
 
       const toastId = `scan-ics-toast-${item.id}`;
       const tasksHtml = tasks.length === 0
@@ -2647,22 +2780,23 @@
 
       return `
         <article class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant border-l-4 border-l-light-primary dark:border-l-dark-primary p-gutter-lg flex flex-col gap-gutter-lg">
-          <!-- Signature Document Brief Header (Stitch 6 Option 2) -->
+          <!-- Signature Document Brief Header -->
           <header class="flex flex-wrap items-start justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-xs max-w-md">
               <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">${esc(docTitle)}</h1>
               <div class="flex flex-wrap items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                <span class="inline-flex items-center gap-gutter-xs">
-                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mail</span>
-                  <span class="font-body text-body-sm">Triaged <span class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${esc(item.created_at || '')}</span></span>
-                </span>
+                ${_hasFieldVal(item.created_at) ? `
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">mail</span>
+                    <span class="font-body text-body-sm">Triaged <span class="font-mono text-mono-sm tabular-nums text-light-on-surface dark:text-dark-on-surface">${esc(item.created_at)}</span></span>
+                  </span>` : ''}
                 ${deptBadgeOrSelect}
                 ${adminMeta}
               </div>
             </div>
 
             <div class="flex flex-col items-end gap-gutter-xs">
-              <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.amount_due || 'No payment')}</p>
+              ${hasAmount ? `<p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.amount_due)}</p>` : ''}
               <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full ${urgCls} font-label text-label-sm tabular-nums">
                 <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
                 <span>${esc(urgLabel)}</span>
@@ -2670,24 +2804,8 @@
             </div>
           </header>
 
-          <!-- 3-Column Hairline Ledger Row (Sender | Reference | IBAN) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md py-gutter-md border-y border-light-outline-variant/60 dark:border-dark-outline-variant/60">
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sender</span>
-              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">${esc(d.sender || '-')}</p>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reference</span>
-              <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">${esc(d.reference_id || '-')}</p>
-            </div>
-            <div class="flex flex-col gap-gutter-xs">
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">IBAN</span>
-                ${d.iban ? `<button data-action="copy-text" data-copy-val="${esc(d.iban)}" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 font-label text-label-sm hover:bg-light-surface-container"><span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copy</span></button>` : ''}
-              </div>
-              <p class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums break-all">${esc(d.iban || 'Not required')}</p>
-            </div>
-          </div>
+          <!-- Conditional Hairline Ledger Row (only non-empty Sender / Reference / IBAN) -->
+          ${ledgerRowHtml}
 
           <!-- Summary / Translated Letter / Original + On-Demand Language Pills -->
           <div class="flex flex-col gap-gutter-sm">
@@ -2732,6 +2850,21 @@
 
             <ul class="flex flex-col gap-gutter-sm">${tasksHtml}</ul>
           </div>
+
+          <!-- Unified Intake & Save to Vault Footer -->
+          <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+            <span id="vault-save-toast" role="status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${item._vaultSaved ? 'Archived in Document Vault' : 'Ready to archive in Document Vault'}</span>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button id="toggle-upload-btn" type="button" data-action="toggle-split-upload" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high transition-colors">
+                <span id="toggle-upload-icon" class="material-symbols-outlined text-[17px]" aria-hidden="true">${splitForceUpload ? 'arrow_back' : 'add'}</span>
+                <span id="toggle-upload-label">${splitForceUpload ? 'Back to scan' : 'Add Letter'}</span>
+              </button>
+              <button id="save-vault-btn" type="button" data-action="save-to-vault" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white transition-colors disabled:opacity-60">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder_check</span>
+                <span id="save-vault-label">Save to Vault</span>
+              </button>
+            </div>
+          </footer>
         </article>
       `;
     }
@@ -3039,7 +3172,8 @@
     }
 
     function closeModal() {
-      document.getElementById('scan-preview-modal').classList.add('hidden');
+      document.getElementById('scan-preview-modal')?.classList.add('hidden');
+      closeScanLightbox();
     }
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -4052,6 +4186,10 @@
       else if (act === 'drawer-create-task') createTaskFromDrawer(el);
       else if (act === 'drawer-full-scan') { if (activeEvidenceDocId) openDocById(activeEvidenceDocId); }
       else if (act === 'drawer-open-brief') { if (activeEvidenceDocId) inspectInTriage(activeEvidenceDocId); }
+      else if (act === 'remove-current-scan') removeCurrentScan();
+      else if (act === 'zoom-current-scan') openScanLightbox();
+      else if (act === 'toggle-split-upload') toggleSplitUploadMode();
+      else if (act === 'save-to-vault') saveCurrentToVault(el);
     });
 
     document.addEventListener('keydown', (e) => {
