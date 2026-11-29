@@ -35,6 +35,7 @@ Running heavy local AI inference (`llama.cpp`, `NLLB-200`, `MiniLM-L12`) concurr
 | `POST` | `/api/auth/verify-2fa` | Public | Form: `challenge_id`, `code` | Verifies 6-digit SMS OTP with **Vonage Verify v2**, issues `HttpOnly` session cookie, and logs `login_2fa_verified` in ClickHouse Audit Trail |
 | `POST` | `/api/auth/resend-2fa` | Public | Form: `challenge_id` | Re-dispatches a fresh Vonage Verify v2 SMS code for an active 2FA challenge |
 | `POST` | `/api/admin/users/{user_id}/2fa` | Admin | Form: `enabled` (`0\|1`), `phone` (E.164) | Enables/disables Vonage SMS 2FA ("Lock It Down with 2FA") on any account |
+| `POST` | `/api/briefing/audio` | Dept-Scoped | Form: `scope` (`all\|today`), `lang`, `voice_lang` (`en\|de`) | Synthesizes a **Zero-PII Executive Audio Briefing** via **Gradium Voice AI (EU)** covering letter counts, critical/high urgency, department split, EUR exposure, earliest deadline & ≤48h SLA alerts (with offline fallback) |
 | `POST` | `/api/alerts/critical-sms` | Admin / Mailroom | Form: `phone` (optional) | Sends a strictly **Zero-PII** critical deadline count alert via Vonage SMS (zero letter text/IBAN/Tax ID) |
 | `POST` | `/api/auth/logout` | Any | — | Deletes session row from SQLite and clears `fg_session` cookie |
 | `GET` | `/api/auth/me` | User | — | Returns `{ user }` for active session (`401` if expired/revoked) |

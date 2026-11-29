@@ -353,6 +353,11 @@
               <span id="userDeptScopeTxt">FINANCE</span>
             </span>
 
+            <button id="audioBriefingBtn" onclick="openAudioBriefing()" type="button" title="Executive Audio Briefing (Gradium Voice AI)" class="inline-flex items-center gap-gutter-xs px-gutter-sm h-9 rounded-DEFAULT bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/30 dark:border-dark-primary/30 hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">graphic_eq</span>
+              <span class="font-label text-label-sm">Audio Brief</span>
+            </button>
+
             <!-- Authenticated User Chip -->
             <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
               <span id="userAvatar" class="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[11px] flex items-center justify-center shrink-0">U</span>
@@ -413,6 +418,77 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-md sm:px-page-margin py-gutter-lg">
+
+      <!-- Executive Audio Briefing Drawer (Gradium Voice AI • Zero-PII Aggregate Summary) -->
+      <section id="audioBriefingPanel" aria-label="Executive Audio Briefing" class="hidden mb-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-primary/35 dark:border-dark-primary/35 p-gutter-lg flex-col gap-gutter-md">
+        <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">graphic_eq</span>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Executive Audio Briefing</h2>
+              <span id="briefEngineBadge" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">Gradium Voice AI • Zero-PII</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Spoken summary of uploaded letters, critical count, department split, financial exposure &amp; earliest deadlines — 0 bytes of private letter text sent.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <select id="briefScopeSelect" onchange="runAudioBriefing()" aria-label="Briefing scope" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option value="all">All Vault Letters</option>
+              <option value="today">Today's Letters</option>
+            </select>
+            <select id="briefVoiceLang" onchange="runAudioBriefing()" aria-label="Spoken voice language" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option value="en">Voice: EN</option>
+              <option value="de">Voice: DE</option>
+            </select>
+            <button id="briefPlayBtn" type="button" onclick="runAudioBriefing()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-white disabled:opacity-50">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              <span id="briefPlayLbl">Play Briefing</span>
+            </button>
+            <button type="button" onclick="stopAudioBriefing()" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">stop</span>
+              <span>Stop</span>
+            </button>
+            <button type="button" onclick="closeAudioBriefing()" aria-label="Close audio briefing" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 5-Metric Executive Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
+          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Total Letters</span>
+            <div id="briefStatDocs" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</div>
+          </div>
+          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Critical / High</span>
+            <div id="briefStatCrit" class="font-headline text-headline-md text-light-error dark:text-dark-error tabular-nums">—</div>
+          </div>
+          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Exposure (EUR)</span>
+            <div id="briefStatEur" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">—</div>
+          </div>
+          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Earliest Deadline</span>
+            <div id="briefStatDue" class="font-mono text-title-md text-light-primary dark:text-dark-primary tabular-nums">—</div>
+          </div>
+          <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Urgent ≤ 48h</span>
+            <div id="briefStatUrgent" class="font-headline text-headline-md text-warning tabular-nums">—</div>
+          </div>
+        </div>
+
+        <div id="briefDeptPills" class="flex flex-wrap items-center gap-gutter-xs"></div>
+
+        <audio id="briefAudioEl" controls class="hidden w-full h-10"></audio>
+
+        <div class="rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-gutter-md flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Briefing Transcript</span>
+            <span id="briefStatusTxt" class="font-mono text-mono-sm text-success tabular-nums">Ready</span>
+          </div>
+          <p id="briefTranscriptTxt" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">Click Play Briefing to synthesize a real-time executive summary of your private mailroom.</p>
+        </div>
+      </section>
 
       <!-- =====================================================================
            TAB 1: SCAN & TRIAGE (Stitch v5 Clean User Intake)
@@ -1020,6 +1096,10 @@
                   <span>Vonage 2FA (Verify v2)</span>
                   <span id="admin-vonage-status" class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Checking .env...</span>
                 </li>
+                <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
+                  <span>Gradium Voice AI (EU)</span>
+                  <span id="admin-gradium-status" class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Checking .env...</span>
+                </li>
               </ul>
             </article>
           </div>
@@ -1327,6 +1407,7 @@
       taskStatusFilter = 'ALL';
       taskDeptFilter = 'ALL';
       closeModal();
+      closeAudioBriefing();
       clearSessionResults();
       resetIntakePanel();
       const sRes = document.getElementById('searchResults');
@@ -1817,6 +1898,16 @@
           } else {
             vEl2.className = 'text-warning';
             vEl2.textContent = 'Set VONAGE_API_KEY in .env';
+          }
+        }
+        const gEl = document.getElementById('admin-gradium-status');
+        if (gEl) {
+          if (h.gradium_configured) {
+            gEl.className = 'text-success';
+            gEl.textContent = 'Configured • Neural TTS Ready';
+          } else {
+            gEl.className = 'text-warning';
+            gEl.textContent = 'Set GRADIUM_API_KEY in .env (Fallback Ready)';
           }
         }
 
@@ -2984,6 +3075,113 @@
               </li>`;
           }).join('')}
         </ul>`;
+    }
+
+    /* =========================================================================
+       EXECUTIVE AUDIO BRIEFING (GRADIUM VOICE AI • ZERO-PII SUMMARY)
+       ========================================================================= */
+    let briefAudioUrl = null;
+
+    function stopAudioBriefing() {
+      const audioEl = document.getElementById('briefAudioEl');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function closeAudioBriefing() {
+      stopAudioBriefing();
+      const panel = document.getElementById('audioBriefingPanel');
+      if (panel) {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }
+    }
+
+    function openAudioBriefing() {
+      const panel = document.getElementById('audioBriefingPanel');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+        runAudioBriefing();
+      } else {
+        closeAudioBriefing();
+      }
+    }
+
+    async function runAudioBriefing() {
+      if (!curUser) return;
+      stopAudioBriefing();
+      const btn = document.getElementById('briefPlayBtn');
+      const lbl = document.getElementById('briefPlayLbl');
+      const stEl = document.getElementById('briefStatusTxt');
+      const scope = document.getElementById('briefScopeSelect')?.value || 'all';
+      const voiceLang = document.getElementById('briefVoiceLang')?.value || 'en';
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Generating...';
+      if (stEl) stEl.textContent = 'Querying stats & synthesizing voice...';
+
+      try {
+        const fd = new FormData();
+        fd.append('scope', scope);
+        fd.append('lang', curLang || 'en');
+        fd.append('voice_lang', voiceLang);
+        const r = await apiFetch('/api/briefing/audio', { method: 'POST', body: fd });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.detail || 'Briefing failed');
+
+        const s = data.stats || {};
+        document.getElementById('briefStatDocs').textContent = s.total_docs ?? 0;
+        document.getElementById('briefStatCrit').textContent = `${s.critical ?? 0} / ${s.high ?? 0}`;
+        document.getElementById('briefStatEur').textContent = `${Number(s.eur_exposure || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+        document.getElementById('briefStatDue').textContent = s.earliest_due ? `${s.earliest_due} (${s.earliest_dept || ''})` : 'None';
+        document.getElementById('briefStatUrgent').textContent = `${s.urgent_48h_tasks ?? 0} tasks`;
+        document.getElementById('briefTranscriptTxt').textContent = data.transcript || data.spoken_text || '';
+        document.getElementById('briefEngineBadge').textContent = `${data.engine || 'Gradium Voice AI'} • Zero-PII`;
+
+        const pillsEl = document.getElementById('briefDeptPills');
+        if (pillsEl) {
+          pillsEl.innerHTML = (s.by_department || []).map(d =>
+            `<span class="px-gutter-sm py-0.5 rounded-full font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container">${esc((d.department || '').toUpperCase())}: ${esc(d.docs)}</span>`
+          ).join('');
+        }
+
+        const audioEl = document.getElementById('briefAudioEl');
+        if (data.audio_b64 && audioEl) {
+          if (briefAudioUrl) URL.revokeObjectURL(briefAudioUrl);
+          const bin = atob(data.audio_b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const blob = new Blob([arr], { type: data.mime_type || 'audio/wav' });
+          briefAudioUrl = URL.createObjectURL(blob);
+          audioEl.src = briefAudioUrl;
+          audioEl.classList.remove('hidden');
+          audioEl.play().catch(() => {});
+          if (stEl) stEl.textContent = `Playing via Gradium EU (${data.latency_ms} ms)`;
+        } else {
+          if (audioEl) audioEl.classList.add('hidden');
+          if ('speechSynthesis' in window) {
+            const utt = new SpeechSynthesisUtterance(data.spoken_text || data.transcript || '');
+            utt.lang = voiceLang === 'de' ? 'de-DE' : 'en-US';
+            window.speechSynthesis.speak(utt);
+            if (stEl) stEl.textContent = `Local Speech Fallback (${data.latency_ms} ms)`;
+          } else if (stEl) {
+            stEl.textContent = `Transcript ready (${data.latency_ms} ms)`;
+          }
+        }
+        if (curRole === 'admin') loadClickHouseAnalytics();
+      } catch (e) {
+        if (stEl) stEl.textContent = 'Error: ' + e.message;
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = 'Play Briefing';
+      }
     }
 
     /* =========================================================================

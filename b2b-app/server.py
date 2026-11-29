@@ -1,4 +1,4 @@
-import hashlib, hmac, io, json, os, re, secrets, sqlite3, threading, time, uuid
+import base64, hashlib, hmac, io, json, os, re, secrets, sqlite3, threading, time, uuid
 from difflib import SequenceMatcher
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -12,6 +12,12 @@ except Exception:
     chdb = None
     _CHDB_VER = ""
     _CH_ENGINE_VER = ""
+try:
+    import gradium
+    _GRADIUM_AVAILABLE = True
+except Exception:
+    gradium = None
+    _GRADIUM_AVAILABLE = False
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -205,6 +211,9 @@ def _vonage_creds() -> tuple[str, str, str]:
 def _vonage_configured() -> bool:
     k, s, _ = _vonage_creds()
     return bool(k and s)
+
+def _gradium_configured() -> bool:
+    return _GRADIUM_AVAILABLE and bool(os.environ.get("GRADIUM_API_KEY", "").strip())
 
 def _vonage_start_verify(phone_digits: str) -> str:
     api_key, api_secret, brand = _vonage_creds()
@@ -532,6 +541,7 @@ def health() -> Dict[str, Any]:
         "clickhouse_version": _CH_ENGINE_VER,
         "chdb_version": _CHDB_VER,
         "vonage_2fa_configured": _vonage_configured(),
+        "gradium_configured": _gradium_configured(),
     }
 
 def _issue_session_response(row: sqlite3.Row, audit_event: str = "login_success", audit_detail: str = "Local scrypt session issued") -> JSONResponse:
@@ -779,6 +789,201 @@ def admin_configure_user_2fa(
         f"@{updated['username']} Vonage 2FA={'ON' if enable_flag else 'OFF'} ({_mask_phone(final_phone)})",
     )
     return _public_user(updated)
+
+def _build_executive_briefing(user: Dict[str, Any], scope: str = "all", lang: str = "en") -> Dict[str, Any]:
+    """Compute RBAC-scoped, strictly Zero-PII executive mailroom metrics & briefing scripts."""
+    eff_dept = _effective_dept(user, None)
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    urgent_cutoff = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+
+    conn = get_db()
+    if eff_dept:
+        all_docs_rows = conn.execute("SELECT id, created_at, department, urgency, amount_due, doc_type FROM documents WHERE LOWER(department)=LOWER(?)", (eff_dept,)).fetchall()
+        task_rows = conn.execute("SELECT due_date, owner, status FROM tasks WHERE LOWER(owner)=LOWER(?)", (eff_dept,)).fetchall()
+    else:
+        all_docs_rows = conn.execute("SELECT id, created_at, department, urgency, amount_due, doc_type FROM documents").fetchall()
+        task_rows = conn.execute("SELECT due_date, owner, status FROM tasks").fetchall()
+    conn.close()
+
+    if scope == "today":
+        docs_rows = [r for r in all_docs_rows if (r["created_at"] or "").startswith(today_str)]
+        used_scope = "today" if docs_rows else "all"
+        if not docs_rows:
+            docs_rows = all_docs_rows
+    else:
+        docs_rows = all_docs_rows
+        used_scope = "all"
+
+    total_docs = len(docs_rows)
+    crit_cnt = sum(1 for r in docs_rows if (r["urgency"] or "").lower() == "critical")
+    high_cnt = sum(1 for r in docs_rows if (r["urgency"] or "").lower() == "high")
+    norm_cnt = max(0, total_docs - crit_cnt - high_cnt)
+
+    dept_counts: Dict[str, int] = {}
+    eur_total = 0.0
+    for r in docs_rows:
+        d = (r["department"] or "operations").lower()
+        dept_counts[d] = dept_counts.get(d, 0) + 1
+        amt_str = r["amount_due"] or ""
+        m = re.search(r"([0-9]+(?:\.[0-9]+)?)", amt_str.replace(",", "."))
+        if m and ("eur" in amt_str.lower() or "€" in amt_str or amt_str.strip()):
+            try:
+                eur_total += float(m.group(1))
+            except ValueError:
+                pass
+    eur_total = round(eur_total, 2)
+
+    open_tasks = [t for t in task_rows if (t["status"] or "open") != "done"]
+    overdue_tasks = [t for t in open_tasks if t["due_date"] and len(t["due_date"]) == 10 and t["due_date"] < today_str]
+    urgent_48h_tasks = [t for t in open_tasks if t["due_date"] and len(t["due_date"]) == 10 and t["due_date"] <= urgent_cutoff]
+    dated_open = sorted((t for t in open_tasks if t["due_date"] and len(t["due_date"]) == 10), key=lambda x: x["due_date"])
+    earliest_due = dated_open[0]["due_date"] if dated_open else None
+    earliest_dept = (dated_open[0]["owner"] or "operations").upper() if dated_open else None
+
+    sorted_depts = sorted(dept_counts.items(), key=lambda kv: kv[1], reverse=True)
+    top_dept_name = sorted_depts[0][0].upper() if sorted_depts else "OPERATIONS"
+    scope_label_en = f"your {eff_dept.upper()} queue" if eff_dept else "Nordstern Mailroom"
+    scope_label_de = f"Ihre {eff_dept.upper()}-Abteilung" if eff_dept else "die Nordstern-Poststelle"
+    scope_label_tr = f"{eff_dept.upper()} departmanınız" if eff_dept else "Nordstern Posta Odası"
+    scope_label_az = f"{eff_dept.upper()} şöbəniz" if eff_dept else "Nordstern Poçt Mərkəzi"
+
+    if total_docs == 0:
+        scripts = {
+            "en": f"Executive briefing for {scope_label_en}. There are currently zero archived letters and zero open deadline tasks. Your mailroom is completely clear.",
+            "de": f"Tagesbriefing für {scope_label_de}. Derzeit liegen null archivierte Briefe und null offene Fristen vor. Alles ist erledigt.",
+            "tr": f"{scope_label_tr} için özet: Şu anda arşivlenmiş mektup ve açık son tarih görevi bulunmuyor.",
+            "az": f"{scope_label_az} üzrə xülasə: Hazırda arxivlənmiş məktub və açıq son tarix tapşırığı yoxdur.",
+        }
+    else:
+        dept_en = ", ".join(f"{cnt} in {d.upper()}" for d, cnt in sorted_depts)
+        dept_de = ", ".join(f"{cnt} in {d.upper()}" for d, cnt in sorted_depts)
+        dept_tr = ", ".join(f"{d.upper()} şubesinde {cnt}" for d, cnt in sorted_depts)
+        dept_az = ", ".join(f"{d.upper()} şöbəsində {cnt}" for d, cnt in sorted_depts)
+
+        due_en = f" Your earliest open deadline is {earliest_due} in {earliest_dept}." if earliest_due else " No immediate open deadlines are pending."
+        due_de = f" Die nächste offene Frist ist am {earliest_due} in {earliest_dept}." if earliest_due else " Es stehen keine unmittelbaren Fristen an."
+        due_tr = f" En yakın son tarih {earliest_due} ({earliest_dept})." if earliest_due else " Bekleyen acil son tarih yok."
+        due_az = f" Ən yaxın son tarix {earliest_due} ({earliest_dept})." if earliest_due else " Gözləyən təcili son tarix yoxdur."
+
+        sla_en = f" Alert: {len(urgent_48h_tasks)} open tasks are overdue or due within 48 hours." if urgent_48h_tasks else f" You have {len(open_tasks)} open deadline tasks under normal schedule."
+        sla_de = f" Achtung: {len(urgent_48h_tasks)} offene Aufgaben sind überfällig oder innerhalb von 48 Stunden fällig." if urgent_48h_tasks else f" Es gibt {len(open_tasks)} offene Fristaufgaben im normalen Zeitplan."
+        sla_tr = f" Uyarı: {len(urgent_48h_tasks)} görev gecikmiş veya 48 saat içinde doluyor." if urgent_48h_tasks else f" Toplam {len(open_tasks)} açık tapşırıq normal takvimde."
+        sla_az = f" Diqqət: {len(urgent_48h_tasks)} tapşırıq gecikib və ya 48 saat ərzində bitir." if urgent_48h_tasks else f" Cəmi {len(open_tasks)} açıq son tarix tapşırığı var."
+
+        eur_en = f" Tracked payment obligations total {eur_total:,.2f} Euros." if eur_total > 0 else ""
+        eur_de = f" Die erfassten Zahlungsverpflichtungen betragen insgesamt {eur_total:,.2f} Euro." if eur_total > 0 else ""
+        eur_tr = f" Toplam mali yükümlülük {eur_total:,.2f} Euro." if eur_total > 0 else ""
+        eur_az = f" Ümumi maliyyə öhdəliyi {eur_total:,.2f} avrodur." if eur_total > 0 else ""
+
+        scripts = {
+            "en": (
+                f"Executive briefing for {scope_label_en}. "
+                f"{total_docs} letters have been triaged locally: {crit_cnt} critical, {high_cnt} high priority, and {norm_cnt} normal. "
+                f"Department routing: {dept_en}.{eur_en}{due_en}{sla_en} "
+                f"Recommended action: review {top_dept_name} first."
+            ),
+            "de": (
+                f"Tagesbriefing für {scope_label_de}. "
+                f"{total_docs} Briefe wurden lokal verarbeitet: {crit_cnt} kritisch, {high_cnt} hohe Priorität und {norm_cnt} normal. "
+                f"Verteilung nach Abteilungen: {dept_de}.{eur_de}{due_de}{sla_de} "
+                f"Empfehlung: Beginnen Sie zuerst mit {top_dept_name}."
+            ),
+            "tr": (
+                f"{scope_label_tr} için günlük özet: Toplam {total_docs} mektup analiz edildi — "
+                f"{crit_cnt} kritik, {high_cnt} yüksek öncelikli ve {norm_cnt} normal. "
+                f"Şube dağılımı: {dept_tr}.{eur_tr}{due_tr}{sla_tr} "
+                f"Önerilen ilk adım: Önce {top_dept_name} kuyruğunu kontrol edin."
+            ),
+            "az": (
+                f"{scope_label_az} üzrə icraçı xülasə: Cəmi {total_docs} məktub analiz olunub — "
+                f"{crit_cnt} kritik, {high_cnt} yüksək prioritetli və {norm_cnt} normal. "
+                f"Şöbələr üzrə bölgü: {dept_az}.{eur_az}{due_az}{sla_az} "
+                f"Tövsiyə olunan ilk addım: Əvvəlcə {top_dept_name} bölməsini yoxlayın."
+            ),
+        }
+
+    clean_lang = (lang or "en").strip().lower()
+    if clean_lang not in scripts:
+        clean_lang = "en"
+    return {
+        "scope_used": used_scope,
+        "transcript": scripts[clean_lang],
+        "scripts": scripts,
+        "stats": {
+            "total_docs": total_docs,
+            "critical": crit_cnt,
+            "high": high_cnt,
+            "normal": norm_cnt,
+            "by_department": [{"department": d, "docs": c} for d, c in sorted_depts],
+            "eur_exposure": eur_total,
+            "open_tasks": len(open_tasks),
+            "overdue_tasks": len(overdue_tasks),
+            "urgent_48h_tasks": len(urgent_48h_tasks),
+            "earliest_due": earliest_due,
+            "earliest_dept": earliest_dept,
+            "top_dept": top_dept_name,
+        },
+    }
+
+@app.post("/api/briefing/audio")
+async def generate_executive_audio_briefing(
+    scope: str = Form("all"),
+    lang: str = Form("en"),
+    voice_lang: str = Form(""),
+    user: Dict[str, Any] = Depends(get_current_user),
+) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+    brief = _build_executive_briefing(user, scope=scope.strip().lower(), lang=lang.strip().lower())
+    # Gradium flagship voices natively speak EN & DE (plus FR/ES/PT); display transcript in any UI lang (AZ/TR/DE/EN)
+    speak_lang = (voice_lang or ("de" if lang.strip().lower() == "de" else "en")).strip().lower()
+    if speak_lang not in ("en", "de"):
+        speak_lang = "en"
+    spoken_text = brief["scripts"][speak_lang]
+
+    audio_b64: Optional[str] = None
+    engine_label = "Browser Local Speech Fallback (Set GRADIUM_API_KEY in .env for Gradium Neural Voice)"
+    gradium_error: Optional[str] = None
+
+    if _gradium_configured() and gradium is not None:
+        api_key = os.environ.get("GRADIUM_API_KEY", "").strip()
+        base_url = os.environ.get("GRADIUM_BASE_URL", "https://eu.api.gradium.ai/api/").strip() or "https://eu.api.gradium.ai/api/"
+        voice_id = os.environ.get("GRADIUM_VOICE_ID", "").strip()
+        setup: Dict[str, Any] = {"model_name": "default", "output_format": "wav"}
+        if voice_id:
+            setup["voice_id"] = voice_id
+        else:
+            setup["voice"] = "default"
+        try:
+            client = gradium.GradiumClient(base_url=base_url, api_key=api_key)
+            res = await client.tts(setup=setup, text=spoken_text)
+            if res and getattr(res, "raw_data", None):
+                audio_b64 = base64.b64encode(res.raw_data).decode("ascii")
+                engine_label = "Gradium Voice AI (EU • Neural TTS)"
+        except Exception as e:
+            gradium_error = str(e)[:180]
+            engine_label = "Browser Local Speech Fallback (Gradium offline/unreachable)"
+
+    latency_ms = int((time.perf_counter() - t0) * 1000)
+    record_audit(
+        "gradium_audio_briefing",
+        user["username"],
+        user["role"],
+        _effective_dept(user, None) or "all",
+        f"scope={brief['scope_used']} docs={brief['stats']['total_docs']} crit={brief['stats']['critical']} engine={'Gradium' if audio_b64 else 'fallback'} ({latency_ms}ms)",
+    )
+    return {
+        "audio_b64": audio_b64,
+        "mime_type": "audio/wav" if audio_b64 else None,
+        "engine": engine_label,
+        "gradium_used": bool(audio_b64),
+        "gradium_error": gradium_error,
+        "latency_ms": latency_ms,
+        "zero_pii": True,
+        "voice_lang": speak_lang,
+        "transcript": brief["transcript"],
+        "spoken_text": spoken_text,
+        "stats": brief["stats"],
+    }
 
 @app.post("/api/alerts/critical-sms")
 def send_zero_pii_critical_alert(
