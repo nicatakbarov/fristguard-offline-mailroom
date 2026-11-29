@@ -1,0 +1,35 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 2
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 500
+  output_is_json: true
+  mutators:
+  - name: focus_case
+    values:
+    - a Turkish customs, tax, or supplier payment notice with a relative deadline like 7 or 10 gün içinde
+    - a mandatory scheduled inspection or confirmed appointment such as TÜV forklift check or workplace safety check
+    - an insurance claim, utility statement, or bank credit review that routes to finance
+    - a trade registration, municipal authority, or compliance notice that routes to legal
+    - a general IT, office maintenance, or vendor brief using doc_type other routed to operations
+    target_distribution:
+    - 3
+    - 2.5
+    - 2.5
+    - 2
+    - 1.5
+  validation_instructions: >-
+    Re-derive the JSON from the letter text and reject the example if any fail:
+    (1) output is not valid JSON with the exact 9 keys;
+    (2) relative dates in German, English, or Turkish are not converted accurately from the printed letter date to YYYY-MM-DD;
+    (3) mandatory scheduled inspections or appointments are missing from deadlines;
+    (4) insurance claims, utility bills, customs fee payments, or bank reviews are wrongly routed away from finance.

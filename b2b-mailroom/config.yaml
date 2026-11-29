@@ -1,0 +1,56 @@
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 2
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 1500
+  output_is_json: true
+  mutators:
+  - name: category
+    values:
+    - a German Finanzamt tax notice or enforcement warning
+    - an overdue supplier invoice or Mahnung with IBAN and payment deadline
+    - an HR or immigration work permit notice for an employee
+    - a customs hold, freight damage claim, or logistics delivery notice
+    - a commercial contract termination, price hike, or legal cease-and-desist letter
+    - an informational or SEPA auto-debit notice that has NO action deadline
+    target_distribution:
+    - 2
+    - 2.5
+    - 1.5
+    - 2
+    - 2
+    - 2
+  - name: language
+    values:
+    - written in formal German
+    - written in English
+    - written in Turkish
+    target_distribution:
+    - 6
+    - 2.5
+    - 1.5
+  - name: deadline_style
+    values:
+    - with an explicit deadline date printed in EU format (DD.MM.YYYY)
+    - with a relative deadline such as within 7, 10, or 14 days from the letter date
+    - with no action deadline required
+    target_distribution:
+    - 4
+    - 3
+    - 2
+  validation_instructions: >-
+    Re-derive the JSON from the letter text and reject the example if any fail:
+    (1) output is not valid JSON with the exact 9 keys;
+    (2) sender, reference_id, amount_due, or iban invents values not present in the input;
+    (3) a relative deadline is converted to the wrong YYYY-MM-DD date relative to the letter date;
+    (4) deadlines is non-empty when the letter clearly says no action is required or payment is auto-debited via SEPA;
+    (5) route_to_department does not match the responsible team (finance, legal, hr, operations).

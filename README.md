@@ -1,38 +1,197 @@
-# distil labs hackathon, Nov 28-29 2026
+# FristGuard — Air-Gapped Private B2B Mailroom AI
 
-Bring your own use case, **no dataset required**. In 1.5 days, build a small language model (0.6B to 4B) for it on the distil labs platform, make it match or beat its teacher, and run it offline on your laptop.
+> **Built at Big Berlin Hack (`{Tech: Europe}` — Nov 28–29, 2026) · Distil Labs Track**
+>
+> A **100% offline, zero-egress (`0 Bytes to Cloud`)** B2B mailroom triage, deadline tracking, multilingual translation, and semantic search workstation powered by a **custom fine-tuned 2B small language model** that **beats its cloud teacher (`92.30%` vs `90.10%`)** on a MacBook.
 
-Your coding agent does the platform work with two skills: **distil-cli** (runs the jobs) and **[hackathon.md](hackathon.md)** (the hackathon's steps, settings and limits).
+---
 
-## Quick start
+## Why FristGuard?
 
-1. Clone this repo:
+European SMBs (such as our demo tenant **Nordstern GmbH · HRB 204819**) still receive mission-critical official correspondence via physical mail and PDF scans: *Finanzamt* tax assessments, *Mahnung* payment demands, *Ausländerbehörde* HR permits, *Zollamt* customs clearances, *Kanzlei* court deadlines, and *TÜV* inspections — often across **German, English, and Turkish**.
 
-   ```bash
-   git clone https://github.com/distil-labs/hackathon distil-hackathon
-   cd distil-hackathon
-   ```
+Missing a single deadline triggers bank account freezes (*Kontopfändung*), customs storage penalties, or legal defaults. Yet uploading confidential tax numbers (*Steuernummer*), IBANs, employee permits, and legal notices to cloud LLM APIs violates strict GDPR / data-residency policies.
 
-2. Open your coding agent in this folder:
-   - **Claude Code** loads the hackathon skill from `.claude/skills/distil-hackathon/` on its own.
-   - **Other agents** (Codex, Cursor and others): tell it "Read hackathon.md and follow it."
+**FristGuard solves this completely on-device:**
+- **Zero Cloud Dependency:** Works in full Airplane Mode (`HF_HUB_OFFLINE=1`, local GGUF model, local OCR, local NLLB-200, local MiniLM embeddings, local Tailwind & fonts, local SQLite WAL).
+- **Fine-Tuned Small Model Beats Cloud Teacher:** Distilled via **Distil Labs** from `zai.glm-5.3-low-thinking` (`90.10%`) into `Qwen3.5-2B` (`1.9 GB` Q8_0 GGUF), achieving **`92.30%`** LLM-as-a-Judge score (`+35.6%` over base `56.70%`).
+- **Role-Based Access Control (RBAC):** Local `scrypt` authentication with `HttpOnly` session cookies and strict server-side department isolation (`admin`, `mailroom`, `finance`, `legal`, `hr`).
+- **Battle-Tested Under 20× Concurrent Load:** 20 simultaneous multilingual PDF uploads achieved **20/20 HTTP 200**, **20/20 local SLM** (`0` fallbacks), and **100% extraction accuracy** on Deadlines, IBANs, Amounts, Senders, Reference IDs, and Department Routing.
 
-3. Say: **"Let's start."** Your agent asks what you want to build, then sets up the CLI, credits and the distil-cli skill with you.
+---
 
-No idea yet? Ask your agent for ideas. It shows a few, including a voice agent.
+## System Architecture
 
-No data yet? Describe what goes in and what comes out, and give 3 examples (or your tools, for an agent). Your agent and the platform write the test and training rows from that.
+```mermaid
+flowchart LR
+    U["Browser UI (Offline Tailwind + Local Fonts)"] -->|"Cookie Auth (scrypt + RBAC)"| API["FastAPI Backend (:8000)"]
+    API -->|"PDF / JPG / PNG / HEIC"| OCR["PyMuPDF + Tesseract OCR (DE/EN/TR)"]
+    OCR --> SLM["Local Fine-Tuned SLM: Qwen3.5-2B Q8_0 GGUF\nllama.cpp (:8080, Metal GPU, -np 2)"]
+    SLM --> POL["Company Routing Guardrails\n(Finance / Legal / HR / Ops)"]
+    POL --> TR["On-Demand Single-Lang Translator\nNLLB-200-distilled-600M (Local)"]
+    POL --> EMB["Multilingual Embeddings\nMiniLM-L12-v2 (Local)"]
+    TR --> DB[("SQLite WAL Vault\nDocuments · Tasks · Users · Sessions")]
+    EMB --> DB
+    DB --> SRCH["Hybrid Offline AI Search\nVector + Fuzzy B2B Synonyms + Local RAG"]
+    DB --> ICS["RFC 5545 .ics Calendar Export"]
+```
 
-## What is in this repo
+---
 
-| Path | What it is |
-|---|---|
-| [`hackathon.md`](hackathon.md) | The hackathon skill: steps, settings, running the model locally, pitfalls. Readable by people too |
-| `.claude/skills/distil-hackathon/SKILL.md` | The same file, where Claude Code finds it |
-| [`examples/`](examples) | 9 finished Datasets from our prep runs. References for the file format and the scores you can reach, not a menu |
-| [`examples/tools/`](examples/tools) | `merge.py` (trained adapter to a local model), `agent_loop.py` (run an agent locally), `score_local.py` (score the local model) |
+## Model Distillation & Benchmark Results
 
-## Credits and help
+### 1. Distil Labs Platform Evaluation (`b2b-mailroom` — 20 Unseen Multilingual Letters)
 
-- Every new account gets $50 at signup. For the hackathon you get **$150 on top**: post your account email in **#general** on the [distil labs Slack community](https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g).
-- The distil labs team on site: Vineeth, Maciej and Lev. Find us in person or in #general.
+| Model | Runtime | Air-Gapped | LLM-as-a-Judge | ROUGE | Ref-Free | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **FristGuard `Qwen3.5-2B` · Iter 2 (Q8_0 GGUF)** | **Local Metal (1.9 GB)** | **Yes ($0)** | **92.30%** | **79.69%** | **97.85%** | **Active · Beats Teacher** |
+| Cloud Teacher (`zai.glm-5.3-low-thinking`) | Cloud API | No (Blocked) | 90.10% | 76.95% | 100.00% | Reference Teacher |
+| FristGuard `Qwen3.5-2B` · Iter 1 | Local Metal (1.9 GB) | Yes ($0) | 88.45% | 79.52% | 96.30% | Previous Iteration |
+| Base `Qwen3.5-2B` (Un-tuned) | Local Metal | Yes | 56.70% | 61.32% | 64.35% | Baseline |
+
+### 2. Local Q8_0 GGUF Direct Verification (`127.0.0.1:8080`) & 20-Way Concurrent Stress Test
+
+| Evaluation Metric | Local GGUF Direct (20 Unseen Rows) | Full Pipeline: 20 Simultaneous PDF Uploads (Run #3) |
+| :--- | :---: | :---: |
+| **HTTP / JSON Validity** | 20 / 20 (100% valid JSON) | **20 / 20 HTTP 200** · **0 Fallbacks** · **0 Errors** |
+| **Deadlines (incl. relative & multi-date)** | **20 / 20 (100%)** | **20 / 20 (100%)** |
+| **IBAN / Amount Due / Reference / Sender** | **20 / 20 (100%)** | **20 / 20 (100%)** |
+| **Department Routing** | 16 / 20 raw SLM (80%) | **20 / 20 (100%)** with company routing policy |
+| **Latency / Throughput** | Median **2,263 ms/doc** (min 1,503 ms) | **81.84 s** total for 20 concurrent PDFs (down from 152.6 s) |
+
+> Full iteration history, error analysis (`Iter 1 → Iter 2`), and concurrency engineering logs (`Run #1 → #2 → #3`) are documented in [`docs/RUN_LOG.md`](docs/RUN_LOG.md).
+
+---
+
+## Core Features
+
+1. **Batch Scan & Triage (`Scan & Triage`):**
+   - Multi-file drag-and-drop upload (`PDF`, `PNG`, `JPG`, `HEIC`) or raw text paste with live percentage progress bar.
+   - Horizontally scrollable results carousel so every letter in a batch can be reviewed sequentially; left intake panel auto-resets after processing.
+   - Extracts 9 structured B2B fields (`doc_type`, `route_to_department`, `urgency`, `sender`, `reference_id`, `amount_due`, `iban`, `deadlines`, `summary_en`), converting relative deadlines (*"7 gün içinde"*, *"innerhalb von 14 Tagen"*) into exact `YYYY-MM-DD` ISO dates.
+2. **Fast Single-Language + On-Demand Translation (`TR | EN | DE | AZ`):**
+   - On upload, translates only the 1-sentence summary & action tasks into the single active UI language.
+   - Full letter body and alternative languages translate lazily on-demand only when clicked and are cached in SQLite.
+3. **Encrypted Local Document Vault & 1-Click Re-route (`Document Vault`):**
+   - Live department counters (`All · FINANCE · LEGAL · HR · OPERATIONS`), scan preview modal, uploader audit trail (`@username`), and 1-click **Re-route Department** for `admin` & `mailroom` (atomically syncs linked tasks).
+4. **Tasks & SLA Queue (`Tasks`):**
+   - Urgency/SLA badges (`Overdue`, `≤ 48h`, `Xd left`, `Done`), direct source-letter preview links, quick-add tasks, and single or bulk **RFC 5545 `.ics` Calendar Export** with 3-day advance `VALARM` reminders.
+5. **Hybrid Offline AI Search (`Offline AI Search`):**
+   - Combines multilingual vector similarity (`MiniLM-L12`), diacritic-folded fuzzy token matching (`steur id` → `Steuernummer`), B2B multilingual synonym expansion (`DE/EN/TR/AZ`), pinned copyable fact cards (`Steuernummer`, `IBAN`, `Amount`, `Deadline`), and a guaranteed target-language `Smart Answer` (`TR | EN | DE | AZ`).
+6. **100% Local Authentication, RBAC & Admin Console (`Admin Telemetry`):**
+   - Local `scrypt` password hashing + `HttpOnly` session cookies (`fg_session`), strict server-side department query clamping, team account management (create/disable/delete with instant session revocation), and vault reset tools.
+
+---
+
+## APIs, Frameworks & Tools Used
+
+| Layer | Technology / Tool | Role in FristGuard |
+| :--- | :--- | :--- |
+| **SLM Training & Eval** | **Distil Labs** (`distil-cli`, Teacher `zai.glm-5.3-low-thinking`, Student `Qwen3.5-2B`) | Synthetic data generation, LLM-as-a-Judge evaluation, LoRA fine-tuning (Iter 1 → Iter 2) |
+| **Local LLM Inference** | **llama.cpp** (`llama-server`, `convert_hf_to_gguf.py`, `llama-quantize`) | Serving merged `Qwen3.5-2B` Q8_0 GGUF on Apple Silicon Metal (`-np 2 -c 4096`) |
+| **Backend Framework** | **FastAPI** + **Uvicorn** + **httpx** | Async/threaded REST API, cookie auth, RBAC enforcement, semaphore-bounded concurrency |
+| **OCR & Document Parsing** | **PyMuPDF (`fitz`)**, **Tesseract OCR** (`deu+eng+tur`), **Pillow**, **pillow-heif** | Native PDF text extraction + scanned PDF/image/iPhone HEIC OCR |
+| **Offline Translation** | **Meta `facebook/nllb-200-distilled-600M`** (`transformers`, `torch`) | On-demand batched offline translation across DE, EN, TR, AZ |
+| **Offline Embeddings** | **`paraphrase-multilingual-MiniLM-L12-v2`** (`transformers`, `torch`) | Multilingual semantic vector search across archived correspondence |
+| **Database & Storage** | **SQLite 3** (WAL mode, indexed tables) + stdlib `hashlib.scrypt` / `secrets` | Persistent local vault, tasks, hashed users, session tokens |
+| **Frontend & Design** | **Google Stitch** (Material Design 3 system), **Tailwind CSS** (bundled locally), **Material Symbols** (bundled locally) | Zero-CDN responsive Light/Dark UI (`b2b-app/index.html` + `b2b-app/static/`) |
+
+> Complete REST API endpoint specifications and security details are documented in [`docs/API_AND_ARCHITECTURE.md`](docs/API_AND_ARCHITECTURE.md).
+
+---
+
+## Setup & Installation
+
+### Prerequisites
+- macOS (Apple Silicon recommended, 16 GB RAM) or Linux with Python **3.12+**
+- [Homebrew](https://brew.sh/) (macOS) for `llama.cpp` and `tesseract`
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/nicatakbarov/fristguard-offline-mailroom.git
+cd fristguard-offline-mailroom
+```
+
+### 2. Install System Dependencies (`llama.cpp` & `tesseract`)
+```bash
+brew install llama.cpp tesseract tesseract-lang
+```
+
+### 3. Create Python Virtual Environment & Install Packages
+```bash
+python3 -m venv .venv312
+.venv312/bin/pip install --upgrade pip
+.venv312/bin/pip install -r b2b-app/requirements.txt
+```
+
+### 4. Cache Offline Translation & Embedding Models (One-Time Setup)
+```bash
+.venv312/bin/python b2b-app/download_models.py
+```
+
+### 5. Build or Place the Fine-Tuned `my-model.gguf`
+Train or download the fine-tuned Distil Labs adapter (`Qwen3.5-2B` Iter 2), merge, convert, and quantize to `Q8_0`:
+```bash
+# Example workflow using Distil Labs CLI + examples/tools/merge.py
+distil slm download --destination my-model-iter2 <slm-id>
+tar -xf my-model-iter2/model.tar -C my-model-iter2
+.venv312/bin/python examples/tools/merge.py my-model-iter2 my-model-merged
+git clone --depth 1 https://github.com/ggml-org/llama.cpp llama.cpp-src
+.venv312/bin/python llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
+llama-quantize my-model-f16.gguf my-model.gguf Q8_0
+rm -rf my-model-merged my-model-f16.gguf
+```
+*(Note: If `my-model.gguf` is absent during quick UI inspection, FristGuard gracefully activates its deterministic `Offline Fallback` extractor.)*
+
+### 6. Launch Completely Offline
+```bash
+chmod +x start.sh
+./start.sh
+```
+Open **http://127.0.0.1:8000** in your browser. (`start.sh` sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, starts `llama-server` on `:8080` with 2 parallel slots, and launches FastAPI on `:8000`.)
+
+### 7. Optional: Generate 20 Multilingual Test PDFs
+```bash
+.venv312/bin/python b2b-app/generate_test_pdfs.py
+```
+
+---
+
+## Default Local Demo Accounts (Seeded Automatically on First Run)
+
+| Username | Password | Role | Department Scope | Capabilities |
+| :--- | :--- | :--- | :--- | :--- |
+| `admin` | `admin123` | `admin` | `ALL` | Full vault, Admin Telemetry, team user CRUD, sample letters, Clear Vault |
+| `mailroom` | `mail123` | `mailroom` | `ALL` | Scan & triage for all departments, 1-click document Re-route (no Admin console) |
+| `finance` | `fin123` | `user` | `FINANCE` | Strictly scoped to Finance documents, tasks, `.ics`, and search (`403` on others) |
+| `legal` | `leg123` | `user` | `LEGAL` | Strictly scoped to Legal documents, tasks, `.ics`, and search |
+| `hr` | `hr123` | `user` | `HR` | Strictly scoped to HR documents, tasks, `.ics`, and search |
+
+---
+
+## Repository Structure
+
+```text
+├── b2b-app/
+│   ├── server.py               # FastAPI server: auth, RBAC, OCR, SLM, NLLB, hybrid search, .ics
+│   ├── index.html              # Single-file air-gapped UI (Login + 5-tab workstation)
+│   ├── static/                 # Locally bundled Tailwind CSS + Instrument Sans / Red Hat / Icons
+│   ├── download_models.py      # One-time pre-cache script for NLLB-200 & MiniLM-L12
+│   ├── generate_test_pdfs.py   # Reproducible generator for 20 multilingual B2B test PDFs
+│   ├── requirements.txt        # Python dependencies
+│   └── test_e2e.py             # End-to-end API smoke test
+├── b2b-mailroom/               # Iteration 1 Distil Labs dataset (train/test JSONL, config, prompt)
+├── b2b-mailroom-iter2/         # Iteration 2 Distil Labs config & targeted generation instructions
+├── docs/
+│   ├── API_AND_ARCHITECTURE.md # Complete REST API reference, concurrency & security model
+│   └── RUN_LOG.md              # Distil Labs Iter 1→2 log + 20-way concurrent stress-test log
+├── examples/tools/             # Model merge & local scoring helpers
+├── start.sh                    # One-command air-gapped launcher (:8080 SLM + :8000 Web App)
+└── LICENSE                     # MIT License
+```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

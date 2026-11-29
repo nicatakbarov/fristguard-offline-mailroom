@@ -1,0 +1,36 @@
+# Python & virtual environments
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local model weights, adapters, GGUF binaries & llama.cpp build
+*.gguf
+*.bin
+*.safetensors
+*.tar
+my-model/
+my-model-iter2/
+my-model-merged/
+llama.cpp-src/
+
+# Local runtime state, private vault DB, user scans & logs
+b2b-app/mailroom.db
+b2b-app/mailroom.db-wal
+b2b-app/mailroom.db-shm
+b2b-app/uploads/*
+!b2b-app/uploads/.gitkeep
+b2b-app/*.log
+b2b-app/*.bak
+b2b-app/patch_batch.py
+b2b-app/clean_data.py
+b2b-app/analyze.py
+
+# Scratch / design exports / intermediate outputs
+iter1_preds.jsonl
+stitch-ui/
+test-20-letters/
+.env
+.env.*
+.DS_Store
