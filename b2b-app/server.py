@@ -499,6 +499,9 @@ def _vonage_start_verify(phone_digits: str) -> str:
         status = str(body.get("status", ""))
         if r.status_code == 200 and status == "0" and body.get("request_id"):
             return str(body["request_id"])
+        if r.status_code == 200 and status == "10" and body.get("request_id"):
+            # Reuse the active SMS OTP already sent to this phone so the user can enter it immediately
+            return str(body["request_id"])
         err_text = body.get("error_text") or f"Vonage Verify HTTP {r.status_code}"
         if status == "10":
             raise HTTPException(429, "A verification SMS was already sent to this number. Check your phone or wait 30 seconds.")
