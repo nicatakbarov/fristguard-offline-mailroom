@@ -465,8 +465,25 @@
       <section id="panel-scan" class="tab-panel active flex-col">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
 
-          <!-- LEFT COLUMN (5 cols): Minimal Intake OR Side-by-Side Original Scan + Batch Filmstrip -->
+          <!-- LEFT COLUMN (5 cols): Persistent Batch Progress + Minimal Intake OR Side-by-Side Original Scan + Batch Filmstrip -->
           <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+
+            <!-- Persistent Live Analysis / Batch Progress Card (stays visible across Scan & Split Verification states) -->
+            <div id="analyzeProgressBox" class="hidden flex-col gap-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="analyzeProgressLabel" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">Initializing...</span>
+                <div class="flex items-center gap-gutter-xs shrink-0">
+                  <span id="analyzeProgressPct" class="font-mono text-mono-sm font-semibold text-light-primary dark:text-dark-primary tabular-nums">0%</span>
+                  <button id="analyzeProgressDismiss" type="button" onclick="dismissAnalyzeProgress()" aria-label="Dismiss progress bar" class="hidden w-5 h-5 rounded-full hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              </div>
+              <div class="h-2 w-full rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                <div id="analyzeProgressBar" class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-200 ease-out" style="width: 0%"></div>
+              </div>
+              <div id="batchQueuePills" class="hidden flex-wrap items-center gap-1 pt-1"></div>
+            </div>
 
             <!-- State A: Minimal Scan Intake Card -->
             <article id="scanIntakeCard" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-lg">
@@ -499,6 +516,7 @@
                   <span>Browse files</span>
                 </span>
                 <img id="imgPreview" class="hidden max-h-40 rounded-DEFAULT border border-light-outline-variant dark:border-dark-outline-variant mt-1" alt="Selected scan preview" />
+                <div id="queuedPreviewGrid" class="hidden w-full grid grid-cols-5 gap-gutter-xs mt-1"></div>
               </label>
 
               <!-- Collapsible Advanced Toggle (Language, Sample Letters, Raw Text) -->
@@ -545,17 +563,6 @@
                   <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
                   <span id="runBtnLabel" class="font-label text-label-lg">Analyze letter</span>
                 </button>
-              </div>
-
-              <!-- Live Analysis Progress Bar -->
-              <div id="analyzeProgressBox" class="hidden flex-col gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50">
-                <div class="flex items-center justify-between gap-gutter-sm">
-                  <span id="analyzeProgressLabel" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Initializing...</span>
-                  <span id="analyzeProgressPct" class="font-mono text-mono-sm font-semibold text-light-primary dark:text-dark-primary tabular-nums shrink-0">0%</span>
-                </div>
-                <div class="h-2 w-full rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
-                  <div id="analyzeProgressBar" class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-200 ease-out" style="width: 0%"></div>
-                </div>
               </div>
             </article>
 
@@ -1431,6 +1438,8 @@
     let activeEvidenceMatchLabel = 'Vault ready';
     let activeEvidenceQueryHint = '';
     let queuedFiles = [];
+    let previewObjUrls = [];
+    let activeBatchQueue = [];
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1912,14 +1921,24 @@
       return Array.from(list || []).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
     }
 
+    function _clearPreviewObjUrls() {
+      previewObjUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+      previewObjUrls = [];
+    }
+
     function updateSelectedUI() {
       const p = document.getElementById('imgPreview');
+      const grid = document.getElementById('queuedPreviewGrid');
       const titleEl = document.getElementById('dropTitle');
       const lbl = document.getElementById('fileLabel');
+      const runLbl = document.getElementById('runBtnLabel');
+      _clearPreviewObjUrls();
       if (!queuedFiles.length) {
         titleEl.textContent = 'Drop PDF or photo here';
         lbl.textContent = '1 or multiple files · Up to 15 MB · Processed privately on your device';
         p.classList.add('hidden');
+        if (grid) { grid.classList.add('hidden'); grid.innerHTML = ''; }
+        if (runLbl) runLbl.textContent = 'Analyze letter';
         return;
       }
       document.getElementById('rawText').value = '';
@@ -1927,8 +1946,12 @@
         const f = queuedFiles[0];
         titleEl.textContent = 'Loaded: ' + f.name;
         lbl.textContent = `${(f.size / 1024).toFixed(1)} KB • Ready to analyze privately`;
+        if (grid) { grid.classList.add('hidden'); grid.innerHTML = ''; }
+        if (runLbl) runLbl.textContent = 'Analyze letter';
         if (f.type.startsWith('image/')) {
-          p.src = URL.createObjectURL(f);
+          const u = URL.createObjectURL(f);
+          previewObjUrls.push(u);
+          p.src = u;
           p.classList.remove('hidden');
         } else {
           p.classList.add('hidden');
@@ -1936,12 +1959,18 @@
       } else {
         titleEl.textContent = `Queued ${queuedFiles.length} letters for batch analysis`;
         lbl.textContent = queuedFiles.map((f, i) => `${i + 1}. ${f.name}`).join(' · ');
-        const firstImg = queuedFiles.find(f => f.type.startsWith('image/'));
-        if (firstImg) {
-          p.src = URL.createObjectURL(firstImg);
-          p.classList.remove('hidden');
-        } else {
-          p.classList.add('hidden');
+        p.classList.add('hidden');
+        if (runLbl) runLbl.textContent = `Analyze ${queuedFiles.length} letters`;
+        if (grid) {
+          grid.classList.remove('hidden');
+          grid.innerHTML = queuedFiles.map((f, idx) => {
+            const isImg = f.type.startsWith('image/');
+            const isPdf = f.name.toLowerCase().endsWith('.pdf');
+            const inner = isImg
+              ? (() => { const u = URL.createObjectURL(f); previewObjUrls.push(u); return `<img src="${esc(u)}" alt="${esc(f.name)}" class="w-full h-full object-cover object-top bg-white" />`; })()
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-1 text-center gap-0.5 bg-light-surface-container-lowest dark:bg-dark-surface-container-high"><span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">${isPdf ? 'picture_as_pdf' : 'description'}</span><span class="font-mono text-[9px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate w-full">${esc(f.name)}</span></div>`;
+            return `<div title="${idx + 1}. ${esc(f.name)}" class="relative rounded-sm overflow-hidden aspect-[3/4] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container">${inner}<span class="absolute bottom-0.5 left-0.5 px-1 rounded-sm bg-dark-surface/75 text-white font-mono text-[9px] tabular-nums">${idx + 1}</span></div>`;
+          }).join('');
         }
       }
     }
@@ -2069,11 +2098,43 @@
       }
     }
 
+    function dismissAnalyzeProgress() {
+      const box = document.getElementById('analyzeProgressBox');
+      if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+    }
+
+    function renderBatchQueuePills() {
+      const el = document.getElementById('batchQueuePills');
+      if (!el) return;
+      if (activeBatchQueue.length <= 1) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        el.innerHTML = '';
+        return;
+      }
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      el.innerHTML = activeBatchQueue.map((b, i) => {
+        const shortName = b.name.length > 18 ? b.name.slice(0, 15) + '…' : b.name;
+        if (b.status === 'done') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-[10px]">✓ ${i + 1}. ${esc(shortName)}</span>`;
+        }
+        if (b.status === 'running') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container border border-light-primary/40 font-mono text-[10px] animate-pulse">⟳ ${i + 1}. ${esc(shortName)}</span>`;
+        }
+        if (b.status === 'error') {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-mono text-[10px]">✕ ${i + 1}. ${esc(shortName)}</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-[10px]">• ${i + 1}. ${esc(shortName)}</span>`;
+      }).join('');
+    }
+
     function setAnalyzeProgress(pct, label, state = 'running') {
       const box = document.getElementById('analyzeProgressBox');
       const bar = document.getElementById('analyzeProgressBar');
       const pctEl = document.getElementById('analyzeProgressPct');
       const lblEl = document.getElementById('analyzeProgressLabel');
+      const dismissBtn = document.getElementById('analyzeProgressDismiss');
       if (!box || !bar || !pctEl || !lblEl) return;
 
       const clamped = Math.max(0, Math.min(100, Math.round(pct)));
@@ -2082,6 +2143,7 @@
       bar.style.width = clamped + '%';
       pctEl.textContent = clamped + '%';
       lblEl.textContent = label || '';
+      if (dismissBtn) dismissBtn.classList.toggle('hidden', state === 'running');
 
       if (state === 'done') {
         bar.className = 'h-full rounded-full bg-success transition-all duration-200 ease-out';
@@ -2093,6 +2155,7 @@
         bar.className = 'h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-200 ease-out';
         pctEl.className = 'font-mono text-mono-sm font-semibold text-light-primary dark:text-dark-primary tabular-nums shrink-0';
       }
+      renderBatchQueuePills();
     }
 
     function startProgressTicker(basePct, capPct, prefixLabel, isFile) {
@@ -2155,6 +2218,8 @@
       activeResultIdx = 0;
       lastResult = null;
       splitForceUpload = false;
+      activeBatchQueue = [];
+      dismissAnalyzeProgress();
       document.getElementById('resultBody')?.classList.add('hidden');
       document.getElementById('resultBody')?.classList.remove('flex');
       document.getElementById('resultEmpty')?.classList.remove('hidden');
@@ -2253,7 +2318,9 @@
       const nextBtn = document.getElementById('splitNextBtn');
       const stripEl = document.getElementById('splitFilmstrip');
 
+      const pendingBatch = activeBatchQueue.filter(b => b.status === 'running' || b.status === 'queued');
       const total = sessionResults.length;
+      const totalAll = total + pendingBatch.length;
       if (cntEl) cntEl.textContent = `${activeResultIdx + 1} / ${total}`;
       if (prevBtn) prevBtn.disabled = total <= 1;
       if (nextBtn) nextBtn.disabled = total <= 1;
@@ -2262,7 +2329,11 @@
       const isPdf = fname.toLowerCase().endsWith('.pdf');
       const isImg = Boolean(fname) && !isPdf;
       if (fnEl) fnEl.textContent = fname ? fname.replace(/^[a-f0-9]{8}_/, '') : 'pasted_letter.txt';
-      if (metaEl) metaEl.textContent = `${total} ${total === 1 ? 'letter' : 'letters'} uploaded`;
+      if (metaEl) {
+        metaEl.textContent = pendingBatch.length > 0
+          ? `${total} / ${totalAll} ready · analyzing ${pendingBatch.length} more...`
+          : `${total} ${total === 1 ? 'letter' : 'letters'} uploaded`;
+      }
 
       if (canvas) {
         if (isImg) {
@@ -2304,12 +2375,12 @@
       }
 
       if (stripEl) {
-        if (total <= 1) {
+        if (totalAll <= 1) {
           stripEl.classList.add('hidden');
           stripEl.innerHTML = '';
         } else {
           stripEl.classList.remove('hidden');
-          stripEl.innerHTML = sessionResults.map((it, idx) => {
+          const doneThumbs = sessionResults.map((it, idx) => {
             const active = idx === activeResultIdx;
             const urg = (it.extracted?.urgency || 'normal').toLowerCase();
             const dotCls = urg === 'critical' ? 'bg-light-error' : (urg === 'high' ? 'bg-warning' : 'bg-success');
@@ -2331,7 +2402,24 @@
                 <span class="absolute top-1 right-1 w-2 h-2 rounded-full ${dotCls}" aria-hidden="true"></span>
                 <span class="absolute bottom-0.5 left-0.5 px-1 rounded-sm bg-dark-surface/75 text-white font-mono text-[9px] tabular-nums">${idx + 1}</span>
               </button>`;
-          }).join('');
+          });
+          const pendingThumbs = pendingBatch.map((b, pIdx) => {
+            const num = total + pIdx + 1;
+            const isRun = b.status === 'running';
+            const bgInner = b.previewUrl
+              ? `<img src="${esc(b.previewUrl)}" alt="${esc(b.name)}" class="w-full h-full object-cover object-top bg-white opacity-40" />`
+              : `<div class="w-full h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high"></div>`;
+            return `
+              <div title="${num}. ${esc(b.name)} (${isRun ? 'Analyzing...' : 'Queued'})" class="relative rounded-sm overflow-hidden aspect-[3/4] border border-dashed ${isRun ? 'border-light-primary dark:border-dark-primary animate-pulse' : 'border-light-outline-variant dark:border-dark-outline-variant opacity-70'} bg-light-surface-container">
+                ${bgInner}
+                <div class="absolute inset-0 flex flex-col items-center justify-center p-1 text-center bg-dark-surface/25">
+                  <span class="material-symbols-outlined text-[16px] text-white" aria-hidden="true">${isRun ? 'hourglass_top' : 'schedule'}</span>
+                  <span class="font-mono text-[8px] text-white font-semibold">${isRun ? 'Analyzing' : 'Queued'}</span>
+                </div>
+                <span class="absolute bottom-0.5 left-0.5 px-1 rounded-sm bg-dark-surface/75 text-white font-mono text-[9px] tabular-nums">${num}</span>
+              </div>`;
+          });
+          stripEl.innerHTML = doneThumbs.concat(pendingThumbs).join('');
         }
       }
     }
@@ -2355,12 +2443,22 @@
       if (files.length > 0) {
         let okCount = 0, errs = [];
         const isBatch = files.length > 1;
+        activeBatchQueue = files.map((f, idx) => ({
+          idx,
+          name: f.name,
+          isPdf: f.name.toLowerCase().endsWith('.pdf'),
+          previewUrl: f.type.startsWith('image/') ? URL.createObjectURL(f) : '',
+          status: 'queued',
+        }));
+        renderBatchQueuePills();
         for (let i = 0; i < files.length; i++) {
           const f = files[i];
+          activeBatchQueue[i].status = 'running';
           const basePct = (i / files.length) * 100;
           const capPct = ((i + 0.92) / files.length) * 100;
           const prefix = isBatch ? `File ${i + 1}/${files.length} (${f.name}) • ` : `${f.name} • `;
           msg.textContent = `Analyzing ${i + 1}/${files.length}: ${f.name}...`;
+          if (sessionResults.length) renderSplitScanColumn(sessionResults[activeResultIdx]);
           const stopTick = startProgressTicker(Math.max(4, basePct), capPct, prefix, true);
           const fd = new FormData();
           fd.append('file', f);
@@ -2371,13 +2469,16 @@
             stopTick();
             if (!r.ok) throw new Error(res.detail || 'Processing failed');
             okCount++;
-            // Focus the first letter of this batch; append subsequent letters cleanly to the right so user can scroll right
+            activeBatchQueue[i].status = 'done';
+            // Focus the first letter of this batch; append subsequent letters cleanly to the filmstrip
             pushSessionResult(res, i === 0);
             setAnalyzeProgress(((i + 1) / files.length) * 100, `Completed ${i + 1}/${files.length}: ${f.name}`, i + 1 === files.length ? 'done' : 'running');
             await loadVaultData();
           } catch (e) {
             stopTick();
+            activeBatchQueue[i].status = 'error';
             errs.push(f.name + ': ' + e.message);
+            renderBatchQueuePills();
           }
         }
         const sec = ((performance.now() - totalT0) / 1000).toFixed(1);
@@ -2389,9 +2490,12 @@
         msg.textContent = errs.length
           ? `Completed ${okCount}/${files.length} (${errs.join('; ')})`
           : `Analyzed ${okCount}/${files.length} letters (${sec}s)`;
+        activeBatchQueue.forEach(b => { if (b.previewUrl) { try { URL.revokeObjectURL(b.previewUrl); } catch (e) {} } });
+        activeBatchQueue = [];
+        if (sessionResults.length) renderSplitScanColumn(sessionResults[activeResultIdx]);
         resetIntakePanel();
         btn.disabled = false;
-        btnLabel.textContent = 'Analyze Letter';
+        btnLabel.textContent = 'Analyze letter';
         return;
       }
 
