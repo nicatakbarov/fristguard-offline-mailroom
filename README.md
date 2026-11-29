@@ -13,8 +13,8 @@
 | **Distil Labs** | **Main Track Partner** | Fine-tuned `Qwen3.5-2B` Iter 2 (**92.30% > 90.10%** Cloud Teacher), quantized to `1.9 GB` Q8_0 GGUF served locally on `:8080` (`-np 2`) |
 | **Aikido Security** | **Tech Partner #1 · Most Secure Build (€1,000)** | Continuous SAST + SCA + AI Security Review — **AES-256-GCM encryption at rest** (vault PII & scans), zero hard-coded credentials, SHA-256 verified model weights, sliding-window rate limiting & brute-force lockout, CSRF/CSP headers, XSS-free event delegation |
 | **ClickHouse (`chDB`)** | **Tech Partner #2 · Best Build on ClickHouse** | 100% offline embedded **ClickHouse `26.11.1.1` (`chDB 4.5.1`)** OLAP SQL telemetry (`quantile(0.95)` latency, EUR exposure, SLA breakdown) & immutable `JSONEachRow` RBAC Audit Trail |
-| **Vonage** | **Tech Partner #3 · Lock It Down with 2FA** | **Vonage Verify v2** 6-digit SMS OTP 2FA on login (`/api/auth/verify-2fa`) + **Zero-PII Critical Deadline SMS Escalation** (`/api/alerts/critical-sms`) |
-| **Gradium** | **Tech Partner #4 · Best Use of Voice** | **Gradium Voice AI (EU endpoint `eu.api.gradium.ai`)** Zero-PII **Executive Audio Briefing** (`POST /api/briefing/audio`) summarizing uploaded letters, critical count, department split, EUR exposure & earliest deadlines |
+| **Vonage** | **Tech Partner #3 · Lock It Down with 2FA** | **Vonage Verify SMS OTP** (6-digit SMS 2FA on login via `/api/auth/verify-2fa`) + **Zero-PII Critical Deadline SMS Escalation** (`/api/alerts/critical-sms`) |
+| **Gradium** | **Tech Partner #4 · Best Use of Voice** | **Gradium Voice AI (EU endpoint `eu.api.gradium.ai`, female neural voices `Rachel` EN / `Valerie` DE)** Zero-PII **Executive Audio Briefing** (`POST /api/briefing/audio`) summarizing uploaded letters, critical count, department split, EUR exposure & earliest deadlines |
 
 ---
 
@@ -27,7 +27,7 @@ Missing a single deadline triggers bank account freezes (*Kontopfändung*), cust
 **FristGuard keeps 100% of letter PII on-device:**
 - **Zero-PII Core Pipeline:** Works in full Airplane Mode (`HF_HUB_OFFLINE=1`, local GGUF model, local OCR, local NLLB-200, local MiniLM embeddings, local ClickHouse `chDB`, local Tailwind & fonts, local SQLite WAL). Even optional cloud voice/SMS features (Gradium & Vonage) transmit **zero bytes of letter content, IBANs, or Tax IDs** — only aggregate counts.
 - **Fine-Tuned Small Model Beats Cloud Teacher:** Distilled via **Distil Labs** from `zai.glm-5.3-low-thinking` (`90.10%`) into `Qwen3.5-2B` (`1.9 GB` Q8_0 GGUF), achieving **`92.30%`** LLM-as-a-Judge score (`+35.6%` over base `56.70%`).
-- **Enterprise Auth, 2FA & RBAC:** Local `scrypt` authentication with `HttpOnly` cookies, optional **Vonage Verify v2 SMS 2FA**, strict server-side department isolation (`admin`, `mailroom`, `finance`, `legal`, `hr`), and **ClickHouse Audit Trail**.
+- **Enterprise Auth, 2FA & RBAC:** Local `scrypt` authentication with `HttpOnly`, `SameSite=Strict` SHA-256-hashed session cookies, optional **Vonage Verify SMS 2FA**, strict server-side department isolation (`admin`, `mailroom`, `finance`, `legal`, `hr`), Admin-only audit-logged deletion, and **ClickHouse Audit Trail**.
 - **Battle-Tested Under 20× Concurrent Load:** 20 simultaneous multilingual PDF uploads achieved **20/20 HTTP 200**, **20/20 local SLM** (`0` fallbacks), and **100% extraction accuracy** on Deadlines, IBANs, Amounts, Senders, Reference IDs, and Department Routing.
 
 ---
@@ -37,17 +37,17 @@ Missing a single deadline triggers bank account freezes (*Kontopfändung*), cust
 ```mermaid
 flowchart LR
     U["Browser UI (Offline Tailwind + Local Fonts)"] -->|"scrypt Auth + RBAC"| API["FastAPI Backend (:8000)\nAikido Audited (0 Open Issues)"]
-    API <-->|"Verify v2 SMS 2FA\n+ Zero-PII Alerts"| VON["Vonage API"]
+    API <-->|"Verify SMS 2FA\n+ Zero-PII Alerts"| VON["Vonage API"]
     API -->|"PDF / JPG / PNG / HEIC"| OCR["PyMuPDF + Tesseract OCR (DE/EN/TR)"]
     OCR --> SLM["Distil Labs Fine-Tuned SLM\nQwen3.5-2B Q8_0 (:8080, Metal -np 2)"]
     SLM --> POL["Company Routing Guardrails\n(Finance / Legal / HR / Ops)"]
     POL --> TR["On-Demand Single-Lang NLLB-200"]
     POL --> EMB["Local MiniLM-L12 Embeddings"]
-    TR --> DB[("SQLite WAL Vault\nDocs · Tasks · Users · Sessions")]
+    TR --> DB[("SQLite WAL Vault (AES-256-GCM)\nDocs · Tasks · Users · Sessions")]
     EMB --> DB
     DB --> CH["ClickHouse Embedded (chDB 4.5.1)\nOffline OLAP SQL + RBAC Audit Log"]
     CH -->|"Zero-PII Aggregate Stats"| GR["Gradium Voice AI (EU)\nExecutive Audio Briefing"]
-    DB --> SRCH["Hybrid Offline AI Search\nVector + Fuzzy B2B + Local RAG"]
+    DB --> SRCH["Hybrid Offline AI Search\nMailroom Thread + Live Scan Evidence"]
     DB --> ICS["RFC 5545 .ics Calendar Export"]
 ```
 
@@ -80,24 +80,24 @@ flowchart LR
 
 ## Core Features
 
-1. **Batch Scan & Triage (`Scan & Triage`):**
-   - Multi-file drag-and-drop upload (`PDF`, `PNG`, `JPG`, `HEIC`) or raw text paste with live percentage progress bar.
-   - Horizontally scrollable results carousel so every letter in a batch can be reviewed sequentially; left intake panel auto-resets after processing.
-   - Extracts 9 structured B2B fields (`doc_type`, `route_to_department`, `urgency`, `sender`, `reference_id`, `amount_due`, `iban`, `deadlines`, `summary_en`), converting relative deadlines (*"7 gün içinde"*, *"innerhalb von 14 Tagen"*) into exact `YYYY-MM-DD` ISO dates.
+1. **Batch Scan & Split Verification (`Scan & Triage`):**
+   - Multi-file drag-and-drop upload (`PDF`, `PNG`, `JPG`, `HEIC`) with instant 5-column multi-file thumbnail previews, collapsible `Advanced` raw text/language drawer, and a **persistent live batch progress card** (per-file status pills + pending thumbnails visible from `1/N` to `100%`).
+   - Side-by-side **Split Verification**: left column displays the **Original scan** with floating `Remove` & `Zoom` Lightbox pills and a 5-column batch filmstrip; right column renders the **Signature Document Brief** with **Conditional Fields** (hiding empty Amount/IBAN/Reference headings), unified `Add Letter` + `Save to Vault` footer, and exact `YYYY-MM-DD` relative deadline conversion.
 2. **Fast Single-Language + On-Demand Translation (`TR | EN | DE | AZ`):**
    - On upload, translates only the 1-sentence summary & action tasks into the single active UI language.
    - Full letter body and alternative languages translate lazily on-demand only when clicked and are cached in SQLite.
-3. **Encrypted Local Document Vault & 1-Click Re-route (`Document Vault`):**
-   - Live department counters (`All · FINANCE · LEGAL · HR · OPERATIONS`), scan preview modal, uploader audit trail (`@username`), and 1-click **Re-route Department** for `admin` & `mailroom` (atomically syncs linked tasks).
+3. **Encrypted Local Document Vault & Unified `Filter` Panel (`Document Vault`):**
+   - AES-256-GCM encrypted storage, unified collapsible **`Filter`** panel (Department with live counts, Urgency `Critical/High/Normal`, Sort by `Newest/Deadline/Amount`, removable active chips), scan preview modal, 1-click **Re-route Department** (`admin` & `mailroom`), and **Admin-only individual Delete** permanently logged to the Audit Trail.
 4. **Tasks & SLA Queue (`Tasks`):**
-   - Urgency/SLA badges (`Overdue`, `≤ 48h`, `Xd left`, `Done`), direct source-letter preview links, quick-add tasks, and single or bulk **RFC 5545 `.ics` Calendar Export** with 3-day advance `VALARM` reminders.
-5. **Hybrid Offline AI Search (`Offline AI Search`):**
-   - Combines multilingual vector similarity (`MiniLM-L12`), diacritic-folded fuzzy token matching (`steur id` → `Steuernummer`), B2B multilingual synonym expansion (`DE/EN/TR/AZ`), pinned copyable fact cards (`Steuernummer`, `IBAN`, `Amount`, `Deadline`), and a guaranteed target-language `Smart Answer` (`TR | EN | DE | AZ`).
+   - Persistent task creation timestamps (`created_at`), **click-anywhere task completion** (fills checkbox + bold `line-through`), unified collapsible **`Filter`** panel (Status, SLA `≤ 48h`, Department, Sort by `Deadline/Newest created`), direct source-letter links, Admin-only audit-logged task deletion, and single or bulk **RFC 5545 `.ics` Calendar Export** (`VALARM` reminders).
+5. **Mailroom AI Thread & Live Scan Evidence (`AI Search`):**
+   - Multi-turn local RAG conversation combining multilingual vector search (`MiniLM-L12`), diacritic-folded fuzzy token matching (`steur id` → `Steuernummer`), B2B synonym expansion (`DE/EN/TR/AZ`), EUR exposure / earliest deadline summaries, and copyable fact cards (`Steuernummer`, `IBAN`).
+   - Clicking any **`[1]` / `[2]`** citation pill immediately loads the real encrypted scan/PDF, 2×2 metadata, highlighted excerpt, and 1-click **`Create Task`** / **`Full Scan`** actions in the sticky **Live Scan Evidence** drawer.
 6. **100% Local Auth, RBAC, Vonage 2FA & ClickHouse OLAP Console (`Admin Telemetry`):**
-   - Local `scrypt` password hashing + `HttpOnly` session cookies (`fg_session`), optional **Vonage Verify v2 SMS 2FA** (`Lock 2FA` per account) + **Zero-PII Critical SMS Alert**, strict server-side department isolation, and team account management.
-   - Live offline **ClickHouse (`chDB 4.5.1`) OLAP Analytics & GDPR Audit Trail**: tracks EUR financial exposure, P95 SLM latency per department, SLA workload bars, and an immutable `JSONEachRow` audit log (`login`, `letter_triaged`, `doc_rerouted`, `vault_search`, `gradium_audio_briefing`).
-7. **Zero-PII Executive Audio Briefing (`Audio Brief` — Gradium Voice AI):**
-   - 1-click spoken executive summary (powered by **Gradium EU Neural TTS** with offline browser speech fallback) reporting total letters, critical/high urgency counts, department routing split, total EUR financial exposure, earliest open deadline, and `≤ 48h` urgent SLA alerts — strictly RBAC-scoped with **0 bytes of private letter text** sent externally.
+   - Clean enterprise login (`AI Brief Management`), `scrypt` hashing + `HttpOnly` `SameSite=Strict` cookies, optional **Vonage Verify SMS 2FA** (`Lock 2FA` per account) + **Zero-PII Critical SMS Alert**, strict server-side department isolation, and team account management.
+   - Live offline **ClickHouse (`chDB 4.5.1`) OLAP Analytics & GDPR Audit Trail**: tracks EUR financial exposure, P95 SLM latency per department, SLA workload bars, and an immutable `JSONEachRow` audit log (`login`, `letter_triaged`, `doc_rerouted`, `vault_search`, `gradium_audio_briefing`, `admin_delete_document`, `admin_delete_task`).
+7. **Zero-PII Executive Audio Briefing (`Audio Briefing` — Gradium Voice AI):**
+   - 1-click spoken executive summary (powered by **Gradium EU Neural TTS** using female voices **`Rachel` (EN)** & **`Valerie` (DE)** with offline browser speech fallback) reporting total letters, critical/high urgency counts, department routing split, total EUR financial exposure, earliest open deadline, and `≤ 48h` urgent SLA alerts — strictly RBAC-scoped with **0 bytes of private letter text** sent externally.
 
 ---
 
@@ -113,10 +113,10 @@ flowchart LR
 | **Offline Embeddings** | **`paraphrase-multilingual-MiniLM-L12-v2`** (`transformers`, `torch`) | Multilingual semantic vector search across archived correspondence |
 | **Database & Storage** | **SQLite 3** (WAL mode, indexed tables) + stdlib `hashlib.scrypt` / `secrets` | Persistent local vault, tasks, hashed users, session tokens |
 | **Voice Executive Brief** | **Gradium Voice AI** (`gradium==0.6.5`, EU endpoint `eu.api.gradium.ai`) | Zero-PII spoken Daily Executive Audio Briefing (letter count, critical/high, dept split, EUR exposure, earliest deadline & 48h SLA alerts) with offline fallback |
-| **2FA & Zero-PII Alerts** | **Vonage** (`Verify v2` SMS OTP + SMS API via `httpx`) | "Lock It Down with 2FA" SMS authentication for sensitive accounts + Zero-PII Critical deadline SMS alerts |
+| **2FA & Zero-PII Alerts** | **Vonage** (`Verify API` SMS OTP + SMS API via `httpx`) | "Lock It Down with 2FA" 6-digit SMS authentication (`workflow_id=6`) + Zero-PII Critical deadline SMS alerts |
 | **OLAP Analytics & Audit** | **ClickHouse (`chDB 4.5.1` · ClickHouse `26.11.1.1`)** | 100% offline embedded columnar SQL analytics (P95 latency, EUR exposure, SLA breakdown) & RBAC audit log |
-| **Security Auditing** | **Aikido Security** (SAST + SCA dependency scanner — **0 vulnerabilities**) | Continuous vulnerability scanning, pinned dependency hardening, path-traversal prevention |
-| **Frontend & Design** | **Google Stitch** (Material Design 3 system), **Tailwind CSS** (bundled locally), **Material Symbols** (bundled locally) | Zero-CDN responsive Light/Dark UI (`b2b-app/index.html` + `b2b-app/static/`) |
+| **Security Auditing** | **Aikido Security** (SAST + SCA + AI Security Review — **0 open issues**) | AES-256-GCM at rest, SHA-256 weight verification, rate limiting, CSRF/CSP hardening, XSS-free event delegation |
+| **Frontend & Design** | **Google Stitch** (Stitch 6 Design System), **Tailwind CSS** (local), **Space Grotesk / Space Mono / Instrument Sans / Material Symbols** (local) | Zero-CDN responsive Light/Dark UI (`b2b-app/index.html` + `b2b-app/static/`) |
 
 > Complete REST API endpoint specifications and security details are documented in [`docs/API_AND_ARCHITECTURE.md`](docs/API_AND_ARCHITECTURE.md).
 
@@ -167,26 +167,35 @@ cp .env.example .env
 ```
 *(Core mailroom triage, ClickHouse `chDB` analytics, NLLB translation, MiniLM search, and local browser voice fallback work 100% offline without any API keys.)*
 
-### 7. Launch Completely Offline
+### 7. Launch Completely Offline (1 Command)
 ```bash
 chmod +x start.sh
-./start.sh
+./start.sh --download-model
 ```
-Open **http://127.0.0.1:8000** in your browser. (`start.sh` sets `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, starts `llama-server` on `:8080` with 2 parallel slots, and launches FastAPI on `:8000`.)
+*(Downloads & SHA-256-verifies `my-model.gguf` if not present, enforces `chmod 600` on local keys, sets `HF_HUB_OFFLINE=1`, starts `llama-server` on `127.0.0.1:8080`, and launches FastAPI on `http://127.0.0.1:8000`.)*
 
-### 8. Try Immediately with 10 Realistic DIN 5008 Demo Letters (DE & EN)
-We included **10 realistic DIN 5008 German & English B2B letters** (**5 scanned `.png` images** with official letterheads, stamps & fold lines for live Tesseract OCR + **5 official `.pdf` letters**) across Finance, Legal, HR & Operations directly in [`demo-letters/`](demo-letters/) — drag and drop 1 or all 10 files at once into **Scan & Triage**!
-*(Optional: generate all 20 stress-test PDFs locally with `.venv312/bin/python b2b-app/generate_test_pdfs.py`.)*
+### 8. Judge Onboarding — 5-Minute Live Walkthrough
+1. **Retrieve your auto-generated first-run credentials** (created securely on first boot with `chmod 600`, zero hard-coded passwords in Git):
+   ```bash
+   cat b2b-app/.bootstrap_credentials.txt
+   ```
+   Open **http://127.0.0.1:8000** and sign in as **`admin`**.
+2. **Batch Scan & Split Verification (`Scan & Triage`):** Drag and drop 3–5 letters from [`demo-letters/`](demo-letters/) (10 realistic DIN 5008 DE & EN scans/PDFs included!) and click **Analyze** — observe live batch progress pills, side-by-side **Original scan + Zoom Lightbox**, **Conditional Fields**, and instant `TR / EN / DE / AZ` translation.
+3. **Vault & Tasks (`Document Vault` / `Tasks`):** Open the unified **`Filter`** panels (Department, Urgency, SLA, Sort), click any task text to check & strike through `Done` (with `created_at` timestamps), export `.ics`, or test Admin-only delete (automatically recorded in the Audit Trail).
+4. **Conversational RAG (`AI Search`):** Ask `"steur id"` or `"payment deadlines"` in **Mailroom AI Thread** (`⌘K`), then click any **`[1]`** citation pill to inspect the real scanned letter and highlighted excerpt in **Live Scan Evidence**.
+5. **Voice, OLAP & 2FA (`Audio Briefing` & `Admin Telemetry`):** Click **Audio Briefing** in the header (Gradium EU female voice or offline fallback), then open **Admin Telemetry** to inspect **Distil Labs Iter 2 (`92.30%`) benchmarks**, **ClickHouse `chDB` OLAP SQL + Audit Trail**, and **Vonage SMS 2FA**.
+
+*(Optional automated verification: run `.venv312/bin/python b2b-app/test_e2e.py` for an isolated end-to-end smoke test covering Auth, OCR/SLM, Tasks, AI Search, ClickHouse OLAP, and Admin Audit Deletion.)*
 
 ---
 
-## Default Local Role Accounts (Auto-Bootstrapped Securely on First Run)
+## Local RBAC Accounts (Auto-Bootstrapped Securely on First Run)
 
 To enforce **zero hard-coded credentials** in source control, FristGuard automatically generates unique random `scrypt`-hashed passwords on first run and writes them to an owner-only file **`b2b-app/.bootstrap_credentials.txt` (`chmod 600`, gitignored)** — or you may pre-set `FG_ADMIN_PASSWORD` / per-role passwords in `.env` before launch.
 
 | Username | Role | Department Scope | Capabilities |
 | :--- | :--- | :--- | :--- |
-| `admin` | `admin` | `ALL` | Full vault, Admin Telemetry, ClickHouse OLAP, team user CRUD, Vonage 2FA config, Clear Vault |
+| `admin` | `admin` | `ALL` | Full vault, Admin Telemetry, ClickHouse OLAP, team user CRUD, Vonage 2FA config, Audit-logged Delete, Clear Vault |
 | `mailroom` | `mailroom` | `ALL` | Scan & triage for all departments, 1-click document Re-route (no Admin console) |
 | `finance` | `user` | `FINANCE` | Strictly scoped to Finance documents, tasks, `.ics`, and search (`403` on others) |
 | `legal` | `user` | `LEGAL` | Strictly scoped to Legal documents, tasks, `.ics`, and search |
@@ -200,7 +209,7 @@ To enforce **zero hard-coded credentials** in source control, FristGuard automat
 ├── b2b-app/
 │   ├── server.py               # FastAPI server: auth, RBAC, OCR, SLM, NLLB, hybrid search, .ics
 │   ├── index.html              # Single-file air-gapped UI (Login + 5-tab workstation)
-│   ├── static/                 # Locally bundled Tailwind CSS + Instrument Sans / Red Hat / Icons
+│   ├── static/                 # Locally bundled Tailwind CSS + Space Grotesk / Space Mono / Instrument Sans / Icons
 │   ├── download_models.py      # One-time pre-cache script for NLLB-200 & MiniLM-L12
 │   ├── generate_test_pdfs.py   # Reproducible generator for 20 multilingual B2B test PDFs
 │   ├── requirements.txt        # Python dependencies

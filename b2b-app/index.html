@@ -243,7 +243,7 @@
         </button>
       </form>
 
-      <!-- Step 2: Vonage Verify v2 SMS 2FA Challenge ("Lock It Down with 2FA") -->
+      <!-- Step 2: Vonage Verify SMS 2FA Challenge ("Lock It Down with 2FA") -->
       <form id="twoFaForm" onsubmit="submitTwoFa(event)" class="hidden flex-col gap-gutter-md">
         <div class="rounded-DEFAULT bg-info-container/70 text-on-info-container border border-info/25 px-gutter-md py-gutter-sm flex items-start gap-gutter-sm">
           <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">verified_user</span>
@@ -1260,7 +1260,7 @@
                   <span id="admin-ch-status" class="text-success tabular-nums">chDB Embedded • Offline</span>
                 </li>
                 <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
-                  <span>Vonage 2FA (Verify v2)</span>
+                  <span>Vonage 2FA (SMS OTP)</span>
                   <span id="admin-vonage-status" class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Checking .env...</span>
                 </li>
                 <li class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-DEFAULT bg-light-surface-container-low dark:bg-dark-surface-container">
@@ -1374,7 +1374,7 @@
             <!-- Inline Vonage 2FA Configuration Panel -->
             <div id="admin-2fa-editor" class="hidden rounded-DEFAULT bg-info-container/40 border border-info/30 p-gutter-md flex flex-wrap items-end justify-between gap-gutter-sm">
               <div class="flex flex-col gap-1 min-w-[160px]">
-                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Vonage Verify v2 2FA</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Vonage SMS 2FA</span>
                 <span id="twofa-edit-target" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">@admin</span>
                 <input id="twofa-edit-uid" type="hidden" value="" />
               </div>
@@ -2147,7 +2147,7 @@
         if (vEl2) {
           if (h.vonage_2fa_configured) {
             vEl2.className = 'text-success';
-            vEl2.textContent = 'Configured • SMS Verify v2 Ready';
+            vEl2.textContent = 'Configured • SMS Verify Ready';
           } else {
             vEl2.className = 'text-warning';
             vEl2.textContent = 'Set VONAGE_API_KEY in .env';

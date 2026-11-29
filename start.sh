@@ -97,4 +97,9 @@ else
 fi
 
 echo "2/2: Web App starting -> http://${BIND_HOST}:${BIND_PORT} (loopback-protected)"
+if [ -f "b2b-app/.bootstrap_credentials.txt" ]; then
+  echo "     First-run login credentials: b2b-app/.bootstrap_credentials.txt"
+elif [ ! -f "b2b-app/mailroom.db" ]; then
+  echo "     First run detected — unique local passwords will be written to b2b-app/.bootstrap_credentials.txt (chmod 600)"
+fi
 "$UVICORN_BIN" --app-dir b2b-app server:app --host "$BIND_HOST" --port "$BIND_PORT"

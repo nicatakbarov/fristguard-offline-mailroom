@@ -923,7 +923,7 @@ def auth_login(request: Request, username: str = Form(...), password: str = Form
             "requires_2fa": True,
             "challenge_id": challenge_id,
             "phone_masked": masked,
-            "channel": "Vonage Verify v2 SMS",
+            "channel": "Vonage Verify SMS",
         })
 
     return _issue_session_response(row)
@@ -956,7 +956,7 @@ def auth_verify_2fa(request: Request, challenge_id: str = Form(...), code: str =
         conn.execute("DELETE FROM pending_2fa WHERE challenge_id=?", (ch["challenge_id"],))
         conn.commit()
         conn.close()
-    return _issue_session_response(user_row, "login_2fa_verified", f"Vonage Verify v2 SMS verified ({ch['phone_masked']})")
+    return _issue_session_response(user_row, "login_2fa_verified", f"Vonage Verify SMS verified ({ch['phone_masked']})")
 
 @app.post("/api/auth/resend-2fa")
 def auth_resend_2fa(request: Request, challenge_id: str = Form(...)) -> Dict[str, Any]:
