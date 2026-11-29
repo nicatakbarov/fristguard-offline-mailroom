@@ -1253,18 +1253,23 @@ async def generate_executive_audio_briefing(
     if _gradium_configured() and gradium is not None:
         api_key = os.environ.get("GRADIUM_API_KEY", "").strip()
         base_url = _validate_gradium_url(os.environ.get("GRADIUM_BASE_URL", "https://eu.api.gradium.ai/api/"))
-        voice_id = os.environ.get("GRADIUM_VOICE_ID", "").strip()
-        setup: Dict[str, Any] = {"model_name": "default", "output_format": "wav"}
-        if voice_id:
-            setup["voice_id"] = voice_id
-        else:
-            setup["voice"] = "default"
+        default_female_voices = {
+            "en": ("dEcrv3B8XGHoox2_", "Rachel"),
+            "de": ("POGjiVFGry6yTV2R", "Valerie"),
+        }
+        def_vid, def_vname = default_female_voices.get(speak_lang, ("dEcrv3B8XGHoox2_", "Rachel"))
+        voice_id = (
+            os.environ.get(f"GRADIUM_VOICE_ID_{speak_lang.upper()}", "").strip()
+            or os.environ.get("GRADIUM_VOICE_ID", "").strip()
+            or def_vid
+        )
+        setup: Dict[str, Any] = {"model_name": "default", "output_format": "wav", "voice_id": voice_id}
         try:
             client = gradium.GradiumClient(base_url=base_url, api_key=api_key)
             res = await client.tts(setup=setup, text=spoken_text)
             if res and getattr(res, "raw_data", None):
                 audio_b64 = base64.b64encode(res.raw_data).decode("ascii")
-                engine_label = "Gradium Voice AI (EU • Neural TTS)"
+                engine_label = f"Gradium Voice AI (EU • {def_vname} {speak_lang.upper()})"
         except Exception:
             gradium_error = "Gradium Voice API temporarily unreachable"
             engine_label = "Browser Local Speech Fallback (Gradium offline/unreachable)"

@@ -3184,7 +3184,15 @@
           if (audioEl) audioEl.classList.add('hidden');
           if ('speechSynthesis' in window) {
             const utt = new SpeechSynthesisUtterance(data.spoken_text || data.transcript || '');
-            utt.lang = voiceLang === 'de' ? 'de-DE' : 'en-US';
+            const targetLang = voiceLang === 'de' ? 'de-DE' : 'en-US';
+            utt.lang = targetLang;
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const prefNames = voiceLang === 'de'
+              ? ['anna', 'helena', 'petra', 'sandy', 'shelley', 'female']
+              : ['samantha', 'victoria', 'karen', 'moira', 'tessa', 'serena', 'female'];
+            const langVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith(voiceLang === 'de' ? 'de' : 'en'));
+            const femaleVoice = langVoices.find(v => prefNames.some(p => (v.name || '').toLowerCase().includes(p)));
+            if (femaleVoice) utt.voice = femaleVoice;
             window.speechSynthesis.speak(utt);
             if (stEl) stEl.textContent = `Local Speech Fallback (${data.latency_ms} ms)`;
           } else if (stEl) {
